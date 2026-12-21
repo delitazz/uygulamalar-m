@@ -322,6 +322,16 @@ function safeParse(key) {
   } catch (e) { return null; }
 }
 
+function getUserRecords(k) {
+  if (!k || typeof k !== "object") return [];
+  if (Array.isArray(k.kullanici)) return k.kullanici;
+  if (Array.isArray(k["data/users/<kullanici>"])) return k["data/users/<kullanici>"];
+  for (const val of Object.values(k)) {
+    if (Array.isArray(val)) return val;
+  }
+  return [];
+}
+
 function importClaudeJson(data) {
   if (!data || !data.uygulama || !data.kayitlar) {
     throw new Error("Geçerli bir Claude kayıt dosyası değil.");
@@ -347,7 +357,7 @@ function importClaudeJson(data) {
   }
 
   if (app === "Beyin Oyunları") {
-    const arr = k.kullanici || [];
+    const arr = getUserRecords(k);
     const map = {};
     let keys = 0;
     arr.forEach(item => {
@@ -365,7 +375,7 @@ function importClaudeJson(data) {
   }
 
   if (app === "Akşam Ne Yapcam") {
-    const arr = k.kullanici || [];
+    const arr = getUserRecords(k);
     const map = {};
     arr.forEach(item => {
       if (!item || !item.id) return;
@@ -378,7 +388,7 @@ function importClaudeJson(data) {
   }
 
   if (app === "Ağrı Tırmanışı") {
-    const arr = k.kullanici || [];
+    const arr = getUserRecords(k);
     const map = {};
     arr.forEach(item => {
       if (!item || !item.id) return;
