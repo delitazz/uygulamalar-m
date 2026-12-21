@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Kilo ve Vücut Analizi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#0C111D; --surface:#151D2E; --surface2:#1C263B; --ink:#ECF0F8; --muted:#95A1BC;
+  --line:#25314B; --accent:#F59E0B; --accent2:#38BDF8; --good:#34D399; --bad:#F87171;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F2F4F8; --surface:#FFFFFF; --surface2:#E9EEF6; --ink:#12192B; --muted:#5B6680;
+    --line:#DCE3EE; --accent:#D97706; --accent2:#0284C7; --good:#059669; --bad:#DC2626;
+    color-scheme:light;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Figtree",system-ui,-apple-system,sans-serif; font-size:15px; line-height:1.45;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(76px + env(safe-area-inset-bottom,0px));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+header{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+h1{margin:0; font-size:24px; font-weight:800; letter-spacing:-.02em}
+.sub{color:var(--muted); font-size:13px; margin-top:2px}
+.actions{display:flex; gap:8px; flex-wrap:wrap}
+button{
+  font:inherit; font-weight:700; font-size:13px; border:0; border-radius:12px;
+  padding:9px 13px; cursor:pointer; background:var(--surface2); color:var(--ink);
+  border:1px solid var(--line); transition:transform .12s,opacity .12s;
+}
+button:active{transform:scale(.96)}
+button.primary{background:var(--accent); color:#111; border-color:transparent}
+.stats{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+@media (min-width:540px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:13px 14px}
+.k-label{font-size:12px; color:var(--muted); font-weight:700}
+.k-val{font-size:24px; font-weight:800; letter-spacing:-.02em; margin-top:2px; font-variant-numeric:tabular-nums}
+.k-diff{font-size:12px; font-weight:700; margin-top:2px}
+.good{color:var(--good)} .bad{color:var(--bad)} .muted{color:var(--muted)}
+.tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch}
+.tab{
+  white-space:nowrap; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:700;
+  background:var(--surface2); color:var(--muted); border:1px solid var(--line);
+}
+.tab.active{background:var(--accent); color:#111; border-color:transparent}
+.chart-head{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap}
+.chart-title{font-weight:800; font-size:16px}
+.chart-info{font-size:13px; color:var(--muted); font-weight:600}
+.chart-box{width:100%; overflow:hidden}
+svg.chart{width:100%; height:220px; display:block}
+.table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--muted); font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.badge{
+  display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700;
+  background:var(--surface2); color:var(--ink);
+}
+.del-btn{padding:4px 8px; font-size:12px; border-radius:8px; color:var(--bad); background:transparent}
+dialog{
+  width:min(460px, calc(100vw - 24px)); border:1px solid var(--line); border-radius:18px;
+  background:var(--surface); color:var(--ink); padding:18px;
+}
+dialog::backdrop{background:rgba(0,0,0,.62); backdrop-filter:blur(4px)}
+.form-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 16px}
+.field{display:flex; flex-direction:column; gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px; color:var(--muted); font-weight:700}
+.field input{
+  width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--ink); font:inherit;
+}
+.dlg-foot{display:flex; justify-content:flex-end; gap:8px}
+.tip{font-size:12.5px; color:var(--muted); margin-top:6px}
+</style>
+<script src="../../shared/app-shell.js" data-app="kilo-ve-vucut-analizi"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Kilo ve Vücut Analizi</h1>
+      <div class="sub" id="subtitle">19 ölçüm · Mayıs 2025 – Aralık 2025</div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btnAdd">+ Ölçüm Ekle</button>
+      <button id="btnCsv">CSV İndir</button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <div class="tabs" id="tabs"></div>
+    <div class="chart-head" style="margin-top:12px">
+      <div class="chart-title" id="chartTitle">Kilo (kg)</div>
+      <div class="chart-info" id="chartInfo">Noktaya dokun: ayrıntı gör</div>
+    </div>
+    <div class="chart-box" id="chartBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="chart-head">
+      <div class="chart-title">Tüm Ölçümler</div>
+      <div class="chart-info" id="rowCount"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th><th>Aşama</th><th>Kilo</th><th>Yağ %</th><th>Kas kg</th><th>Bel cm</th><th>İç Yağ</th><th>Met. Yaş</th><th>BMI</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="tip">Kayıtlar bu cihazda güvenle saklanır. CSV İndir ile Excel'de açabilirsin.</div>
+  </section>
+</div>
+
+<dialog id="addDlg">
+  <form method="dialog" id="addForm">
+    <h2 style="margin:0;font-size:18px;font-weight:800">Yeni Ölçüm Ekle</h2>
+    <div class="form-grid">
+      <div class="field"><label>Tarih</label><input type="date" name="tarih" required></div>
+      <div class="field"><label>Aşama / Not</label><input type="text" name="asama" placeholder="Örn: Liste 5"></div>
+      <div class="field"><label>Kilo (kg) *</label><input type="number" step="0.1" name="kilo" required></div>
+      <div class="field"><label>Bel (cm)</label><input type="number" step="0.5" name="bel_cm"></div>
+      <div class="field"><label>Yağ Oranı (%)</label><input type="number" step="0.01" name="yag_orani"></div>
+      <div class="field"><label>Yağ (kg)</label><input type="number" step="0.1" name="yag_kg"></div>
+      <div class="field"><label>Kas (kg)</label><input type="number" step="0.1" name="kas_kg"></div>
+      <div class="field"><label>BMI</label><input type="number" step="0.1" name="bmi"></div>
+      <div class="field"><label>İç Yağlanma</label><input type="number" step="1" name="ic_yaglanma"></div>
+      <div class="field"><label>Metabolik Yaş</label><input type="number" step="1" name="metabolik_yas"></div>
+      <div class="field"><label>Yağsız (kg)</label><input type="number" step="0.1" name="yagsiz_kg"></div>
+      <div class="field"><label>Bazal Met. (kcal)</label><input type="number" step="1" name="bazal_metabolizma"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="btnCancel">Vazgeç</button>
+      <button type="submit" class="primary">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const STORAGE_KEY = "kilo-vucut-analizi-v1";
+const SEED_DATA = [
+  {tarih:"2025-05-10",asama:"Başlangıç",kilo:97.7,bmi:31.2,yag_kg:25.5,yag_orani:26.1,kas_kg:68.6,yagsiz_kg:72.2,sivi_kg:52.1,ic_yaglanma:11,metabolik_yas:43,bazal_metabolizma:2143,bel_cm:105},
+  {tarih:"2025-05-21",asama:"Liste 1",kilo:95.7,bmi:30.5,yag_kg:24.6,yag_orani:25.71,kas_kg:67.6,yagsiz_kg:71.1,sivi_kg:51.0,ic_yaglanma:10,metabolik_yas:41,bazal_metabolizma:2107,bel_cm:104},
+  {tarih:"2025-05-28",asama:"Liste 1",kilo:93.1,bmi:29.7,yag_kg:23.3,yag_orani:25.03,kas_kg:66.3,yagsiz_kg:69.8,sivi_kg:50.0,ic_yaglanma:10,metabolik_yas:39,bazal_metabolizma:2063,bel_cm:102},
+  {tarih:"2025-06-03",asama:"Liste 1",kilo:91.6,bmi:29.2,yag_kg:22.7,yag_orani:24.78,kas_kg:65.5,yagsiz_kg:68.9,sivi_kg:49.2,ic_yaglanma:9,metabolik_yas:39,bazal_metabolizma:2034,bel_cm:101},
+  {tarih:"2025-06-11",asama:"Liste 1",kilo:92.0,bmi:29.4,yag_kg:22.2,yag_orani:24.13,kas_kg:66.3,yagsiz_kg:69.8,sivi_kg:50.2,ic_yaglanma:9,metabolik_yas:39,bazal_metabolizma:2059,bel_cm:100},
+  {tarih:"2025-06-19",asama:"Liste 2",kilo:88.6,bmi:28.3,yag_kg:19.8,yag_orani:22.35,kas_kg:65.4,yagsiz_kg:68.8,sivi_kg:49.5,ic_yaglanma:8,metabolik_yas:36,bazal_metabolizma:2020,bel_cm:97},
+  {tarih:"2025-06-25",asama:"Liste 2",kilo:87.8,bmi:28.0,yag_kg:19.1,yag_orani:21.75,kas_kg:65.3,yagsiz_kg:68.7,sivi_kg:49.5,ic_yaglanma:8,metabolik_yas:35,bazal_metabolizma:2014,bel_cm:96},
+  {tarih:"2025-07-02",asama:"Liste 2",kilo:86.3,bmi:27.5,yag_kg:19.0,yag_orani:22.02,kas_kg:64.0,yagsiz_kg:67.3,sivi_kg:48.3,ic_yaglanma:8,metabolik_yas:35,bazal_metabolizma:1972,bel_cm:95},
+  {tarih:"2025-07-16",asama:"Liste 2",kilo:86.1,bmi:27.5,yag_kg:17.4,yag_orani:20.21,kas_kg:65.3,yagsiz_kg:68.7,sivi_kg:49.8,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:2008,bel_cm:93},
+  {tarih:"2025-07-23",asama:"Liste 3",kilo:83.5,bmi:26.7,yag_kg:15.6,yag_orani:18.68,kas_kg:64.5,yagsiz_kg:67.9,sivi_kg:49.0,ic_yaglanma:6,metabolik_yas:35,bazal_metabolizma:1977,bel_cm:90},
+  {tarih:"2025-07-30",asama:"Liste 3",kilo:84.1,bmi:26.8,yag_kg:16.5,yag_orani:19.62,kas_kg:64.3,yagsiz_kg:67.6,sivi_kg:48.8,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:1972,bel_cm:92},
+  {tarih:"2025-08-06",asama:"Liste 3",kilo:82.0,bmi:26.2,yag_kg:16.6,yag_orani:20.24,kas_kg:62.2,yagsiz_kg:65.4,sivi_kg:46.8,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:1908,bel_cm:92},
+  {tarih:"2025-08-13",asama:"Liste 3",kilo:81.2,bmi:25.9,yag_kg:15.0,yag_orani:18.47,kas_kg:62.9,yagsiz_kg:66.2,sivi_kg:47.6,ic_yaglanma:6,metabolik_yas:33,bazal_metabolizma:1925,bel_cm:89},
+  {tarih:"2025-08-27",asama:"Liste 4",kilo:85.7,bmi:27.4,yag_kg:18.2,yag_orani:21.24,kas_kg:64.2,yagsiz_kg:67.5,sivi_kg:48.5,ic_yaglanma:8,metabolik_yas:35,bazal_metabolizma:1975,bel_cm:94},
+  {tarih:"2025-09-03",asama:"Liste 4",kilo:83.7,bmi:26.7,yag_kg:16.0,yag_orani:19.12,kas_kg:64.3,yagsiz_kg:67.7,sivi_kg:49.0,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:1973,bel_cm:91},
+  {tarih:"2025-09-10",asama:"Liste 4",kilo:84.0,bmi:26.8,yag_kg:17.1,yag_orani:20.36,kas_kg:63.6,yagsiz_kg:66.9,sivi_kg:48.0,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:1954,bel_cm:92},
+  {tarih:"2025-09-20",asama:"Liste 4",kilo:83.1,bmi:26.5,yag_kg:16.3,yag_orani:19.61,kas_kg:63.5,yagsiz_kg:66.8,sivi_kg:48.1,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:1948,bel_cm:91},
+  {tarih:"2025-10-04",asama:"Koruma",kilo:84.6,bmi:27.0,yag_kg:17.4,yag_orani:20.57,kas_kg:63.9,yagsiz_kg:67.2,sivi_kg:48.3,ic_yaglanma:7,metabolik_yas:35,bazal_metabolizma:1964,bel_cm:93},
+  {tarih:"2025-12-06",asama:"Ara sonrası",kilo:91.7,bmi:29.3,yag_kg:22.4,yag_orani:24.43,kas_kg:65.9,yagsiz_kg:69.3,sivi_kg:49.6,ic_yaglanma:9,metabolik_yas:39,bazal_metabolizma:2045,bel_cm:100}
+];
+
+const METRICS = [
+  {key:"kilo", label:"Kilo", unit:"kg", color:"#F59E0B", lowerBetter:true},
+  {key:"yag_orani", label:"Yağ %", unit:"%", color:"#F87171", lowerBetter:true},
+  {key:"kas_kg", label:"Kas", unit:"kg", color:"#34D399", lowerBetter:false},
+  {key:"bel_cm", label:"Bel", unit:"cm", color:"#38BDF8", lowerBetter:true},
+  {key:"ic_yaglanma", label:"İç Yağ", unit:"", color:"#A78BFA", lowerBetter:true},
+  {key:"metabolik_yas", label:"Met. Yaş", unit:"yaş", color:"#FB7185", lowerBetter:true}
+];
+
+let activeMetric = "kilo";
+let selectedIdx = null;
+let rows = loadRows();
+
+function loadRows(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return sortRows(parsed);
+    }
+  } catch (e) {}
+  return sortRows(SEED_DATA.slice());
+}
+function saveRows(){
+  rows = sortRows(rows);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); } catch (e) {}
+}
+function sortRows(arr){
+  return arr.slice().sort((a,b) => String(a.tarih).localeCompare(String(b.tarih)));
+}
+function fmtDate(iso){
+  if (!iso) return "";
+  const [y,m,d] = iso.split("-");
+  const months = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+  return `${Number(d)} ${months[Number(m)-1]||m} ${y}`;
+}
+function fmtShort(iso){
+  if (!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${d}.${m}`;
+}
+function fmtNum(v, dec=1){
+  if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "—";
+  return Number(v).toLocaleString("tr-TR", {maximumFractionDigits:dec});
+}
+
+function render(){
+  if (!rows.length) return;
+  const first = rows[0], last = rows[rows.length - 1];
+  const minKilo = rows.reduce((m, r) => r.kilo < m.kilo ? r : m, rows[0]);
+  document.getElementById("subtitle").textContent =
+    `${rows.length} ölçüm · ${fmtDate(first.tarih)} – ${fmtDate(last.tarih)}`;
+
+  const diffKilo = +(last.kilo - first.kilo).toFixed(1);
+  const diffBel = (last.bel_cm && first.bel_cm) ? +(last.bel_cm - first.bel_cm).toFixed(1) : null;
+  const diffYag = (last.yag_orani && first.yag_orani) ? +(last.yag_orani - first.yag_orani).toFixed(2) : null;
+
+  const cards = [
+    {label:"Son Kilo", val:`${fmtNum(last.kilo)} kg`, diff:`Başlangıca göre ${diffKilo>0?"+":""}${fmtNum(diffKilo)} kg`, cls:diffKilo<=0?"good":"bad"},
+    {label:"En Düşük", val:`${fmtNum(minKilo.kilo)} kg`, diff:`${fmtDate(minKilo.tarih)} · ${minKilo.asama||""}`, cls:"muted"},
+    {label:"Yağ Oranı", val:`%${fmtNum(last.yag_orani,2)}`, diff:diffYag!==null?`Başlangıç: %${fmtNum(first.yag_orani,2)} (${diffYag>0?"+":""}${fmtNum(diffYag,2)})`:"", cls:diffYag<=0?"good":"bad"},
+    {label:"Bel Çevresi", val:last.bel_cm?`${fmtNum(last.bel_cm)} cm`:"—", diff:diffBel!==null?`Başlangıca göre ${diffBel>0?"+":""}${fmtNum(diffBel)} cm`:"", cls:diffBel<=0?"good":"bad"}
+  ];
+  document.getElementById("stats").innerHTML = cards.map(c =>
+    `<div class="card"><div class="k-label">${c.label}</div><div class="k-val">${c.val}</div><div class="k-diff ${c.cls}">${c.diff}</div></div>`
+  ).join("");
+
+  document.getElementById("tabs").innerHTML = METRICS.map(m =>
+    `<button class="tab ${m.key===activeMetric?"active":""}" data-k="${m.key}">${m.label}</button>`
+  ).join("");
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    activeMetric = b.dataset.k;
+    selectedIdx = null;
+    renderChart();
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.k === activeMetric));
+  }));
+
+  renderChart();
+  renderTable();
+}
+
+function renderChart(){
+  const m = METRICS.find(x => x.key === activeMetric) || METRICS[0];
+  document.getElementById("chartTitle").textContent = m.unit ? `${m.label} (${m.unit})` : m.label;
+  const pts = rows.map((r, idx) => ({r, idx, v: Number(r[m.key])})).filter(p => Number.isFinite(p.v));
+  const box = document.getElementById("chartBox");
+  if (!pts.length) { box.innerHTML = '<div class="muted">Bu metrik için veri yok.</div>'; return; }
+
+  const W = 660, H = 210, padL = 42, padR = 16, padT = 18, padB = 30;
+  const minV = Math.min(...pts.map(p => p.v));
+  const maxV = Math.max(...pts.map(p => p.v));
+  const span = Math.max(maxV - minV, 1);
+  const lo = minV - span * 0.12, hi = maxV + span * 0.12;
+
+  const xOf = i => pts.length === 1 ? (padL + W - padR)/2 : padL + (i / (pts.length - 1)) * (W - padL - padR);
+  const yOf = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+
+  const coords = pts.map((p, i) => ({...p, x: xOf(i), y: yOf(p.v)}));
+  const lineD = coords.map((c, i) => `${i===0?"M":"L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const areaD = `${lineD} L${coords[coords.length-1].x.toFixed(1)},${H-padB} L${coords[0].x.toFixed(1)},${H-padB} Z`;
+
+  const gridVals = [minV, (minV+maxV)/2, maxV];
+  const gridHtml = gridVals.map(gv => {
+    const y = yOf(gv).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/>` +
+           `<text x="${padL-6}" y="${Number(y)+4}" text-anchor="end" fill="var(--muted)" font-size="11">${fmtNum(gv,1)}</text>`;
+  }).join("");
+
+  const step = Math.max(1, Math.ceil(coords.length / 6));
+  const xLabels = coords.filter((_, i) => i % step === 0 || i === coords.length - 1).map(c =>
+    `<text x="${c.x.toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--muted)" font-size="11">${fmtShort(c.r.tarih)}</text>`
+  ).join("");
+
+  const active = selectedIdx !== null ? coords[selectedIdx] : coords[coords.length - 1];
+  document.getElementById("chartInfo").textContent =
+    `${fmtDate(active.r.tarih)} (${active.r.asama||"—"}): ${fmtNum(active.v,2)} ${m.unit}`.trim();
+
+  const dots = coords.map((c, i) => {
+    const isSel = i === (selectedIdx !== null ? selectedIdx : coords.length - 1);
+    return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel?6.5:4}" fill="${m.color}" stroke="var(--surface)" stroke-width="2" style="cursor:pointer" data-pi="${i}"/>`;
+  }).join("");
+
+  box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${m.color}" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="${m.color}" stop-opacity="0.0"/>
+      </linearGradient>
+    </defs>
+    ${gridHtml}
+    <path d="${areaD}" fill="url(#areaGrad)"/>
+    <path d="${lineD}" fill="none" stroke="${m.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    ${xLabels}
+    ${dots}
+  </svg>`;
+
+  box.querySelectorAll("circle[data-pi]").forEach(el => {
+    el.addEventListener("click", () => {
+      selectedIdx = Number(el.dataset.pi);
+      renderChart();
+    });
+  });
+}
+
+function renderTable(){
+  document.getElementById("rowCount").textContent = `${rows.length} kayıt`;
+  const rev = rows.map((r, idx) => ({r, idx})).reverse();
+  document.getElementById("tbody").innerHTML = rev.map(({r, idx}) => `<tr>
+    <td><b>${fmtDate(r.tarih)}</b></td>
+    <td><span class="badge">${r.asama||"—"}</span></td>
+    <td><b>${fmtNum(r.kilo)}</b></td>
+    <td>${fmtNum(r.yag_orani,2)}</td>
+    <td>${fmtNum(r.kas_kg)}</td>
+    <td>${fmtNum(r.bel_cm)}</td>
+    <td>${fmtNum(r.ic_yaglanma,0)}</td>
+    <td>${fmtNum(r.metabolik_yas,0)}</td>
+    <td>${fmtNum(r.bmi)}</td>
+    <td><button class="del-btn" data-del="${idx}" title="Sil">✕</button></td>
+  </tr>`).join("");
+
+  document.querySelectorAll("button[data-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.del);
+      if (rows.length <= 1) return;
+      if (confirm(`${fmtDate(rows[idx].tarih)} ölçümünü silmek istiyor musun?`)) {
+        rows.splice(idx, 1);
+        saveRows();
+        selectedIdx = null;
+        render();
+      }
+    });
+  });
+}
+
+const dlg = document.getElementById("addDlg");
+const form = document.getElementById("addForm");
+document.getElementById("btnAdd").addEventListener("click", () => {
+  form.reset();
+  form.tarih.value = new Date().toISOString().slice(0, 10);
+  dlg.showModal();
+});
+document.getElementById("btnCancel").addEventListener("click", () => dlg.close());
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const num = k => { const v = fd.get(k); return v !== "" && v !== null ? Number(v) : null; };
+  const entry = {
+    tarih: fd.get("tarih"),
+    asama: String(fd.get("asama") || "Ölçüm").trim(),
+    kilo: num("kilo"),
+    bmi: num("bmi"),
+    yag_kg: num("yag_kg"),
+    yag_orani: num("yag_orani"),
+    kas_kg: num("kas_kg"),
+    yagsiz_kg: num("yagsiz_kg"),
+    sivi_kg: null,
+    ic_yaglanma: num("ic_yaglanma"),
+    metabolik_yas: num("metabolik_yas"),
+    bazal_metabolizma: num("bazal_metabolizma"),
+    bel_cm: num("bel_cm")
+  };
+  if (!entry.tarih || !Number.isFinite(entry.kilo)) return;
+  const existing = rows.findIndex(r => r.tarih === entry.tarih);
+  if (existing >= 0) rows[existing] = entry; else rows.push(entry);
+  saveRows();
+  selectedIdx = null;
+  dlg.close();
+  render();
+});
+
+document.getElementById("btnCsv").addEventListener("click", () => {
+  const cols = ["tarih","asama","kilo","bmi","yag_kg","yag_orani","kas_kg","yagsiz_kg","sivi_kg","ic_yaglanma","metabolik_yas","bazal_metabolizma","bel_cm"];
+  const lines = [cols.join(",")].concat(rows.map(r => cols.map(c => r[c] ?? "").join(",")));
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kilo-ve-vucut-analizi.csv";
+  a.click();
+});
+
+render();
+</script>
+</body>
+</html>

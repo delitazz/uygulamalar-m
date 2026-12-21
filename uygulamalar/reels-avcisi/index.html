@@ -1,0 +1,485 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="../../shared/app-shell.js" data-app="reels-avcisi"></script></head><body>
+<title>Reels Avcısı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: oyun konsolu gibi — üstte seviye şeridi, ortada "beyin vs canavar" arenası, altında kart çekme, görevler, rozetler, haftalık skor */
+:root{
+  --bg:#F2F4EC; --card:#FFFFFF; --ink:#1B2233; --muted:#5E6675; --line:#DCE1D3;
+  --sun:#FFC83D; --sun-ink:#1B2233; --brain:#21A893; --brain-soft:#CDEFE8;
+  --monster:#E5484D; --monster-soft:#FBDADB; --shadow:0 3px 0 #1B2233;
+  --f-display:"Bungee","Arial Black",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11151D; --card:#1A202C; --ink:#EEF1E8; --muted:#9AA3B2; --line:#2B3344;
+  --sun:#FFCF52; --sun-ink:#11151D; --brain:#3CCDB6; --brain-soft:#173B37;
+  --monster:#FF6369; --monster-soft:#3D1D22; --shadow:0 3px 0 #000; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151D; --card:#1A202C; --ink:#EEF1E8; --muted:#9AA3B2; --line:#2B3344;
+  --sun:#FFCF52; --sun-ink:#11151D; --brain:#3CCDB6; --brain-soft:#173B37;
+  --monster:#FF6369; --monster-soft:#3D1D22; --shadow:0 3px 0 #000; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:18px}
+h1,h2{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.05}
+h2{font-size:1.05rem}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.label{font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+/* üst şerit */
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-variant-numeric:tabular-nums}
+.chip b{font-family:var(--f-display);font-weight:400;font-size:1.1rem}
+.xpbar{height:14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden}
+.xpfill{height:100%;background:var(--sun);transition:width .6s ease}
+.xprow{display:grid;gap:6px}
+.xptext{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* arena */
+.arena{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.fighter{display:grid;justify-items:center;gap:8px;text-align:center;min-width:0}
+.fighter svg{width:100%;max-width:230px;height:auto}
+.vs{font-family:var(--f-display);font-size:1.4rem;color:var(--muted)}
+.hp{width:100%;max-width:200px;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.hp i{display:block;height:100%;transition:width .6s ease}
+.fname{font-weight:800}
+.fstat{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.monster-body{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.hit{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.wave{animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-120px)}}
+
+/* aksiyon */
+.actions{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+button{font-family:var(--f-body);font-weight:800;font-size:1rem;cursor:pointer;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;color:var(--ink);background:var(--card);box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--brain);outline-offset:2px}
+.btn-urge{background:var(--sun);color:var(--sun-ink);font-family:var(--f-display);font-weight:400;font-size:clamp(1rem,3.4vw,1.3rem);padding:18px}
+.btn-urge small{display:block;font-family:var(--f-body);font-weight:700;font-size:.8rem;opacity:.8;margin-top:2px}
+.btn-lost{font-size:.9rem;color:var(--muted)}
+.btn-small{padding:8px 12px;font-size:.88rem;box-shadow:none}
+
+/* kart */
+.cardzone{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:110px;height:110px;position:relative}
+.ring svg{width:110px;height:110px;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.task{display:grid;gap:8px;min-width:0}
+.task .cat{display:inline-block;justify-self:start;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--brain-soft);color:var(--ink)}
+.task h3{margin:0;font-size:1.25rem;line-height:1.3;text-wrap:balance}
+.task p{margin:0;color:var(--muted)}
+.task .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.btn-done{background:var(--brain);color:#fff;border-color:var(--ink)}
+.flip{animation:flip .45s ease}
+@keyframes flip{from{transform:rotateX(70deg);opacity:.2}to{transform:none;opacity:1}}
+.placeholder{color:var(--muted)}
+
+/* görevler + rozetler */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.list{display:grid;gap:8px;margin-top:12px}
+.quest{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;cursor:pointer;user-select:none}
+.quest input{width:22px;height:22px;accent-color:var(--brain);flex:none}
+.quest.done{border-color:var(--brain);background:var(--brain-soft)}
+.quest.done span{text-decoration:line-through;text-decoration-thickness:2px}
+.quest em{margin-left:auto;font-style:normal;font-weight:800;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.badge{display:grid;justify-items:center;gap:4px;text-align:center;padding:12px 6px;border:2px dashed var(--line);border-radius:12px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.badge .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:1rem;background:var(--line);color:var(--muted)}
+.badge.on{border:2px solid var(--ink);color:var(--ink)}
+.badge.on .ic{background:var(--sun);color:var(--sun-ink)}
+
+/* hafta */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px;margin-top:14px}
+.day{display:grid;grid-template-rows:1fr auto;height:100%;gap:6px;text-align:center}
+.bars{display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.bars i{width:40%;max-width:18px;border-radius:4px 4px 0 0;min-height:3px;transition:height .5s}
+.bars .r{background:var(--brain)}
+.bars .w{background:var(--monster)}
+.day small{font-size:.75rem;font-weight:700;color:var(--muted)}
+.day.today small{color:var(--ink)}
+.legend{display:flex;gap:16px;font-size:.82rem;color:var(--muted);font-weight:700;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:800;transition:transform .35s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:.85rem}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* v2: ilgi alanları, okuma, harita, kurulum */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ichip{padding:8px 14px;border-radius:999px;box-shadow:none;font-size:.9rem;border:2px solid var(--line)}
+.ichip[aria-pressed="true"]{background:var(--brain);color:#fff;border-color:var(--ink)}
+.readlink{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;border:2px solid var(--ink);border-radius:12px;padding:12px 16px;background:var(--sun);color:var(--sun-ink);box-shadow:var(--shadow)}
+.readlink:focus-visible{outline:3px solid var(--brain);outline-offset:2px}
+.note{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.note:focus{outline:none;border-color:var(--brain)}
+.imap{display:grid;gap:8px;margin-top:12px}
+.irow{display:grid;grid-template-columns:minmax(0,120px) 1fr 28px;gap:10px;align-items:center;font-size:.9rem;font-weight:700}
+.itrack{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.itrack i{display:block;height:100%;background:var(--brain);transition:width .5s}
+.irow b{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:.92rem;margin:12px 0 0}
+.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.notes li{padding:10px 12px;border-left:4px solid var(--sun);background:var(--bg);border-radius:0 8px 8px 0;font-size:.95rem}
+.notes small{display:block;color:var(--muted);font-weight:700;font-size:.75rem}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{padding:8px 16px;box-shadow:none;font-size:.9rem}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.steps{margin:14px 0 0;padding-left:1.3em;display:grid;gap:8px;max-width:65ch}
+.tip{margin-top:14px;padding:10px 12px;border:2px dashed var(--line);border-radius:10px;font-size:.9rem;color:var(--muted)}
+.ver{font-weight:800;color:var(--ink)}
+
+@media (max-width:640px){
+  .actions,.cols{grid-template-columns:1fr}
+  .arena{grid-template-columns:1fr 1fr}
+  .vs{display:none}
+  .cardzone{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .task .cat,.task .row{justify-self:center;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Reels Avcısı</h1>
+      <p class="sub">Her direndiğin dürtü beynine bilgi doldurur, canavarı küçültür.</p>
+    </div>
+    <div class="stats">
+      <div class="chip" title="Seviye">Seviye <b id="lvl">1</b></div>
+      <div class="chip" title="Üst üste kazanılan gün">Seri <b id="streak">0</b> gün</div>
+    </div>
+  </header>
+
+  <div class="xprow">
+    <div class="xpbar"><div class="xpfill" id="xpfill" style="width:0%"></div></div>
+    <div class="xptext"><span id="xptxt">0 / 100 XP</span><span id="lvlname">Acemi Kaydırıcı</span></div>
+  </div>
+
+  <section class="panel arena" aria-label="Bugünün maçı">
+    <div class="fighter">
+      <svg viewBox="0 0 240 200" role="img" aria-label="Beyin doluluk göstergesi">
+        <defs>
+          <clipPath id="brainclip">
+            <circle cx="80" cy="95" r="52"/><circle cx="130" cy="70" r="55"/><circle cx="170" cy="105" r="48"/>
+            <circle cx="115" cy="125" r="50"/><circle cx="60" cy="125" r="34"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#brainclip)">
+          <rect x="0" y="0" width="240" height="200" fill="var(--brain-soft)"/>
+          <g id="liquid" style="transition:transform .8s ease">
+            <path class="wave" fill="var(--brain)" d="M0 0 Q30 -10 60 0 T120 0 T180 0 T240 0 T300 0 T360 0 V220 H0Z"/>
+          </g>
+        </g>
+        <g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".85">
+          <path d="M100 40 q-10 20 10 30 q20 10 5 30"/><path d="M150 50 q15 15 0 30 q-15 15 5 35"/>
+          <path d="M60 100 q20 -5 25 15 q5 20 25 20"/><path d="M175 120 q-20 0 -25 20"/>
+        </g>
+        <g clip-path="url(#brainclip)"><rect x="0" y="0" width="240" height="200" fill="none" stroke="var(--ink)" stroke-width="7"/></g>
+        <path d="M95 168 q20 10 45 0 v22 h-45z" fill="var(--line)" stroke="var(--ink)" stroke-width="3"/>
+      </svg>
+      <div class="fname">Senin beynin</div>
+      <div class="hp"><i id="brainbar" style="background:var(--brain);width:0%"></i></div>
+      <div class="fstat" id="brainstat">%0 dolu</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="fighter">
+      <svg viewBox="0 0 240 200" role="img" aria-label="Reels canavarı">
+        <g id="monster" class="monster-body">
+          <rect x="70" y="30" width="100" height="160" rx="18" fill="var(--monster)" stroke="var(--ink)" stroke-width="4"/>
+          <rect x="82" y="46" width="76" height="110" rx="6" fill="var(--monster-soft)" stroke="var(--ink)" stroke-width="3"/>
+          <path d="M112 86 l20 12 l-20 12z" fill="var(--ink)" opacity=".35"/>
+          <circle cx="100" cy="70" r="11" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+          <circle cx="140" cy="70" r="11" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+          <circle id="eyeL" cx="102" cy="72" r="5" fill="var(--ink)"/><circle id="eyeR" cx="142" cy="72" r="5" fill="var(--ink)"/>
+          <path id="mouth" d="M96 128 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M70 100 q-30 -10 -35 -40" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M170 100 q30 -10 35 -40" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="120" cy="176" r="6" fill="none" stroke="var(--ink)" stroke-width="3"/>
+        </g>
+      </svg>
+      <div class="fname">Reels Canavarı</div>
+      <div class="hp"><i id="hpbar" style="background:var(--monster);width:100%"></i></div>
+      <div class="fstat" id="hpstat">100 / 100 can</div>
+    </div>
+  </section>
+
+  <section class="actions">
+    <button class="btn-urge" id="urge">Dürtü geldi!<small>Reels açmadan önce bas, bir görev kartı çek</small></button>
+    <button class="btn-lost" id="lost">Dayanamadım, izledim<br><small>Dürüstlük de puan kazandırır: +2 XP</small></button>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <div class="cardzone" id="cardzone">
+      <div class="ring">
+        <svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--line)" stroke-width="10"/>
+          <circle id="ringfg" cx="55" cy="55" r="46" fill="none" stroke="var(--sun)" stroke-width="10" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
+        <span id="ringtxt">90</span>
+      </div>
+      <div class="task" id="task">
+        <span class="cat">Nasıl oynanır</span>
+        <h3>Reels açmak istediğinde "Dürtü geldi!" düğmesine bas.</h3>
+        <p>Bir görev kartı çıkar ve 90 saniyelik sayaç başlar. Dürtüler genelde dalga gibi gelip geçer. Görevi yapınca XP kazanır, canavara vurursun.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="panel">
+      <h2>Günün görevleri</h2>
+      <p class="sub">Her gece sıfırlanır. Hepsini bitirirsen +30 XP bonus.</p>
+      <div class="list" id="quests"></div>
+    </div>
+    <div class="panel">
+      <h2>Rozetler</h2>
+      <p class="sub"><span id="badgecount">0</span> / <span id="badgetotal">12</span> açıldı</p>
+      <div class="badges" id="badges"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Bu hafta</h2>
+    <div class="week" id="week"></div>
+    <div class="legend"><span style="--c:var(--brain)">Direndim</span><span style="--c:var(--monster)">İzledim</span></div>
+  </section>
+
+  <section class="cols">
+    <div class="panel">
+      <h2>İlgi alanların</h2>
+      <p class="sub">Okuma kartları bu konulardan seçilir. Dokunarak aç ya da kapat.</p>
+      <div class="chips" id="interests"></div>
+    </div>
+    <div class="panel">
+      <h2>İlgi haritan</h2>
+      <p class="sub">Okudukça en çok neyi merak ettiğin burada ortaya çıkar.</p>
+      <div class="imap" id="imap"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Kafana girenler</h2>
+    <p class="sub">Okuduktan sonra yazdığın tek cümlelik notlar. Kafanın dolduğunu burada görürsün.</p>
+    <ul class="notes" id="notes"></ul>
+  </section>
+
+  <section class="panel" id="setup">
+    <h2>Telefona kur</h2>
+    <p class="sub">En etkili yöntem: Instagram'ı açtığın anda önce bu sayfanın karşına çıkması.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-ios" aria-selected="true" aria-controls="p-ios">iPhone</button>
+      <button class="tab" role="tab" id="t-and" aria-selected="false" aria-controls="p-and">Android</button>
+    </div>
+    <ol class="steps" id="p-ios" role="tabpanel">
+      <li>Bu sayfayı Safari'de aç. Paylaş düğmesi → <b>Ana Ekrana Ekle</b>. Artık uygulama gibi bir ikonu olur.</li>
+      <li><b>Kestirmeler</b> uygulamasını aç → <b>Otomasyon</b> → yeni otomasyon → <b>Uygulama</b>.</li>
+      <li>Instagram'ı seç, <b>Açıldığında</b>'yı işaretle, <b>Hemen Çalıştır</b>'ı seç.</li>
+      <li>Eylem olarak <b>URL'leri Aç</b> ekle, bu sayfanın linkini yapıştır.</li>
+      <li>Ana ekranda Instagram'ı bir klasörün içine taşı, yerine Reels Avcısı'nı koy.</li>
+    </ol>
+    <ol class="steps" id="p-and" role="tabpanel" hidden>
+      <li>Bu sayfayı Chrome'da aç. ⋮ menü → <b>Ana ekrana ekle</b>.</li>
+      <li>Ayarlar → <b>Dijital Denge</b> → Instagram'a günlük süre sınırı koy (ör. 20 dakika).</li>
+      <li>Instagram açılınca bu sayfanın açılması için MacroDroid gibi bir otomasyon uygulaması kur.</li>
+      <li>Tetikleyici: <b>Uygulama açıldı → Instagram</b>. Eylem: <b>Web sitesi aç</b> → bu sayfanın linki.</li>
+      <li>Ana ekranda Instagram'ı ikinci sayfaya, bir klasörün içine taşı; yerine Reels Avcısı'nı koy.</li>
+    </ol>
+    <div class="tip">Bu sayfa sana özel. Telefonda açmak için tarayıcıda claude.ai hesabına giriş yapmış olman gerekir. Puanlar her cihazda ayrı tutulur, o yüzden hep aynı telefondan oyna.</div>
+  </section>
+
+  <footer class="foot">
+    <span><span class="ver">Sürüm 2</span> · İlgi alanları, okuma kartları, ilgi haritası ve telefon kurulumu eklendi. İlerlemen yalnızca bu tarayıcıda saklanır.</span>
+    <span class="confirm" id="resetzone"><button class="btn-small" id="reset">Sıfırla</button></span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const CARDS=[
+ {c:"Beden",t:"10 şınav ya da 20 squat yap",d:"Kalbin hızlanınca dürtü sönmeye başlar.",x:15},
+ {c:"Beden",t:"Kalk, bir bardak su iç",d:"Çoğu zaman sıkılmışlık susuzlukla karışır.",x:10},
+ {c:"Beden",t:"5 dakika dışarı çık ya da pencereyi aç",d:"Gökyüzüne bak, telefonu içeride bırak.",x:15},
+ {c:"Beden",t:"Yavaşça 6 derin nefes al",d:"4 saniye al, 6 saniye ver. Sayarak.",x:10},
+ {c:"Kafa",t:"Claude'a yaz: \"Bana 3 dakikada ilginç bir şey öğret\"",d:"Reels'in verdiği merakı gerçek bilgiyle doyur.",x:20},
+ {c:"Kafa",t:"Claude'dan 5 soruluk bir quiz iste",d:"Konuyu sen seç: tarih, uzay, araba, futbol.",x:20},
+ {c:"Okuma",type:"read",x:25},
+ {c:"Okuma",type:"read",x:25},
+ {c:"Okuma",type:"read",x:25},
+ {c:"Kafa",t:"Yeni 3 İngilizce kelime öğren",d:"Her birini bir cümle içinde kullan.",x:15},
+ {c:"Kafa",t:"Bugün aklına takılan bir \"neden\"i araştır",d:"Cevabı birine anlatabilecek kadar öğren.",x:20},
+ {c:"Üret",t:"Yarın için 3 maddelik plan yaz",d:"Kâğıda ya da notlara, kısa olsun.",x:15},
+ {c:"Üret",t:"Odanda 5 dakikalık toparlama",d:"Sayaç bitince dur.",x:15},
+ {c:"Üret",t:"Birine mesaj at ya da ara",d:"Kaydırmak yerine gerçek bir konuşma.",x:15},
+ {c:"Üret",t:"Bir şey çiz, yaz ya da çal",d:"Kötü olması önemli değil, yapman önemli.",x:15},
+ {c:"Telefon",t:"Telefonu başka odaya koy, 15 dk bekle",d:"Göz önünde değilse akıldan da çıkar.",x:25},
+ {c:"Telefon",t:"Ekranı gri tonlamaya al",d:"Renksiz ekran kaydırmayı sıkıcı yapar.",x:20}
+];
+const TOPICS={
+ "Tarih":["Göbeklitepe","Malazgirt Muharebesi","Roma İmparatorluğu","İpek Yolu","Çanakkale Savaşı","Hititler"],
+ "Uzay":["Kara delik","James Webb Uzay Teleskobu","Apollo 11","Mars","Samanyolu","Nötron yıldızı"],
+ "Bilim":["Evrim","DNA","Kuantum mekaniği","Fotosentez","Entropi","Aşı"],
+ "Araba & Motor":["İçten yanmalı motor","Turboşarj","Elektrikli araç","Şanzıman","Hibrit araç","Dizel motor"],
+ "Psikoloji":["Dopamin","Bilişsel önyargı","Alışkanlık","Dunning-Kruger etkisi","Marshmallow deneyi","Plasebo"],
+ "Para & Ekonomi":["Enflasyon","Bileşik faiz","Merkez bankası","Arz ve talep","Borsa","Kripto para"],
+ "Teknoloji":["Yapay zekâ","İnternet","Yarı iletken","Alan Turing","Blokzincir","Transistör"],
+ "Spor":["Olimpiyat Oyunları","FIFA Dünya Kupası","Maraton","Basketbol","Satranç","Formula 1"],
+ "Sağlık":["Uyku","Metabolizma","Bağışıklık sistemi","Kas","Sirkadiyen ritim","Stres"],
+ "Coğrafya":["Kapadokya","Amazon Yağmur Ormanı","Himalayalar","Volkan","Deprem","Okyanus"]
+};
+const QUESTS=[
+ {id:"limit",t:"Instagram'a günlük süre sınırı koy",x:10},
+ {id:"learn",t:"Claude ile 1 mini ders yap",x:15},
+ {id:"read",t:"20 dakika oku",x:15},
+ {id:"walk",t:"Telefonsuz 15 dk yürü",x:15},
+ {id:"bed",t:"Telefonu yatakta kullanma",x:20}
+];
+const BADGES=[
+ {id:"first",ic:"1",t:"İlk direniş",ok:s=>s.resisted>=1},
+ {id:"ten",ic:"10",t:"10 dürtü yenildi",ok:s=>s.resisted>=10},
+ {id:"fifty",ic:"50",t:"50 dürtü yenildi",ok:s=>s.resisted>=50},
+ {id:"kill",ic:"KO",t:"Canavarı nakavt et",ok:s=>s.kos>=1},
+ {id:"allq",ic:"✓",t:"Tüm günlük görevler",ok:s=>s.fullDays>=1},
+ {id:"s3",ic:"3",t:"3 günlük seri",ok:s=>s.bestStreak>=3},
+ {id:"s7",ic:"7",t:"7 günlük seri",ok:s=>s.bestStreak>=7},
+ {id:"l5",ic:"L5",t:"Seviye 5",ok:s=>levelOf(s.xp).lvl>=5},
+ {id:"honest",ic:"♥",t:"Dürüst oyuncu",ok:s=>s.watched>=1&&s.resisted>=5},
+ {id:"book",ic:"10",t:"Kitap kurdu: 10 okuma",ok:s=>totalReads(s)>=10},
+ {id:"curious",ic:"?!",t:"3 farklı konuda okuma",ok:s=>Object.values(s.reads||{}).filter(v=>v>0).length>=3},
+ {id:"notes",ic:"✎",t:"5 not yazdın",ok:s=>(s.notes||[]).length>=5}
+];
+function totalReads(s){return Object.values(s.reads||{}).reduce((a,b)=>a+b,0)}
+const NAMES=["Acemi Kaydırıcı","Uyanan Göz","Dürtü Dövüşçüsü","Odak Çırağı","Bilgi Avcısı","Kafa Ustası","Algoritma Kâbusu","Reels Avcısı","Efsane"];
+
+const KEY="reels-avcisi-v1";
+let S=load();
+function blank(){return{xp:0,resisted:0,watched:0,kos:0,fullDays:0,bestStreak:0,days:{},quests:{date:"",done:[]},koDay:"",fullDay:"",reads:{},notes:[],interests:["Tarih","Uzay","Bilim"]}}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(blank(),JSON.parse(r))}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function dkey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){const k=dkey();if(!S.days[k])S.days[k]={r:0,w:0};if(S.quests.date!==k)S.quests={date:k,done:[]};return S.days[k]}
+function levelOf(xp){let lvl=1,need=100,rest=xp;while(rest>=need){rest-=need;lvl++;need=100+(lvl-1)*50}return{lvl,rest,need}}
+function hpOf(d){return Math.max(0,Math.min(100,100-d.r*15+d.w*20))}
+function streak(){let n=0;const d=new Date();const t=S.days[dkey(d)];
+  const win=x=>x&&x.r>0&&x.r>=x.w;
+  if(!win(t))d.setDate(d.getDate()-1);
+  while(win(S.days[dkey(d)])){n++;d.setDate(d.getDate()-1)}return n}
+
+const $=id=>document.getElementById(id);
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400)}
+
+function addXp(n){const before=levelOf(S.xp).lvl;S.xp+=n;const after=levelOf(S.xp).lvl;
+  if(after>before)setTimeout(()=>toast("Seviye atladın! Artık: "+NAMES[Math.min(after-1,NAMES.length-1)]),900)}
+
+function render(){
+  const d=today();const L=levelOf(S.xp);const pct=Math.round(L.rest/L.need*100);
+  $("lvl").textContent=L.lvl;$("xpfill").style.width=pct+"%";
+  $("xptxt").textContent=L.rest+" / "+L.need+" XP";
+  $("lvlname").textContent=NAMES[Math.min(L.lvl-1,NAMES.length-1)];
+  const st=streak();$("streak").textContent=st;if(st>S.bestStreak)S.bestStreak=st;
+  // beyin: bugünkü kazanımlar + seviye ilerlemesi
+  const fill=Math.min(100,pct);
+  $("liquid").style.transform="translateY("+(190-fill*1.6)+"px)";
+  $("brainbar").style.width=fill+"%";$("brainstat").textContent="%"+fill+" dolu · toplam "+S.xp+" XP";
+  const hp=hpOf(d);$("hpbar").style.width=hp+"%";$("hpstat").textContent=hp+" / 100 can · bugün "+d.r+" direniş";
+  const sc=0.45+hp/100*0.55;$("monster").style.transform="scale("+sc+")";
+  $("mouth").setAttribute("d",hp>40?"M96 128 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10":"M100 136 q20 -14 40 0");
+  if(hp===0&&S.koDay!==dkey()){S.koDay=dkey();S.kos++;addXp(25);toast("Nakavt! Canavar bugünlük bitti. +25 XP")}
+  // görevler
+  const q=$("quests");q.innerHTML="";
+  QUESTS.forEach(o=>{const done=S.quests.done.includes(o.id);
+    const lab=document.createElement("label");lab.className="quest"+(done?" done":"");
+    lab.innerHTML='<input type="checkbox" id="q-'+o.id+'"'+(done?" checked":"")+'><span></span><em>+'+o.x+' XP</em>';
+    lab.querySelector("span").textContent=o.t;
+    lab.querySelector("input").addEventListener("change",e=>toggleQuest(o,e.target.checked));
+    q.appendChild(lab)});
+  // rozetler
+  const b=$("badges");b.innerHTML="";let c=0;
+  BADGES.forEach(o=>{const on=o.ok(S);if(on)c++;const el=document.createElement("div");el.className="badge"+(on?" on":"");
+    el.innerHTML='<div class="ic"></div><div></div>';el.children[0].textContent=on?o.ic:"?";el.children[1].textContent=o.t;b.appendChild(el)});
+  $("badgecount").textContent=c;$("badgetotal").textContent=BADGES.length;
+  // ilgi alanları
+  const ic=$("interests");ic.innerHTML="";
+  Object.keys(TOPICS).forEach(k=>{const on=S.interests.includes(k);const btn=document.createElement("button");
+    btn.className="ichip";btn.id="i-"+k.replace(/\W+/g,"");btn.setAttribute("aria-pressed",on?"true":"false");btn.textContent=k;
+    btn.onclick=()=>{const i=S.interests.indexOf(k);if(i>=0)S.interests.splice(i,1);else S.interests.push(k);render()};ic.appendChild(btn)});
+  // ilgi haritası
+  const im=$("imap");im.innerHTML="";
+  const rows=Object.entries(S.reads).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(!rows.length){im.innerHTML='<p class="empty">Henüz okuma yok. "Dürtü geldi!" ile bir okuma kartı çektiğinde harita dolmaya başlar.</p>'}
+  else{const mx=rows[0][1];rows.forEach(([k,v])=>{const r=document.createElement("div");r.className="irow";
+    r.innerHTML='<span></span><div class="itrack"><i style="width:'+(v/mx*100)+'%"></i></div><b>'+v+'</b>';r.firstChild.textContent=k;im.appendChild(r)})}
+  // notlar
+  const nl=$("notes");nl.innerHTML="";
+  if(!S.notes.length){nl.innerHTML='<li><small>Örnek</small>Göbeklitepe, Stonehenge\'den yaklaşık 6 bin yıl daha eski.</li>'}
+  else S.notes.slice(-6).reverse().forEach(n=>{const li=document.createElement("li");li.innerHTML="<small></small><span></span>";
+    li.firstChild.textContent=n.topic+" · "+n.i;li.lastChild.textContent=n.t;nl.appendChild(li)});
+  // hafta
+  const w=$("week");w.innerHTML="";const days=[];const now=new Date();
+  for(let i=6;i>=0;i--){const x=new Date(now);x.setDate(now.getDate()-i);days.push(x)}
+  const max=Math.max(4,...days.map(x=>{const v=S.days[dkey(x)]||{r:0,w:0};return Math.max(v.r,v.w)}));
+  const dn=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+  days.forEach((x,i)=>{const v=S.days[dkey(x)]||{r:0,w:0};const el=document.createElement("div");el.className="day"+(i===6?" today":"");
+    el.innerHTML='<div class="bars"><i class="r" style="height:'+(v.r/max*100)+'%" title="'+v.r+' direniş"></i><i class="w" style="height:'+(v.w/max*100)+'%" title="'+v.w+' izleme"></i></div><small>'+(i===6?"Bugün":dn[x.getDay()])+'</small>';
+    w.appendChild(el)});
+  save();
+}
+
+function toggleQuest(o,on){today();const i=S.quests.done.indexOf(o.id);
+  if(on&&i<0){S.quests.done.push(o.id);addXp(o.x);toast("+"+o.x+" XP · "+o.t);
+    if(S.quests.done.length===QUESTS.length&&S.fullDay!==dkey()){S.fullDay=dkey();S.fullDays++;addXp(30);setTimeout(()=>toast("Tüm görevler bitti! +30 XP bonus"),1200)}}
+  else if(!on&&i>=0){S.quests.done.splice(i,1);S.xp=Math.max(0,S.xp-o.x)}
+  render()}
+
+// kart + sayaç
+let timer,left=0,current=null,lastIdx=-1;
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function drawRead(base){const pool=S.interests.filter(k=>TOPICS[k]);const i=pick(pool.length?pool:Object.keys(TOPICS));const topic=pick(TOPICS[i]);
+  current=Object.assign({},base,{i,topic});
+  const t=$("task");t.classList.remove("flip");void t.offsetWidth;t.classList.add("flip");
+  t.innerHTML='<span class="cat"></span><h3></h3><p>Vikipedi\'de 5 dakika oku. Sonra buraya dön, öğrendiğin bir şeyi tek cümleyle yaz.</p>'+
+   '<input class="note" id="note" aria-label="Ne öğrendin?" placeholder="Ne öğrendin? Tek cümle (isteğe bağlı)" maxlength="160">'+
+   '<div class="row"><a class="readlink" id="readlink" target="_blank" rel="noopener">Okumaya git →</a><button class="btn-done" id="done">Okudum! +'+current.x+' XP</button><button class="btn-small" id="other">Başka konu</button><button class="btn-small" id="next">Başka kart</button></div>';
+  t.querySelector(".cat").textContent="Okuma · "+i;t.querySelector("h3").textContent="Bugünün okuması: "+topic;
+  $("readlink").href="https://tr.wikipedia.org/w/index.php?search="+encodeURIComponent(topic);
+  $("done").onclick=complete;$("other").onclick=()=>drawRead(base);$("next").onclick=draw;startRing()}
+function draw(){let i;do{i=Math.floor(Math.random()*CARDS.length)}while(i===lastIdx);lastIdx=i;current=CARDS[i];
+  if(current.type==="read")return drawRead(current);
+  const t=$("task");t.classList.remove("flip");void t.offsetWidth;t.classList.add("flip");
+  t.innerHTML='<span class="cat"></span><h3></h3><p></p><div class="row"><button class="btn-done" id="done">Yaptım! +'+current.x+' XP</button><button class="btn-small" id="next">Başka kart</button></div>';
+  t.querySelector(".cat").textContent=current.c;t.querySelector("h3").textContent=current.t;t.querySelector("p").textContent=current.d;
+  $("done").onclick=complete;$("next").onclick=draw;startRing()}
+function startRing(){clearInterval(timer);left=90;tick();timer=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timer);toast("Dalga geçti. Görevi bitirdiysen \"Yaptım\"a bas.")}},1000)}
+function tick(){$("ringtxt").textContent=left;$("ringfg").setAttribute("stroke-dashoffset",289*(1-left/90))}
+function complete(){if(!current)return;const d=today();d.r++;S.resisted++;addXp(current.x);
+  if(current.type==="read"){S.reads[current.i]=(S.reads[current.i]||0)+1;const n=$("note");const txt=n?n.value.trim():"";
+    if(txt){S.notes.push({t:txt,topic:current.topic,i:current.i,d:dkey()});S.notes=S.notes.slice(-30)}}
+  const m=$("monster");m.parentNode.classList.remove("hit");void m.parentNode.getBoundingClientRect();m.parentNode.classList.add("hit");
+  toast("Vurdun! +"+current.x+" XP · canavar −15 can");clearInterval(timer);left=0;tick();current=null;
+  $("task").innerHTML='<span class="cat">Tebrikler</span><h3>Bir dürtüyü daha yendin.</h3><p>Bir sonraki dürtüde yine "Dürtü geldi!"ye bas.</p>';
+  render()}
+$("urge").onclick=()=>{draw();document.getElementById("cardzone").scrollIntoView({behavior:"smooth",block:"center"})};
+$("lost").onclick=()=>{const d=today();d.w++;S.watched++;addXp(2);toast("Sorun değil, kaydettik. Canavar +20 can aldı. Sonraki tur senin.");render()};
+
+// sıfırlama (sayfa içi onay)
+function resetUI(){const z=$("resetzone");z.innerHTML='<button class="btn-small" id="reset">Sıfırla</button>';
+  $("reset").onclick=()=>{z.innerHTML='<span>Tüm ilerleme silinsin mi?</span><button class="btn-small" id="ry">Evet, sil</button><button class="btn-small" id="rn">Vazgeç</button>';
+    $("ry").onclick=()=>{S=blank();save();render();resetUI();toast("Sıfırlandı. Yeni oyun!")};$("rn").onclick=resetUI}}
+resetUI();
+// kurulum sekmeleri
+function tab(ios){$("t-ios").setAttribute("aria-selected",ios);$("t-and").setAttribute("aria-selected",!ios);$("p-ios").hidden=!ios;$("p-and").hidden=ios}
+$("t-ios").onclick=()=>tab(true);$("t-and").onclick=()=>tab(false);
+if(/android/i.test(navigator.userAgent))tab(false);
+render();
+setInterval(()=>{if(S.quests.date!==dkey())render()},60000);
+})();
+</script>
+
+</body></html>

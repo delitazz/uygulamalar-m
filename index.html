@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Uygulamalarım">
+<meta name="theme-color" content="#0C111D">
+<title>Uygulamalarım</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#0C111D; --surface:#161D2E; --surface2:#1E2740; --ink:#E8ECF6; --muted:#9AA4BF;
+  --line:#263049; --accent:#8DAAFF; --good:#34D399; --warn:#FBBF24; --shade:rgba(0,0,0,.45);
+  --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#EEF1F7; --surface:#FFFFFF; --surface2:#E6EBF5; --ink:#141B2D; --muted:#5A6480;
+    --line:#D7DDE9; --accent:#1E46A6; --good:#059669; --warn:#D97706; --shade:rgba(20,27,45,.14);
+    color-scheme:light;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; padding:0;
+  background:var(--bg); color:var(--ink); font-family:var(--f-body);
+  font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.wrap{
+  max-width:720px; margin:0 auto;
+  padding:20px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px));
+  display:flex; flex-direction:column; gap:20px;
+}
+.top{display:flex; justify-content:space-between; align-items:flex-end; gap:12px}
+.clock{font-size:clamp(44px,12vw,60px); font-weight:800; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums}
+.date{color:var(--muted); font-weight:700; margin-top:6px; text-transform:capitalize}
+.top-right{display:flex; flex-direction:column; align-items:flex-end; gap:8px}
+.count{color:var(--muted); font-weight:700; font-size:13px; text-align:right}
+.pill-btn{
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  border-radius:999px; padding:7px 12px; font:inherit; font-size:12.5px; font-weight:700;
+  cursor:pointer; transition:transform .12s, background .15s;
+}
+.pill-btn:active{transform:scale(.96)}
+.pill-btn svg{width:15px; height:15px}
+.search{
+  width:100%; border:1px solid var(--line); background:var(--surface);
+  border-radius:14px; padding:12px 14px; font:inherit; color:var(--ink);
+}
+.search::placeholder{color:var(--muted)}
+.search:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px 12px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.app{
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+  text-decoration:none; color:var(--ink); min-width:0; border-radius:18px;
+  -webkit-tap-highlight-color:transparent;
+}
+.icon{
+  width:100%; max-width:72px; aspect-ratio:1; border-radius:24%;
+  display:grid; place-items:center; color:#fff;
+  box-shadow:0 6px 16px -8px var(--shade); transition:transform .15s;
+}
+.icon svg{width:52%; height:52%}
+.app:hover .icon{transform:translateY(-2px) scale(1.04)}
+.app:active .icon{transform:scale(.94)}
+.name{
+  font-size:12.5px; font-weight:700; text-align:center; line-height:1.2;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-width:100%;
+}
+.pin{font-size:10px; font-weight:800; color:var(--accent); letter-spacing:.06em; text-transform:uppercase; margin-top:-4px}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:6px 0}
+.panel h2{font-size:11.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:10px 16px 6px}
+.row{
+  display:flex; align-items:center; gap:12px; padding:10px 16px;
+  text-decoration:none; color:var(--ink); border-top:1px solid var(--line);
+}
+.row:first-of-type{border-top:0}
+.row .mini{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; color:#fff; flex:none}
+.row .mini svg{width:20px; height:20px}
+.row div{min-width:0; flex:1}
+.row b{display:block; font-size:14.5px}
+.row span{display:block; font-size:12.5px; color:var(--muted)}
+.row .go{color:var(--muted); flex:none; font-size:18px}
+.empty{text-align:center; color:var(--muted); padding:18px 0; font-weight:600}
+.help{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:8px}
+.help h2{margin:0; font-size:16px; font-weight:800}
+.help ol{margin:0; padding-left:20px; color:var(--muted); font-size:13.5px}
+.help li{margin-bottom:4px}
+dialog{
+  width:min(480px, calc(100vw - 24px)); border:1px solid var(--line); border-radius:20px;
+  background:var(--surface); color:var(--ink); padding:18px;
+}
+dialog::backdrop{background:rgba(0,0,0,.65); backdrop-filter:blur(5px)}
+.dlg-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+.dlg-head h2{margin:0; font-size:18px; font-weight:800}
+.close-btn{
+  width:32px; height:32px; border-radius:10px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--ink); font-weight:800; cursor:pointer;
+}
+.sec{
+  background:var(--surface2); border:1px solid var(--line); border-radius:14px;
+  padding:13px; margin-bottom:12px;
+}
+.sec h3{margin:0 0 4px; font-size:14.5px; font-weight:800}
+.sec p{margin:0 0 10px; font-size:13px; color:var(--muted)}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  border-radius:11px; padding:9px 13px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+}
+.btn.primary{background:#24983A; color:#fff; border-color:transparent}
+.log{
+  font-size:12.5px; border-radius:10px; padding:10px 12px; margin-top:10px;
+  background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.35); color:var(--ink);
+  white-space:pre-line;
+}
+.log.err{background:rgba(248,113,113,.12); border-color:rgba(248,113,113,.35)}
+.status-list{font-size:12.5px; color:var(--muted); display:flex; flex-direction:column; gap:4px; margin-top:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="top-right">
+      <button class="pill-btn" id="btnBackup" type="button" title="Claude kayıtlarını aktar ve yedek al">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Yedek &amp; Aktarım
+      </button>
+      <div class="count" id="count"></div>
+    </div>
+  </header>
+
+  <input class="search" id="search" type="search" placeholder="Uygulama veya rapor ara..." autocomplete="off">
+
+  <section class="grid" id="grid" aria-label="Uygulamalar"></section>
+  <div class="empty" id="empty" hidden>Aramayla eşleşen uygulama bulunamadı.</div>
+
+  <section class="panel" id="toolsPanel">
+    <h2>Araçlar ve Denemeler</h2>
+    <div id="tools"></div>
+  </section>
+
+  <section class="panel" id="reportsPanel">
+    <h2>Raporlar ve Sayfalar</h2>
+    <div id="reports"></div>
+  </section>
+
+  <section class="help" id="iosHelp">
+    <h2>iPhone Ana Ekranına Kısayol Ekle</h2>
+    <ol>
+      <li>Bu sayfayı iPhone'da <strong>Safari</strong> ile aç.</li>
+      <li>Alt çubuktaki <strong>Paylaş</strong> simgesine dokun.</li>
+      <li><strong>Ana Ekrana Ekle</strong>'yi seç ve <strong>Ekle</strong>'ye bas.</li>
+    </ol>
+  </section>
+</main>
+
+<dialog id="backupDlg">
+  <div class="dlg-head">
+    <h2>Veri Aktarımı &amp; Yedek</h2>
+    <button class="close-btn" id="btnCloseDlg" type="button" aria-label="Kapat">✕</button>
+  </div>
+
+  <div class="sec">
+    <h3>1. Claude Kayıtlarını İçe Aktar</h3>
+    <p><code>arsiv/veriler/Uygulama kayıtları/</code> klasöründeki JSON dosyalarını (hepsini birden seçebilirsin) yükleyerek Ev Sporu, Beyin Oyunları, Akşam Ne Yapcam ve Ağrı Tırmanışı kayıtlarını bu cihaza aktar.</p>
+    <div class="btn-row">
+      <button class="btn primary" id="btnImportClaude" type="button">Claude JSON Dosyalarını Seç</button>
+      <input type="file" id="claudeFileInput" accept=".json,application/json" multiple hidden>
+    </div>
+    <div class="log" id="claudeLog" hidden></div>
+  </div>
+
+  <div class="sec">
+    <h3>2. Tüm Uygulamaların Yedeği (Mac ↔ iPhone)</h3>
+    <p>Bu cihazdaki tüm uygulama ilerlemelerini tek dosya olarak indir ya da başka cihazdan aldığın yedeği yükle.</p>
+    <div class="btn-row">
+      <button class="btn" id="btnExportAll" type="button">Tam Yedek İndir</button>
+      <button class="btn" id="btnImportAll" type="button">Yedekten Geri Yükle</button>
+      <input type="file" id="fullBackupInput" accept=".json,application/json" hidden>
+    </div>
+    <div class="log" id="backupLog" hidden></div>
+  </div>
+
+  <div class="sec" style="margin-bottom:0">
+    <h3>Bu Cihazdaki Kayıt Durumu</h3>
+    <div class="status-list" id="statusList"></div>
+  </div>
+</dialog>
+
+<script>
+const I = {
+  pot: '<path d="M5 10h14v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"/><path d="M3 10h18M9 6c0-1 .8-1.5.8-2.5M14 6c0-1 .8-1.5.8-2.5"/>',
+  brain: '<path d="M12 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 1V4z"/><path d="M12 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 1V4z"/>',
+  flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7 9.5 6 12 6 15a6 6 0 0 0 6 6z"/><path d="M12 21a2.5 2.5 0 0 1-2.5-2.5c0-1.6 1.5-2.5 2.5-4 1 1.5 2.5 2.4 2.5 4A2.5 2.5 0 0 1 12 21z"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.5-2"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8v6M9.5 11.5h5"/>',
+  mountain: '<path d="M3 20l6-11 4 7 3-4 5 8z"/><path d="M8.2 10.5l1.8 1.5 1.2-1"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  news: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h5M8 17h8"/>',
+  spark: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/>',
+  pen: '<path d="M4 20l4.5-1 10-10a2 2 0 0 0-3-3l-10 10L4 20z"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/>',
+  chart: '<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  needle: '<path d="M4 20L18 6"/><circle cx="19" cy="5" r="1.6"/><path d="M6 14c3 0 4 4 7 4"/>'
+};
+
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+const APPS = [
+  {n:"Akşam Ne Yapcam", u:"./uygulamalar/aksam-ne-yapcam/", i:"pot", c:"#1E46A6", pin:true},
+  {n:"Beyin Oyunları", u:"./uygulamalar/beyin-oyunlari/", i:"brain", c:"#7A3FB0", pin:true},
+  {n:"Sis Kesen", u:"./uygulamalar/sis-kesen/", i:"flame", c:"#E4572E"},
+  {n:"Ev Sporu Defteri", u:"./uygulamalar/ev-sporu-defteri/", i:"dumbbell", c:"#2B7745"},
+  {n:"Nefes Çalışması", u:"./uygulamalar/nefes-calismasi/", i:"timer", c:"#D9622B"},
+  {n:"Kilo ve Vücut Analizi", u:"./uygulamalar/kilo-ve-vucut-analizi/", i:"scale", c:"#D46A12"},
+  {n:"Son Alev", u:"./uygulamalar/son-alev/", i:"shield", c:"#991B1B"},
+  {n:"Ağrı Tırmanışı", u:"./uygulamalar/agri-tirmanisi/", i:"mountain", c:"#0F766E"},
+  {n:"Reels Avcısı", u:"./uygulamalar/reels-avcisi/", i:"target", c:"#BE185D"},
+  {n:"Tekno Finans Akışı", u:"./uygulamalar/tekno-finans-akisi/", i:"news", c:"#1D4ED8"}
+];
+
+const TOOLS = [
+  {n:"Gemini Promptları", d:"Toplu görsel, soru ve tarif promptları", u:"./uygulamalar/gemini-promptlari/", i:"spark", c:"#4F46E5"},
+  {n:"Hareket Çizimi Seçimi", d:"Ev Sporu hareket çizim stili denemesi", u:"./uygulamalar/hareket-cizimi-secimi/", i:"pen", c:"#0284C7"},
+  {n:"Hareket Animasyonu", d:"Bantlı kalça köprüsü video denemesi", u:"./uygulamalar/hareket-animasyonu/", i:"play", c:"#059669"}
+];
+
+const REPORTS = [
+  {n:"KNİGHT raporları", d:"Rapor · 5 Kasım", u:"./uygulamalar/knight-raporlari/", i:"chart", c:"#0F7C8C"},
+  {n:"iPhone Pro 2. El Değer Raporu", d:"Rapor · 20 Ekim", u:"./raporlar/iphone-pro-deger-raporu/", i:"phone", c:"#4A5568"},
+  {n:"Azim Terzihanesi – Yeni Site Taslağı", d:"Site taslağı · 17 Ekim", u:"./raporlar/azim-terzihanesi/", i:"needle", c:"#9C3D54"}
+];
+
+const $ = s => document.querySelector(s);
+
+function render(q = "") {
+  const k = q.trim().toLocaleLowerCase("tr");
+  const match = x => !k || x.n.toLocaleLowerCase("tr").includes(k) || (x.d && x.d.toLocaleLowerCase("tr").includes(k));
+  const a = APPS.filter(match);
+  const t = TOOLS.filter(match);
+  const r = REPORTS.filter(match);
+
+  $("#grid").innerHTML = a.map(x =>
+    `<a class="app" href="${x.u}"><span class="icon" style="background:${x.c}">${svg(x.i)}</span><span class="name">${x.n}</span>${x.pin ? '<span class="pin">Sabit</span>' : ""}</a>`
+  ).join("");
+  $("#empty").hidden = (a.length + t.length + r.length) > 0;
+
+  $("#tools").innerHTML = t.map(x =>
+    `<a class="row" href="${x.u}"><span class="mini" style="background:${x.c}">${svg(x.i)}</span><div><b>${x.n}</b><span>${x.d}</span></div><span class="go" aria-hidden="true">›</span></a>`
+  ).join("");
+  $("#toolsPanel").hidden = t.length === 0;
+
+  $("#reports").innerHTML = r.map(x =>
+    `<a class="row" href="${x.u}"><span class="mini" style="background:${x.c}">${svg(x.i)}</span><div><b>${x.n}</b><span>${x.d}</span></div><span class="go" aria-hidden="true">›</span></a>`
+  ).join("");
+  $("#reportsPanel").hidden = r.length === 0;
+}
+
+$("#search").addEventListener("input", e => render(e.target.value));
+$("#count").textContent = `${APPS.length + TOOLS.length} uygulama · ${REPORTS.length} sayfa`;
+
+function tick() {
+  const d = new Date();
+  $("#clock").textContent = d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
+  $("#date").textContent = d.toLocaleDateString("tr-TR", {weekday:"long", day:"numeric", month:"long"});
+}
+tick();
+setInterval(tick, 15000);
+render();
+
+// Standalone (Ana Ekran) modunda kurulum rehberini gizle
+if (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches) {
+  $("#iosHelp").hidden = true;
+}
+
+// ---- VERİ AKTARIMI & YEDEKLEME ----
+const dlg = $("#backupDlg");
+
+function refreshStatus() {
+  const evGun = safeParse("claudedb:ev-sporu-defteri:gunler");
+  const evSalon = safeParse("claudedb:ev-sporu-defteri:salon");
+  const beyin = safeParse("claudedb:beyin-oyunlari:data/users/kullanici");
+  const aksam = safeParse("claudedb:aksam-ne-yapcam:data/users/kullanici");
+  const agri = safeParse("claudedb:agri-tirmanisi:data/users/kullanici");
+
+  const items = [
+    `• Ev Sporu Defteri: ${Object.keys(evGun || {}).length} ev günü, ${Object.keys(evSalon || {}).length} salon kaydı`,
+    `• Beyin Oyunları: ${beyin && beyin.kayit ? Object.keys((beyin.kayit.v) || {}).length + " kayıt anahtarı" : "henüz aktarılmadı"}`,
+    `• Akşam Ne Yapcam: ${aksam ? Object.keys(aksam).length + " ayar paketi" : "henüz aktarılmadı"}`,
+    `• Ağrı Tırmanışı: ${agri && agri.save ? "kayıt mevcut" : "henüz aktarılmadı"}`
+  ];
+  $("#statusList").innerHTML = items.map(s => `<div>${s}</div>`).join("");
+}
+
+function safeParse(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function importClaudeJson(data) {
+  if (!data || !data.uygulama || !data.kayitlar) {
+    throw new Error("Geçerli bir Claude kayıt dosyası değil.");
+  }
+  const app = data.uygulama;
+  const k = data.kayitlar;
+
+  if (app === "Ev Sporu Defteri") {
+    let total = 0;
+    Object.keys(k).forEach(col => {
+      const arr = k[col];
+      if (!Array.isArray(arr)) return;
+      const map = safeParse("claudedb:ev-sporu-defteri:" + col) || {};
+      arr.forEach(item => {
+        if (item && item.id != null) {
+          map[String(item.id)] = item.veri;
+          total++;
+        }
+      });
+      localStorage.setItem("claudedb:ev-sporu-defteri:" + col, JSON.stringify(map));
+    });
+    return `✓ Ev Sporu Defteri: ${Object.keys(k).length} koleksiyon, ${total} kayıt aktarıldı.`;
+  }
+
+  if (app === "Beyin Oyunları") {
+    const arr = k.kullanici || [];
+    const map = {};
+    let keys = 0;
+    arr.forEach(item => {
+      if (!item || !item.id) return;
+      map[item.id] = item.veri;
+      if (item.veri && item.veri.v && typeof item.veri.v === "object") {
+        Object.entries(item.veri.v).forEach(([lsKey, val]) => {
+          localStorage.setItem(lsKey, JSON.stringify(val));
+          keys++;
+        });
+      }
+    });
+    localStorage.setItem("claudedb:beyin-oyunlari:data/users/kullanici", JSON.stringify(map));
+    return `✓ Beyin Oyunları: ${keys} oyun kaydı ve puan aktarıldı.`;
+  }
+
+  if (app === "Akşam Ne Yapcam") {
+    const arr = k.kullanici || [];
+    const map = {};
+    arr.forEach(item => {
+      if (!item || !item.id) return;
+      map[item.id] = item.veri;
+      if (item.id === "kahve") localStorage.setItem("aksam-ne-yapcam:kahve", JSON.stringify(item.veri));
+      if (item.id === "yemek") localStorage.setItem("aksam-ne-yapcam:yemek", JSON.stringify(item.veri));
+    });
+    localStorage.setItem("claudedb:aksam-ne-yapcam:data/users/kullanici", JSON.stringify(map));
+    return `✓ Akşam Ne Yapcam: ${Object.keys(map).join(", ")} ayarları aktarıldı.`;
+  }
+
+  if (app === "Ağrı Tırmanışı") {
+    const arr = k.kullanici || [];
+    const map = {};
+    arr.forEach(item => {
+      if (!item || !item.id) return;
+      map[item.id] = item.veri;
+      if (item.veri && item.veri.save) {
+        localStorage.setItem("agri-tirmanisi-v3", JSON.stringify(item.veri.save));
+      }
+    });
+    localStorage.setItem("claudedb:agri-tirmanisi:data/users/kullanici", JSON.stringify(map));
+    return `✓ Ağrı Tırmanışı: oyun kaydın aktarıldı.`;
+  }
+
+  throw new Error(`Tanınmayan uygulama: ${app}`);
+}
+
+$("#btnBackup").addEventListener("click", () => {
+  refreshStatus();
+  dlg.showModal();
+});
+$("#btnCloseDlg").addEventListener("click", () => dlg.close());
+
+$("#btnImportClaude").addEventListener("click", () => $("#claudeFileInput").click());
+$("#claudeFileInput").addEventListener("change", async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  const log = $("#claudeLog");
+  const lines = [];
+  let hasErr = false;
+  for (const f of files) {
+    try {
+      const txt = await f.text();
+      lines.push(importClaudeJson(JSON.parse(txt)));
+    } catch (err) {
+      hasErr = true;
+      lines.push(`✗ ${f.name}: ${err.message}`);
+    }
+  }
+  log.textContent = lines.join("\n");
+  log.classList.toggle("err", hasErr);
+  log.hidden = false;
+  e.target.value = "";
+  refreshStatus();
+});
+
+$("#btnExportAll").addEventListener("click", () => {
+  const dump = {
+    format: "uygulamalarim-tam-yedek-v1",
+    exportedAt: new Date().toISOString(),
+    storage: {}
+  };
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    dump.storage[key] = localStorage.getItem(key);
+  }
+  const blob = new Blob([JSON.stringify(dump, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `uygulamalarim-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  const log = $("#backupLog");
+  log.textContent = `✓ ${Object.keys(dump.storage).length} kayıt anahtarı yedek dosyasına indirildi.`;
+  log.classList.remove("err");
+  log.hidden = false;
+});
+
+$("#btnImportAll").addEventListener("click", () => $("#fullBackupInput").click());
+$("#fullBackupInput").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const log = $("#backupLog");
+  try {
+    const parsed = JSON.parse(await f.text());
+    if (!parsed || parsed.format !== "uygulamalarim-tam-yedek-v1" || !parsed.storage) {
+      throw new Error("Geçerli bir tam yedek dosyası değil.");
+    }
+    const entries = Object.entries(parsed.storage);
+    entries.forEach(([k, v]) => localStorage.setItem(k, v));
+    log.textContent = `✓ ${entries.length} kayıt bu cihaza geri yüklendi.`;
+    log.classList.remove("err");
+  } catch (err) {
+    log.textContent = `✗ ${err.message}`;
+    log.classList.add("err");
+  }
+  log.hidden = false;
+  e.target.value = "";
+  refreshStatus();
+});
+</script>
+</body>
+</html>

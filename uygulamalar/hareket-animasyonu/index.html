@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hareket animasyonu denemesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sade, uygulamanın kendi kartı
+   IDEA: uygulamadaki hareket kartının birebir örneği
+   PICTURE: Gemini çizimiyle dönen kısa animasyon, kartın üstünü dolduruyor
+   COLOUR and TYPE: krem sahne (videonun zemini), lacivert yazı, turuncu kas vurgusu; Outfit + Inter
+   LAYOUT: tek sütun, telefon genişliği */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0b1726);--card:light-dark(#fff,#13233a);--ink:light-dark(#10223a,#e8f0f8);--mut:light-dark(#53647a,#9fb2c8);--or:#f07a2a;--scene:#f5f2e5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:20px 14px 40px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 2px 4px #0001,0 10px 30px #0b172618}
+.scene{background:var(--scene);aspect-ratio:720/246;position:relative}
+.scene video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.body{padding:16px 18px 18px}
+h1{font:700 26px/1.1 Outfit,sans-serif;margin:0 0 4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.pill{background:light-dark(#f2f4f7,#1c2f4a);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.pill b{color:var(--or)}
+h2{font:600 15px/1.3 Inter,sans-serif;margin:14px 0 6px;color:var(--mut)}
+ol{margin:0;padding-left:20px}li{margin:4px 0}
+.ctl{display:flex;gap:8px;margin-top:16px}
+button{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:12px 16px;min-height:44px;background:light-dark(#10223a,#e8f0f8);color:light-dark(#fff,#10223a);cursor:pointer}
+button.s{background:light-dark(#e9edf2,#1c2f4a);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+</style><script src="../../shared/app-shell.js" data-app="hareket-animasyonu"></script></head><body><main>
+<p class="hint">Uygulamadaki hareket kartı böyle görünecek. Animasyon senin Gemini videondan kesildi.</p>
+<article class="card">
+<div class="scene"><video id="v" src="kopru.mp4" autoplay muted loop playsinline preload="auto" aria-label="Bantlı kalça köprüsü animasyonu"></video></div>
+<div class="body">
+<h1>Bantlı kalça köprüsü</h1>
+<div class="meta"><span class="pill">3 set × 12–15</span><span class="pill">Dinlenme 45 sn</span><span class="pill">Ana kas: <b>Kalça</b></span></div>
+<h2>Nasıl yapılır</h2>
+<ol><li>Sırtüstü yat, bant dizlerin hemen üstünde, ayaklar kalça genişliğinde.</li>
+<li>Topuklardan it, kalçanı omuz–diz çizgisine kadar kaldır; yukarıda 1 sn sık.</li>
+<li>Dizler bandı dışa itsin, içe kapanmasın. Yavaşça in.</li></ol>
+<div class="ctl"><button id="pp" type="button">Durdur</button><button id="sl" class="s" type="button">Yavaş: kapalı</button></div>
+</div></article>
+<p class="note">Not: Gemini'nin videosunda araya kesmeler ve ayna dönmesi vardı; temiz kalan 2 saniyeyi ileri-geri döngüye çevirdim. Bu yüzden kalça tam yukarı çıkmıyor. Flow'da “Frames to video” ile yapılınca tam hareket gelir.</p>
+</main>
+<script>{
+const v=document.getElementById('v'),pp=document.getElementById('pp'),sl=document.getElementById('sl');
+pp.addEventListener('click',()=>{if(v.paused){v.play().catch(()=>{});pp.textContent='Durdur'}else{v.pause();pp.textContent='Oynat'}});
+sl.addEventListener('click',()=>{const on=v.playbackRate===1;v.playbackRate=on?0.5:1;sl.textContent='Yavaş: '+(on?'açık':'kapalı')});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.pause();pp.textContent='Oynat'}
+}</script>
+</body></html>

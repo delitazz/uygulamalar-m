@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hareket çizimi seçimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sade, pratik; bir spor uygulamasında stil seçme ekranı
+   IDEA: boya kataloğu gibi numaralı kartlar; seçilen hareket her kartta canlı oynar, kaslar kasılıp uzar
+   PICTURE: animasyonların kendisi, en üstten başlayarak büyük
+   COLOUR: kırık beyaz zemin, koyu mürekkep, vurgu: çalışan kas kırmızısı
+   TYPE: Rubik; LAYOUT: geniş ekranda 2 sütun, dar ekranda tek sütun kart */
+:root{color-scheme:light dark;--bg:light-dark(#F4F2ED,#121419);--card:light-dark(#FFFFFF,#1C1F27);--ink:light-dark(#1D1F24,#ECEDEF);--mut:light-dark(#5F6470,#A5ABB8);--line:light-dark(#E2DED4,#2C303B);--acc:#E0412A;--acc2:light-dark(#B8361C,#FF8A6E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(4vw,14px);max-width:1360px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:600;text-wrap:balance}
+.lead{margin:0;color:var(--mut);max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.chips button,.bar button{font:500 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible,.bar button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 6px}
+.key{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.key .rp{display:inline-block;width:50px;height:12px;border-radius:3px;margin:0 0 0 6px;vertical-align:-1px}
+.who{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.who b{color:var(--ink);font-weight:500}
+.sec{font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:28px 2px 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1040px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px}
+.hd{display:flex;align-items:baseline;gap:12px;margin:2px 4px 10px}
+.no{font-size:34px;line-height:1;font-weight:600;color:var(--acc)}
+.hd h2{font-size:20px;line-height:1.2;margin:0;font-weight:600}
+.hd p{margin:2px 0 0;color:var(--mut);font-size:14.5px;line-height:1.4}
+.tile{margin:0}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#eee;aspect-ratio:4/3}
+.stage .sv,.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .25 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.tile figcaption{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--mut);padding:6px 4px 0}
+.tile figcaption b{color:var(--ink);font-weight:500;white-space:nowrap}
+.tile figcaption span{text-align:right}
+.notes{margin:24px 4px 0;color:var(--mut);font-size:14.5px;max-width:80ch}
+.notes p{margin:0 0 6px}
+@media(max-width:600px){.hd{gap:10px}.no{font-size:28px}.chips button{padding:0 14px}}
+</style>
+<script src="../../shared/app-shell.js" data-app="hareket-cizimi-secimi"></script></head>
+<body>
+<div class="band">
+<h1>Hangi çizim olsun?</h1>
+<p class="lead">5–8 yeni, hepsi 2 boyutlu. 1–4 geçen seferki denemeler. Hepsinde kaslar artık canlı: kasıldıkça koyulaşıp kabarıyor, uzadıkça açılıp inceliyor. Hareketi aşağıdan seç, beğendiğin çizimin numarasını sohbete yaz.</p>
+<div class="chips" id="chips" role="group" aria-label="Hareket"></div>
+<div class="bar">
+<button type="button" id="play" aria-pressed="false">Durdur</button>
+<button type="button" id="slow" aria-pressed="false">Yavaş</button>
+<div class="key"><span>Ana kas<i class="rp" style="background:linear-gradient(90deg,#FFB3A1,#FF6B4A,#D3122A)"></i></span><span>Yardımcı kas<i class="rp" style="background:linear-gradient(90deg,#FFF3C9,#FFD36B,#F5AD1B)"></i></span><span>açık: uzamış · koyu: kasılmış</span></div>
+</div>
+<p class="who" id="who"></p>
+<h2 class="sec">Yeni · 2 boyutlu</h2>
+<div class="grid" id="gridNew"></div>
+<h2 class="sec">Önceki denemeler</h2>
+<div class="grid" id="gridOld"></div>
+<div class="notes">
+<p>Seçtiğin çizim bütün ev hareketlerine uygulanır; önden görünen hareketler de aynı biçime geçer. Renkleri (tişört, şort, saç) seçtikten sonra değiştirebiliriz.</p>
+<p>Kasın rengi ve boyu eklem açılarından hesaplanıyor: dirsek bükülünce pazı kısalır ve kabarır, arka kol uzar. Kalça, diz, omuz ve ayak bileği için de aynısı.</p>
+</div>
+</div>
+<script>
+/* ---- uygulamadaki çizim motorundan alınan iskelet (rigS) ve canlandırma ---- */
+const SG=168, LN={tor:50,nk:5,hr:9.5,ua:29,fa:26,th:43,sh:41};
+const r1=x=>Math.round(x*10)/10, PT=p=>r1(p[0])+","+r1(p[1]);
+const va=(a,b)=>[a[0]+b[0],a[1]+b[1]], vs=(a,b)=>[a[0]-b[0],a[1]-b[1]], vm=(a,k)=>[a[0]*k,a[1]*k];
+const vl=v=>Math.hypot(v[0],v[1]), vn=v=>{const L=vl(v)||1e-6;return[v[0]/L,v[1]/L];};
+const vlp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+const RAD=Math.PI/180, dirv=d=>[Math.cos(d*RAD),Math.sin(d*RAD)], upv=d=>[Math.sin(d*RAD),-Math.cos(d*RAD)];
+const easeIO=u=>(1-Math.cos(Math.PI*u))/2;
+function ik(S,T,L1,L2,side){
+  const dx=T[0]-S[0], dy=T[1]-S[1], d0=Math.hypot(dx,dy)||1e-6, ux=dx/d0, uy=dy/d0;
+  const d=Math.max(Math.abs(L1-L2)+.5, Math.min(L1+L2-.05, d0));
+  const ca=Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))), sa=Math.sqrt(1-ca*ca);
+  let nx, ny;
+  if(Array.isArray(side)){ nx=uy; ny=-ux; if(nx*side[0]+ny*side[1]<0){ nx=-nx; ny=-ny; } }
+  else if(side>0){ nx=uy; ny=-ux; } else { nx=-uy; ny=ux; }
+  return [[S[0]+L1*(ux*ca+nx*sa), S[1]+L1*(uy*ca+ny*sa)], [S[0]+ux*d, S[1]+uy*d]];
+}
+function pmix(A,B,u){ const o={};
+  for(const k in A){ const a=A[k], b=(k in B)?B[k]:a;
+    if(typeof a==="number" && typeof b==="number") o[k]=a+(b-a)*u;
+    else if(Array.isArray(a) && Array.isArray(b) && typeof a[0]==="number") o[k]=[a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u];
+    else o[k]=u<.5?a:b; }
+  for(const k in B) if(!(k in A)) o[k]=B[k];
+  return o; }
+function rigS(P){
+  const H=P.h, t=P.t||0, S=va(H,vm(upv(t),LN.tor)), ht=t+(P.hd||0);
+  const Hd=va(S,vm(upv(ht),LN.nk+LN.hr)), dp=P.dp||[-2.6,-1.8];
+  const S2=va(S,dp), H2=va(H,dp);
+  const aN=P.a||va(S,[2,52]), aF=va(P.a2||aN,dp);
+  const lN=P.l||va(H,[2,83]), lF=va(P.l2||lN,dp);
+  const R={v:"s",H,S,Hd,ht,t,H2,S2,sp:P.sp||0,dp};
+  [R.E,R.W]=P.e?[P.e,aN]:ik(S,aN,LN.ua,LN.fa,-(P.eb||1));
+  [R.E2,R.W2]=P.e2?[va(P.e2,dp),aF]:ik(S2,aF,LN.ua,LN.fa,-(P.eb2||P.eb||1));
+  [R.K,R.A]=P.k?[P.k,lN]:ik(H,lN,LN.th,LN.sh,(P.kb||1));
+  [R.K2,R.A2]=P.k2?[va(P.k2,dp),lF]:ik(H2,lF,LN.th,LN.sh,(P.kb2||P.kb||1));
+  R.fa=P.fa||0; R.fa2=(P.fa2!=null?P.fa2:R.fa);
+  const v=vs(H,S), L=vl(v)||1e-6; R.an=[v[1]/L,-v[0]/L];
+  R.M=va(vlp(S,H,.5),vm(R.an,-R.sp));
+  return R; }
+function prepAnim(an){ if(an._ok) return an;
+  an.K=an.kf.map(f=>({p:Object.assign({},an.base||{},f[0]), m:f[1], h:f[2]||0, cue:f[3]||""}));
+  an.T=an.K.reduce((s,f)=>s+f.m+f.h,0); an._ok=true; return an; }
+function animPose(an,time){ prepAnim(an);
+  let t=((time%an.T)+an.T)%an.T, i=0;
+  for(let g=0; g<40; g++){ const f=an.K[i];
+    if(t<f.h) return {p:Object.assign({},f.p), cue:f.cue};
+    t-=f.h;
+    if(t<f.m){ const u=easeIO(t/f.m); return {p:pmix(f.p, an.K[(i+1)%an.K.length].p, u), cue:f.cue}; }
+    t-=f.m; i=(i+1)%an.K.length; }
+  return {p:Object.assign({},an.K[0].p), cue:an.K[0].cue}; }
+function smoothP(pts){ const n=pts.length; let d="M"+PT(pts[0]);
+  for(let i=0;i<n;i++){ const p0=pts[(i-1+n)%n], p1=pts[i], p2=pts[(i+1)%n], p3=pts[(i+2)%n];
+    d+="C"+PT([p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6])+" "+PT([p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6])+" "+PT(p2); }
+  return d+"Z"; }
+
+/* uygulamadaki hareketler (aynı anahtar kareler; barfiks ve pazı bükme ev sürümleri: bantlı) */
+const EXS = {
+  sinav:{ad:"Şınav", kas:["chest","tri"], kas2:["delt","abs"],
+    an:{base:{l:[40,160], fa:72, a:[162,163]}, kf:[[{h:[118.1,129.3], t:68.5}, 1.1, .15, "Göğsü yere yaklaştır"],[{h:[123.5,150.6], t:83.6}, .9, .2, "Vücut düz, it"]]},
+    vb:[20,76,204,112], mat:[26,218]},
+  vasquat:{ad:"Squat", kas:["quad","glute"], kas2:["ham"],
+    an:{base:{l:[118,163]}, kf:[[{h:[110,80], t:4, a:[160,50]}, 1.4, .2, "Kalçayı geri ve aşağı it"],[{h:[88,124], t:40, a:[166,82]}, 1.3, .3, "Topuklardan it, kalk"]]},
+    vb:[52,-6,144,184]},
+  kopru:{ad:"Kalça köprüsü", kas:["glute"], kas2:["ham","low"],
+    an:{base:{l:[158,163], fa:0, eb:-1, a:[118,164]}, kf:[[{h:[118,157], t:-90, hd:0}, 1, .2, "Topuklardan it, kalçayı kaldır"],[{h:[115,132], t:-120, hd:30}, 1.2, .8, "Tepede sık, yavaş in"]]},
+    vb:[30,88,190,92], mat:[34,204]},
+  barfiks:{ad:"Bantlı barfiks", kas:["lat"], kas2:["bi","trap","fore"],
+    an:{base:{hd:-6, a:[124,-6], a2:[124,-6], fa:180, fa2:180}, kf:[[{h:[118,108], t:-4, l:[86,160], l2:[86,160]}, 1.3, .2, "Çeneni barın üstüne çek"],[{h:[114,70], t:-8, l:[80,122], l2:[80,122]}, 2, .3, "3 saniyede, kollar düzleşene kadar in"]]},
+    vb:[40,-22,190,202], eq:"bar"},
+  pazi:{ad:"Bantlı pazı bükme", kas:["bi"], kas2:["fore"],
+    an:{base:{h:[112,80], t:0, l:[115,163]}, pre:P=>{ P.e=[114,58.9]; P.e2=P.e; P.a=va(P.e,vm(dirv(P.ang),26)); }, kf:[[{ang:84}, 1.2, .2, "Dirsekler yanda sabit, kaldır"],[{ang:-48}, 1.8, .3, "3 saniyede indir"]]},
+    vb:[36,-8,192,144], eq:"band"}
+};
+
+/* ---- kas boyu → kasılma: 0 uzamış, 1 kasılmış (eklem açılarından) ---- */
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const angB=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(vn(a),vn(b)))))/RAD;
+function joints(R, far){
+  const S=far?R.S2:R.S, H=far?R.H2:R.H, E=far?R.E2:R.E, W=far?R.W2:R.W, K=far?R.K2:R.K, A=far?R.A2:R.A, fa=far?R.fa2:R.fa;
+  const up=vn(vs(R.S,R.H)), dn=[-up[0],-up[1]], fr=[-up[1],up[0]];
+  const sg=q=>{ let a=Math.atan2(dot(q,fr),dot(q,dn))/RAD; if(a<-150) a+=360; return a; };
+  return {hip:sg(vn(vs(K,H))), sh:sg(vn(vs(E,S))), elb:180-angB(vs(S,E),vs(W,E)), knee:180-angB(vs(H,K),vs(A,K)), dor:90-angB(vs(K,A),dirv(fa)), sp:R.sp||0}; }
+/* kasın boyu (büyüdükçe uzun): hip kalça bükülmesi, sh omuz öne kalkışı, elb dirsek, knee diz, dor ayak bileği */
+const MLEN={
+  quad:j=>j.knee-.35*j.hip, ham:j=>j.hip-.8*j.knee, glute:j=>j.hip, hipf:j=>-j.hip, add:j=>.35*j.hip, abd:j=>.2*j.hip,
+  calf:j=>j.dor-.3*j.knee, tib:j=>-j.dor,
+  chest:j=>-j.sh, delt:j=>-j.sh, lat:j=>j.sh, trap:j=>.25*j.sh,
+  bi:j=>-j.elb-.3*j.sh, tri:j=>j.elb+.3*j.sh, fore:j=>-.2*j.elb,
+  abs:j=>-8*j.sp, obl:j=>-5*j.sp, low:j=>8*j.sp+.3*j.hip, neck:()=>0 };
+const SPAN=60;
+function act(ex){ const a={}; (ex.kas2||[]).forEach(k=>a[k]=.5); (ex.kas||[]).forEach(k=>a[k]=1); return a; }
+function poseAt(ex, time){ const st=animPose(ex.an, time); if(ex.an.pre) ex.an.pre(st.p); return st; }
+function rngOf(ex){ if(ex._rng) return ex._rng; const an=prepAnim(ex.an), N=96, r={near:{},far:{}};
+  for(let i=0;i<N;i++){ const R=rigS(poseAt(ex, an.T*i/N).p);
+    ["near","far"].forEach(sd=>{ const j=joints(R, sd==="far"); for(const k in MLEN){ const L=MLEN[k](j), o=r[sd][k]||(r[sd][k]={lo:1e9,hi:-1e9}); o.lo=Math.min(o.lo,L); o.hi=Math.max(o.hi,L); } }); }
+  return ex._rng=r; }
+function musState(ex, R){ const rg=rngOf(ex), A=act(ex), M={near:{},far:{}};
+  ["near","far"].forEach(sd=>{ const j=joints(R, sd==="far"); for(const k in MLEN){ const o=rg[sd][k], L=MLEN[k](j), span=Math.max(SPAN,o.hi-o.lo);
+      M[sd][k]={c:Math.max(0,Math.min(1,.5+((o.hi+o.lo)/2-L)/span)), w:A[k]||0}; } });
+  return M; }
+/* renk: ana kas pembe → koyu kırmızı, yardımcı kas açık sarı → kehribar */
+const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const rgb=a=>"rgb("+a.map(x=>Math.max(0,Math.min(255,Math.round(x)))).join(",")+")";
+const mixc=(a,b,u)=>{ const A=hex(a), B=hex(b); return rgb(A.map((x,i)=>x+(B[i]-x)*u)); };
+const RAMP1=["#FFB3A1","#FF6B4A","#D3122A"], RAMP2=["#FFF3C9","#FFD36B","#F5AD1B"];
+function rampA(c, main){ const Rm=main?RAMP1:RAMP2, u=Math.max(0,Math.min(1,c)), lo=u<.5, a=hex(Rm[lo?0:1]), b=hex(Rm[lo?1:2]), t=lo?u*2:(u-.5)*2; return a.map((x,i)=>x+(b[i]-x)*t); }
+const ramp=(c,main)=>rgb(rampA(c,main));
+const rampHex=(c,main)=>"#"+rampA(c,main).map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,"0")).join("");
+
+/* ---- gövde biçimi: her parça kendi kemiği boyunca (s: 0 eklem → 1 eklem, v: + ön, − arka) ---- */
+function frame(A,B){ const d=vs(B,A), L=vl(d)||1e-6, u=[d[0]/L,d[1]/L], n=[u[1],-u[0]];
+  const f=(s,v)=>[A[0]+d[0]*s+n[0]*v, A[1]+d[1]*s+n[1]*v]; f.n=n; f.u=u; f.A=A; f.B=B; return f; }
+function tframe(S,M,H){ const d1=vs(M,S), d2=vs(H,M), L1=vl(d1)||1e-6, L2=vl(d2)||1e-6;
+  const n1=[d1[1]/L1,-d1[0]/L1], n2=[d2[1]/L2,-d2[0]/L2];
+  const f=(s,v)=>{ const P=s<=.5?va(S,vm(d1,s*2)):va(M,vm(d2,(s-.5)*2));
+    const w=Math.min(1,Math.max(0,(s-.3)/.4)), ww=w*w*(3-2*w), n=vn([n1[0]*(1-ww)+n2[0]*ww, n1[1]*(1-ww)+n2[1]*ww]);
+    return va(P,vm(n,v)); };
+  f.n=vn(va(n1,n2)); f.u=vn(vs(H,S)); f.A=S; f.B=H; return f; }
+const shp=(fr,pts)=>smoothP(pts.map(p=>fr(p[0],p[1])));
+
+/* kontur listeleri: ön (yukarıdan aşağı) + arka (aşağıdan yukarı) */
+const BODY = o => { const k=o.k||1, b=o.bel||0, a=o.ak||1, T=o.tk||1, tv=L=>L.map(p=>[p[0],p[1]*T]); return {
+  th:[[-.08,7.6*k],[.1,9.4*k],[.38,9.2*k],[.66,7.9*k],[.9,6.3*k],[1.04,5.5],[1.04,-5.1],[.88,-5.8*k],[.62,-7.6*k],[.34,-9.1*k],[.1,-10*k],[-.08,-9.3*k]],
+  sh:[[-.04,5.6],[.12,5.5],[.45,4.7],[.8,3.7],[.99,3.3],[.99,-3.4],[.86,-3.7],[.6,-4.9*k],[.35,-6.6*k],[.17,-6.8*k],[.02,-5.9],[-.06,-4.9]],
+  ua:[[-.1,6.2*a],[.12,6.5*a],[.45,5.7*a],[.8,4.7*a],[1.03,4.1],[1.03,-4.2],[.76,-5.4*a],[.45,-6.2*a],[.15,-6.5*a],[-.1,-6.2*a]],
+  fa:[[-.04,4.3],[.25,4.7*a],[.6,3.8],[.97,2.9],[.97,-2.9],[.6,-3.5],[.25,-4.5*a],[-.04,-4.3]],
+  to:tv([[-.1,3.9],[-.02,8.6],[.16,11.4],[.36,10.9],[.56,11.4+b*.6],[.76,12.4+b],[.93,11+b*.6],[1.06,7.2],[1.1,-4.8],[1.07,-10.6],[.94,-12.2],[.78,-10.9],[.56,-10.7],[.3,-11.8],[.08,-11.5],[-.06,-7.4]]),
+  shirt:tv([[-.13,4.6],[-.03,9.4],[.16,12.2],[.36,11.7],[.56,12.2+b*.6],[.76,13.2+b],[.9,12.4+b*.7],[1.01,10.8+b*.5],[1.03,0],[1.01,-11.6],[.94,-13],[.78,-11.7],[.56,-11.5],[.3,-12.6],[.08,-12.3],[-.09,-7.8]]),
+  pel:tv([[.78,13+b*.9],[.94,12+b*.6],[1.08,7.8],[1.11,-5.3],[1.08,-11.2],[.95,-12.9],[.78,-11.7]]),
+  sleg:[[-.12,8.4*k],[.1,10.1*k],[.32,10*k],[.52,9.4*k],[.54,0],[.52,-9.1*k],[.3,-10.3*k],[.1,-10.8*k],[-.12,-10.2*k]],
+  slv:[[-.16,7.1*a],[.12,7.5*a],[.42,6.7*a],[.44,0],[.42,-7*a],[.12,-7.4*a],[-.16,-7.1*a]],
+  nk:[[-.1,4.3],[1.25,4.7],[1.25,-4.9],[-.1,-4.3]]
+}; };
+/* kaslar: [parça, kontur] */
+const MUS = {
+  quad:[["th",[[.06,7.2],[.3,8.4],[.6,7.4],[.88,5.4],[.96,3.4],[.72,1],[.38,.6],[.12,2.6]]]],
+  ham:[["th",[[.2,-8.6],[.5,-7.8],[.8,-6],[.94,-4.4],[.76,-1.8],[.45,-1.4],[.22,-3.8]]]],
+  glute:[["to",[[.76,-10.6],[.92,-12.4],[1.06,-11.4],[1.12,-6.4],[1.06,-3],[.9,-4.6],[.8,-7.4]]],["th",[[-.12,-3.6],[-.08,-9.8],[.1,-10.8],[.3,-9],[.36,-6],[.2,-3.6],[.02,-2.6]]]],
+  hipf:[["th",[[-.06,4.2],[-.02,7.8],[.14,8.8],[.22,6.2],[.12,3.6]]]],
+  calf:[["sh",[[.06,-5.2],[.3,-6.5],[.56,-4.8],[.72,-3.2],[.52,-1.5],[.26,-1.4],[.08,-3]]]],
+  tib:[["sh",[[.08,4.4],[.34,4.3],[.66,3.2],[.84,2.4],[.66,.9],[.34,1.1],[.1,2]]]],
+  abd:[["th",[[-.06,-3.4],[0,-7],[.18,-7.4],[.26,-3.4],[.12,-1.6]]]],
+  add:[["th",[[.1,2],[.45,3],[.55,0],[.3,-1.6],[.08,-.6]]]],
+  chest:[["to",[[-.04,7.6],[.12,10.9],[.3,11.6],[.46,10.6],[.5,7.6],[.4,4.6],[.2,3.4],[.04,4]]]],
+  abs:[["to",[[.52,10.6],[.66,11],[.82,11.8],[.95,9.8],[.95,6.4],[.66,6.8],[.52,7.4]]]],
+  obl:[["to",[[.46,5.2],[.8,6.4],[.96,3.6],[.9,-1],[.55,-1.2]]]],
+  lat:[["to",[[.12,-11],[.38,-10.4],[.62,-9.2],[.62,-5.4],[.36,-5.8],[.16,-7.8]]]],
+  trap:[["to",[[-.1,-6.2],[.02,-10.6],[.22,-11.4],[.3,-9.2],[.12,-6.2],[-.02,-3.6]]]],
+  low:[["to",[[.6,-10],[.84,-10.6],[.94,-8.8],[.9,-5.8],[.64,-6.2]]]],
+  delt:[["ua",[[-.16,4.6],[-.13,-5],[.08,-6.4],[.3,-5.2],[.48,-.4],[.3,5],[.08,6.3]]]],
+  bi:[["ua",[[.26,5.4],[.5,6],[.78,5],[.92,3],[.8,.9],[.5,.5],[.3,1.5]]]],
+  tri:[["ua",[[.12,-5.9],[.45,-6.2],[.8,-4.9],[.92,-2.8],[.62,-.9],[.3,-1.3],[.14,-3]]]],
+  fore:[["fa",[[.04,3.8],[.35,4.2],[.66,2.9],[.62,.5],[.3,.2],[.06,1]]]],
+  neck:[["nk",[[.02,-2.6],[.25,-1.6],[.7,1.6],[1.08,3.6],[1.12,1.6],[.75,-.6],[.3,-3.2]]]]
+};
+const LIMB_PARTS = {th:1, sh:1, ua:1, fa:1};
+/* kas kasılınca üstündeki deri/kıyafet konturu da kabarır */
+const CPART={th:"th",sleg:"th",sh:"sh",ua:"ua",slv:"ua",fa:"fa",to:"to",shirt:"to",pel:"to",nk:"nk"};
+const MREG=(()=>{ const r={}; for(const k in MUS) for(const [pp,pts] of MUS[k]){ const ss=pts.map(p=>p[0]), vv=pts.map(p=>p[1]), mv=vv.reduce((a,b)=>a+b,0)/vv.length;
+  if(Math.abs(mv)<.8) continue; (r[pp]=r[pp]||[]).push({k, s0:Math.min(...ss), s1:Math.max(...ss), side:mv>0?1:-1}); } return r; })();
+function bulge(pp, pts, MM){ const L=MREG[pp]; if(!L||!MM) return pts;
+  return pts.map(([s,v])=>{ let f=1; for(const r of L){ const m=MM[r.k]; if(!m||!m.w||(v>0?1:-1)!==r.side) continue;
+      const t=(s-r.s0)/(r.s1-r.s0); if(t<=0||t>=1) continue; f+=Math.sin(Math.PI*t)*(2*m.c-1)*(m.w>=1?.15:.08); }
+    return [s, v*f]; }); }
+/* kasın kendisi: kasılınca kısalıp kalınlaşır, uzayınca incelir */
+function morphM(pts, m){ if(!m||!m.w) return pts; const x=2*m.c-1, main=m.w>=1, fv=1+x*(main?.3:.18), gs=1-x*(main?.12:.07), sc=pts.reduce((a,p)=>a+p[0],0)/pts.length;
+  return pts.map(([s,v])=>[sc+(s-sc)*gs, v*fv]); }
+
+/* iskeletten parça çerçeveleri ve konturları */
+function build(R, o, M){
+  const B=BODY(o||{}), P={B, fr:{}, M:M||{near:{},far:{}}}, cache={};
+  P.fr.to=tframe(R.S,R.M,R.H);
+  P.fr.th=frame(R.H,R.K); P.fr.sh=frame(R.K,R.A); P.fr.ua=frame(R.S,R.E); P.fr.fa=frame(R.E,R.W);
+  P.fr.th2=frame(R.H2,R.K2); P.fr.sh2=frame(R.K2,R.A2); P.fr.ua2=frame(R.S2,R.E2); P.fr.fa2=frame(R.E2,R.W2);
+  const hu=upv(R.ht), hr=LN.hr*((o&&o.hs)||1.12);
+  P.C=va(R.S, vm(hu, LN.nk+hr-.6)); P.hr=hr; P.hF=dirv(R.ht); P.hD=vm(hu,-1);
+  P.fr.nk=frame(va(R.S,vm(hu,LN.nk+2)), va(R.S,vm(hu,-1)));
+  P.cp=(id, base)=>{ const key=id+"|"+base; if(cache[key]) return cache[key]; return cache[key]=bulge(CPART[base]||base, B[base], id.endsWith("2")?P.M.far:P.M.near); };
+  P.d=(id, base)=>shp(P.fr[id], P.cp(id, base||id.replace("2","")));
+  P.hand=(far)=>{ const E=far?R.E2:R.E, W=far?R.W2:R.W, u=vn(vs(W,E)); return {c:va(W,vm(u,3.4)), u}; };
+  P.shoe=(far)=>shoeOf(far?R.A2:R.A, far?R.fa2:R.fa);
+  P.head=()=>headOf(P);
+  P.mus=(key, id)=>{ const far=id.endsWith("2"), pp=id.replace("2",""), m=(far?P.M.far:P.M.near)[key]||{c:.5,w:0};
+    return (MUS[key]||[]).filter(([q])=>q===pp && (!far||LIMB_PARTS[q])).map(([q,pts])=>{ const tp=morphM(pts,m); return {id, pp:q, pts:tp, m, d:shp(P.fr[id],tp)}; }); };
+  return P;
+}
+function shoeOf(A, fa){ const u=dirv(fa), v=[-u[1],u[0]], F=(x,y)=>[A[0]+u[0]*x+v[0]*y, A[1]+u[1]*x+v[1]*y];
+  const up=[[-3.8,-5.4],[2.4,-5.2],[6.6,-2.8],[11.4,-1.4],[15.2,.4],[16.4,2.6],[15.4,4.4],[4,4.7],[-4.7,4.5],[-5.6,1.6],[-5.2,-2.6]];
+  const sole=[[-5.3,2.9],[16.3,2.9],[15.4,4.4],[4,4.7],[-4.7,4.5],[-5.4,3.6]];
+  const foot=[[-3.2,-4.6],[1.6,-3.8],[6.4,-1.6],[11.2,-.2],[14.4,1],[15,2.8],[13.8,3.9],[4,4],[-3.6,3.8],[-4.6,1],[-4.2,-2.4]];
+  return {d:smoothP(up.map(p=>F(...p))), sole:smoothP(sole.map(p=>F(...p))), foot:smoothP(foot.map(p=>F(...p))), lace:[F(2.2,-3.9),F(7.2,-1.9)], F, u, v}; }
+function headOf(P){ const C=P.C, r=P.hr, F=P.hF, D=P.hD, h=(x,y)=>va(C, va(vm(F,x*r), vm(D,y*r)));
+  const face=[[-.96,-.2],[-.74,-.78],[-.02,-1.03],[.68,-.78],[.96,-.24],[1.08,.06],[1.14,.17],[1.02,.3],[.99,.44],[1.0,.56],[.88,.8],[.5,.97],[.04,.84],[-.6,.58]];
+  const hair=[[-1.02,.2],[-1.08,-.46],[-.6,-1.12],[.22,-1.2],[.84,-.72],[.86,-.5],[.6,-.62],[.26,-.56],[-.16,-.36],[-.36,-.02],[-.56,.3]];
+  return {d:smoothP(face.map(p=>h(...p))), hair:smoothP(hair.map(p=>h(...p))), h, ear:h(-.2,.2), eye:h(.6,-.06), brow:[h(.46,-.3),h(.8,-.28)], mouth:[h(.86,.62),h(.98,.6)], nose:h(1.06,.12)}; }
+
+/* ---- ortak çizim yardımcıları ---- */
+const L2 = vn([.42,-.9]);
+const L3 = (()=>{ const v=[.38,-.72,.58], l=Math.hypot(...v); return v.map(x=>x/l); })();
+const H3 = (()=>{ const v=[L3[0],L3[1],L3[2]+1], l=Math.hypot(...v); return v.map(x=>x/l); })();
+const ATTR=o=>Object.entries(o).map(([k,v])=>` ${k}="${v}"`).join("");
+const PATH=(d,o)=>`<path d="${d}"${ATTR(o||{})}/>`;
+const LINE=(A,B,o)=>`<line x1="${r1(A[0])}" y1="${r1(A[1])}" x2="${r1(B[0])}" y2="${r1(B[1])}"${ATTR(Object.assign({"stroke-linecap":"round"},o||{}))}/>`;
+const ELL=(h,rx,ry,o)=>`<ellipse cx="${r1(h.c[0])}" cy="${r1(h.c[1])}" rx="${rx}" ry="${ry}" transform="rotate(${r1(Math.atan2(h.u[1],h.u[0])/RAD)} ${r1(h.c[0])} ${r1(h.c[1])})"${ATTR(o||{})}/>`;
+/* bir parçanın enine iki ucu (arka kenar, ön kenar) */
+function across(fr, pts){ const vs_=pts.map(p=>p[1]); const vF=Math.max(...vs_), vB=Math.min(...vs_);
+  const sm=pts.reduce((s,p)=>s+p[0],0)/pts.length; return [fr(sm,vB), fr(sm,vF), vB, vF]; }
+/* 3B silindir ışığı: arka kenardan (w=-1) ön kenara (w=+1) */
+function cyl(n, w, ka, kd, ks, pw){ const z=Math.sqrt(Math.max(0,1-w*w)), N=[n[0]*w, n[1]*w, z];
+  const d=Math.max(0, N[0]*L3[0]+N[1]*L3[1]+N[2]*L3[2]), s=Math.pow(Math.max(0, N[0]*H3[0]+N[1]*H3[1]+N[2]*H3[2]), pw||24);
+  return {d:ka+kd*d, s:ks*s}; }
+function cylGrad(id, fr, pts, base, o){ o=o||{}; const [P0,P1]=across(fr,pts), n=fr.n, B=hex(base);
+  let st=""; for(let i=0;i<=8;i++){ const w=-1+i/4, L=cyl(n, Math.max(-.985,Math.min(.985,w)), o.ka??.38, o.kd??.78, o.ks??.32, o.pw);
+    const c=B.map(x=>x*L.d+255*L.s); st+=`<stop offset="${(i/8).toFixed(3)}" stop-color="${rgb(c)}"/>`; }
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(P0[0])}" y1="${r1(P0[1])}" x2="${r1(P1[0])}" y2="${r1(P1[1])}">${st}</linearGradient>`; }
+function softGrad(id, fr, pts, lit, shade){ const [P0,P1]=across(fr,pts), litFront=(fr.n[0]*L2[0]+fr.n[1]*L2[1])>0;
+  const a=litFront?shade:lit, b=litFront?lit:shade;
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(P0[0])}" y1="${r1(P0[1])}" x2="${r1(P1[0])}" y2="${r1(P1[1])}"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${mixc(a,b,.6)}"/><stop offset="1" stop-color="${b}"/></linearGradient>`; }
+/* ışıktan uzak taraftaki gölge şeridi (düz çizgi film gölgesi) */
+function bandPts(fr, pts, f){ const litFront=(fr.n[0]*L2[0]+fr.n[1]*L2[1])>0;
+  const side=pts.filter(p=>litFront ? p[1]<-.01 : p[1]>.01).sort((a,b)=>a[0]-b[0]);
+  if(side.length<2) return null;
+  return smoothP(side.map(p=>fr(p[0],p[1])).concat(side.slice().reverse().map(p=>fr(p[0],p[1]*f)))); }
+/* kas lifleri: kasın içinde boyuna 3 ince çizgi */
+function fibD(fr, pts){ const ss=pts.map(p=>p[0]), vv=pts.map(p=>p[1]), s0=Math.min(...ss), s1=Math.max(...ss), v0=Math.min(...vv), v1=Math.max(...vv);
+  return [.26,.5,.74].map(f=>{ const v=v0+(v1-v0)*f; return `M${PT(fr(s0+(s1-s0)*.06,v))}L${PT(fr(s1-(s1-s0)*.06,v))}`; }).join(""); }
+
+/* parçanın deri + kıyafet konturu birleşimi: kabaran kas dış çizgiden taşmasın */
+const CLIPB={to:["to","shirt","pel"], th:["th","sleg"], ua:["ua","slv"], sh:["sh"], fa:["fa"], nk:["nk"]};
+function clipU(P, uid, id, done){ const cid=uid+"u"+id; if(done[cid]) return {cid, def:""}; done[cid]=1;
+  return {cid, def:`<clipPath id="${cid}">${(CLIPB[id.replace("2","")]||[]).map(b=>PATH(P.d(id,b))).join("")}</clipPath>`}; }
+/* bir grup parçanın çalışan kasları: yardımcılar önce, ana kas en üstte (önkol pazıyı örtmesin) */
+function hotList(P, A, ids){ const L=[]; ids.forEach(id=>Object.keys(A).forEach(k=>P.mus(k,id).forEach(mu=>L.push(Object.assign({k, main:A[k]===1, far:id.endsWith("2")}, mu))))); return L.sort((a,b)=>a.main-b.main); }
+function hotMap(P, A, L){ const out=[]; L.forEach(([id,base])=>mapParts(P,id,base,A).forEach(mu=>{ if(mu.on) out.push(Object.assign({id, main:A[mu.k]===1, far:id.endsWith("2")}, mu)); })); return out.sort((a,b)=>a.main-b.main); }
+/* ---- ekipman: bant ve barfiks barı ---- */
+const handOf=R=>va(R.W,vm(vn(vs(R.W,R.E)),3.3)), handOf2=R=>va(R.W2,vm(vn(vs(R.W2,R.E2)),3.3));
+function bandSeg(A,B,Q,far){ let s=""; if(Q.ol) s+=LINE(A,B,{stroke:Q.ol,"stroke-width":r1(Q.bw+2*Q.olw)}); return s+LINE(A,B,{stroke:far?Q.band2:Q.band,"stroke-width":Q.bw}); }
+function barSeg(Q){ const y=-6, x0=70, x1=196, ok=Q.ol?` stroke="${Q.ol}" stroke-width="${Q.olw}"`:""; let s="";
+  if(Q.ol) s+=LINE([x0,y],[x1,y],{stroke:Q.ol,"stroke-width":r1(4.4+2*Q.olw)});
+  s+=LINE([x0,y],[x1,y],{stroke:Q.bar,"stroke-width":4.4})+LINE([x0+3,y-.9],[x1-3,y-.9],{stroke:"#FFFFFF","stroke-width":1.1,opacity:.35});
+  return s+`<rect x="${x0-6}" y="${y-7}" width="7" height="14" rx="2" fill="${Q.barEnd}"${ok}/><rect x="${x1-1}" y="${y-7}" width="7" height="14" rx="2" fill="${Q.barEnd}"${ok}/>`; }
+function eqB(R, ex, Q){ let s="";
+  if(ex.eq==="bar") s+=barSeg(Q)+bandSeg([132,-4],va(R.K,[4,8]),Q,true)+bandSeg([116,-4],va(R.K,[-2,8]),Q,true);
+  if(ex.eq==="band") s+=bandSeg(va(R.A2,[8,3]),handOf2(R),Q,true);
+  return s; }
+const eqF=(R, ex, Q)=>ex.eq==="band"?bandSeg(va(R.A,[8,3]),handOf(R),Q,false):"";
+const matR=(ex,o)=>ex.mat?`<rect x="${ex.mat[0]}" y="${SG-1.5}" width="${ex.mat[1]-ex.mat[0]}" height="4.5" rx="2.2"${ATTR(o)}/>`:"";
+
+/* ================= YENİ 2B STİLLER ================= */
+
+/* ---- kas haritası (5 ve 8): kaslar parçanın içini boşluksuz doldurur ---- */
+const MAPR={
+  th:[{k:"hipf",side:1,s0:-.06,s1:.16,vin:[.4,.4]},{k:"quad",side:1,s0:.15,s1:.98,vin:[-.4,-.3]},
+      {k:"glute",side:-1,s0:-.08,s1:.32,vin:[.2,-.2]},{k:"ham",side:-1,s0:.3,s1:.97,vin:[.4,.3]}],
+  sh:[{k:"tib",side:1,s0:.04,s1:.82,vin:[-.3,-.2],of:.92},{k:"calf",side:-1,s0:.02,s1:.74,vin:[.4,.3]}],
+  ua:[{k:"delt",side:0,s0:-.12,s1:.3,tip:.52},{k:"bi",side:1,s0:.42,s1:.95,vin:[-.3,-.2]},{k:"tri",side:-1,s0:.3,s1:.96,vin:[.3,.2]}],
+  fa:[{k:"fore",side:1,s0:.03,s1:.7,vin:[-.2,-.2],of:.92},{k:"fore",side:-1,s0:.03,s1:.74,vin:[.2,.2],of:.92}],
+  to:[{k:"trap",side:-1,s0:-.1,s1:.22,vin:[-1.2,-1.6]},{k:"lat",side:-1,s0:.2,s1:.66,vin:[-.4,.6]},{k:"low",side:-1,s0:.64,s1:.9,vin:[0,0]},{k:"glute",side:-1,s0:.88,s1:1.1,vin:[.2,.6],of:.96},
+      {k:"chest",side:1,s0:-.03,s1:.47,vin:[1.6,.4]},{k:"obl",side:1,s0:.46,s1:1.0,of:.6,vin:[-2.2,-2.6]},{k:"abs",side:1,s0:.48,s1:.99,vf:.6}]
+};
+function sideFn(pts, side){ const P=pts.filter(p=>side>0?p[1]>.001:p[1]<-.001).sort((a,b)=>a[0]-b[0]), n=P.length;
+  return s=>{ if(s<=P[0][0]) return P[0][1]; if(s>=P[n-1][0]) return P[n-1][1];
+    for(let i=1;i<n;i++) if(s<=P[i][0]){ const a=P[i-1], b=P[i], u=(s-a[0])/((b[0]-a[0])||1e-6); return a[1]+(b[1]-a[1])*u; } return P[n-1][1]; }; }
+/* kas iğ biçiminde: ortası dolgun, uçları sivri (kiriş). Kasılınca kısalıp kalınlaşır, uzayınca incelir */
+const PROF=u=>Math.pow(Math.max(0,Math.sin(Math.PI*u)),.42);
+function regionPts(cpts, g, m){
+  const x=m&&m.w?2*m.c-1:0, main=m&&m.w>=1, th=1+x*(main?.45:.28), N=10, sc=(g.s0+g.s1)/2, gs=1-x*(main?.08:.05), s0=sc+(g.s0-sc)*gs, s1=sc+(g.s1-sc)*gs, k=g.of||.93, P=[], FB=[[],[],[]];
+  if(g.side===0){ const F=sideFn(cpts,1), B=sideFn(cpts,-1);
+    for(let i=0;i<=N;i++){ const s=s0+(s1-s0)*i/N; P.push([s, F(s)*k]); }
+    P.push([g.tip+(s1-g.s1), 0]);
+    for(let i=N;i>=0;i--){ const s=s0+(s1-s0)*i/N; P.push([s, B(s)*k]); }
+    [.3,.5,.7].forEach((f,j)=>{ for(let i=0;i<=N;i++){ const s=s0+(s1-s0)*i/N; FB[j].push([s, F(s)*k*(1-f)+B(s)*k*f]); } });
+    return {pts:P, fib:FB}; }
+  const O=sideFn(cpts,g.side), IN=[];
+  for(let i=0;i<=N;i++){ const s=s0+(s1-s0)*i/N, u=i/N, o=O(s)*k; let vi=(g.vf? o*g.vf : g.vin[0]+(g.vin[1]-g.vin[0])*u)/th;
+    vi=g.side>0?Math.min(vi,o*.8):Math.max(vi,o*.8); IN.push([s, o-(o-vi)*PROF(u)]); P.push([s,o]);
+    [.28,.52,.76].forEach((f,j)=>FB[j].push([s, o+(IN[i][1]-o)*f])); }
+  for(let i=N;i>=0;i--) P.push(IN[i]);
+  return {pts:P, fib:FB}; }
+const polyD=(fr,L)=>L.map((p,i)=>(i?"L":"M")+PT(fr(p[0],p[1]))).join("");
+/* bir parçanın bütün kasları: {k, d, pts, m, on} */
+function mapParts(P, id, base, A){ const far=id.endsWith("2"), pp=id.replace("2",""), cp=P.cp(id,base), fr=P.fr[id], out=[];
+  (MAPR[pp]||[]).forEach(g=>{ const m=(far?P.M.far:P.M.near)[g.k]||{c:.5,w:0}, r=regionPts(cp,g,m); out.push({k:g.k, pts:r.pts, d:shp(fr,r.pts), fd:r.fib.map(L=>polyD(fr,L)).join(""), m, on:!!A[g.k]}); });
+  if(pp==="nk") P.mus("neck",id).forEach(mu=>out.push({k:"neck", pts:mu.pts, d:mu.d, fd:fibD(fr,mu.pts), m:mu.m, on:!!A.neck}));
+  return out; }
+
+/* ========== 5) Düz kas haritası (kıyafetsiz, düz renk, kaslar ayrı ayrı) ========== */
+function harita(R, ex, M, uid){
+  const P=build(R,{k:1.06, ak:1.06, bel:0, tk:1.03, hs:1.04}, M), A=act(ex), OLc="#7F8B9C";
+  const N={base:"#B3BDCA", mu:"#DFE4EB", ln:"#FFFFFF"}, F={base:"#9AA5B4", mu:"#C3CBD6", ln:"#E9EDF2"};
+  const Q={band:"#35A55A", band2:"#2A8648", bw:2.4, bar:"#4A5263", barEnd:"#687287"};
+  let defs="", g="";
+  const sil=(L, far)=>L.map(([id,base])=>PATH(P.d(id,base),{fill:OLc, stroke:OLc, "stroke-width":far?"1":"1.3", "stroke-linejoin":"round"})).join("");
+  const part=(id, base)=>{ const T=id.endsWith("2")?F:N; let s=PATH(P.d(id,base),{fill:T.base});
+    mapParts(P,id,base,A).forEach(mu=>{ if(!mu.on) s+=PATH(mu.d,{fill:T.mu, stroke:T.ln, "stroke-width":".55", "stroke-linejoin":"round"}); });
+    return s; };
+  const hot=L=>hotMap(P,A,L).map(mu=>{ const cA=rampA(mu.m.c, mu.main);
+      return PATH(mu.d,{fill:rgb(mu.far?cA.map(x=>x*.9):cA), stroke:"#FFFFFF", "stroke-width":".55", "stroke-linejoin":"round"})
+        +PATH(mu.fd,{fill:"none", stroke:"#FFFFFF", "stroke-width":".45", opacity:mu.far?".3":".5", "stroke-linecap":"round"}); }).join("");
+  const hand=far=>ELL(P.hand(far),4,3.4,{fill:(far?F:N).mu, stroke:OLc, "stroke-width":".6"});
+  const foot=far=>PATH(P.shoe(far).foot,{fill:(far?F:N).mu, stroke:OLc, "stroke-width":".6"});
+  g+=eqB(R,ex,Q);
+  g+=sil([["ua2","ua"],["fa2","fa"]],1)+part("ua2","ua")+part("fa2","fa")+hand(true)+hot([["ua2","ua"],["fa2","fa"]]);
+  g+=sil([["th2","th"],["sh2","sh"]],1)+part("th2","th")+part("sh2","sh")+foot(true)+hot([["th2","th"],["sh2","sh"]]);
+  g+=sil([["nk","nk"],["to","to"]])+part("nk","nk")+part("to","to")+hot([["nk","nk"],["to","to"]]);
+  g+=sil([["th","th"],["sh","sh"]])+part("th","th")+part("sh","sh")+foot(false)+hot([["th","th"],["sh","sh"]]);
+  const H=P.head(); g+=PATH(H.d,{fill:N.mu, stroke:OLc, "stroke-width":".7"})+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2.1" ry="2.8" fill="${N.base}"/>`;
+  g+=eqF(R,ex,Q);
+  g+=sil([["ua","ua"],["fa","fa"]])+part("ua","ua")+part("fa","fa")+hand(false)+hot([["ua","ua"],["fa","fa"]]);
+  return {defs, body:g};
+}
+
+/* ========== 6) Atletli çizgi film (kalın kontur, düz renk, kas çizgileri) ========== */
+function atlet(R, ex, M, uid){
+  const P=build(R,{k:1.1, ak:1.12, bel:1.5, tk:1.08, hs:1.18}, M), A=act(ex), OL="#252932", W=1.1;
+  const C={sk:"#F3C19B", skS:"#DE9F78", skF:"#E2AD87", skFS:"#C98F69", ln:"#B9724C",
+    tk:"#E6EAF0", tkS:"#C4CBD5", pa:"#2B3654", paS:"#1F2740", paF:"#252E49", paFS:"#1A2135",
+    shoe:"#FFFFFF", shoeF:"#D7DEE8", sole:"#20B2A0", hair:"#2A2120"};
+  const Q={band:"#34B35A", band2:"#278A45", bw:2.3, ol:OL, olw:.75, bar:"#4A5263", barEnd:"#6B7489"};
+  let defs="", g="";
+  const pc=(id, base, fill, shade, f)=>{ const fr=P.fr[id], pts=P.cp(id,base), d=shp(fr,pts), b=bandPts(fr,pts,f||.42), cid=uid+"c"+id+base; let x="";
+    if(b){ defs+=`<clipPath id="${cid}">${PATH(d)}</clipPath>`; x=`<g clip-path="url(#${cid})">${PATH(b,{fill:shade})}</g>`; } return {d, fill, x}; };
+  const layer=(items, far)=>{ let o="", f=""; items.forEach(it=>{ o+=PATH(it.d,{fill:OL, stroke:OL, "stroke-width":r1(W*(far?1.5:2)), "stroke-linejoin":"round"}); f+=PATH(it.d,{fill:it.fill})+(it.x||""); }); return o+f; };
+  const DEF={ua:[[[.37,5.6],[.42,.6],[.36,-4.4]],[[.48,.5],[.66,.9],[.86,1.1]]], th:[[[.3,1.6],[.56,2.2],[.86,1.6]]], sh:[[[.1,-2.2],[.3,-.9],[.6,-1.5]]], fa:[[[.08,.5],[.26,.3],[.44,.2]]]};
+  const defl=(id)=>{ const far=id.endsWith("2"), fr=P.fr[id]; return (DEF[id.replace("2","")]||[]).map(L=>{ const p=L.map(q=>fr(q[0],q[1]));
+      return `<path d="M${PT(p[0])}Q${PT(p[1])} ${PT(p[2])}" fill="none" stroke="${C.ln}" stroke-width="${far?.5:.62}" stroke-linecap="round" opacity="${far?.45:.7}"/>`; }).join(""); };
+  const cdone={};
+  const hot=(...ids)=>hotList(P,A,ids).map(mu=>{ const cA=rampA(mu.m.c,mu.main), c=clipU(P,uid,mu.id,cdone); defs+=c.def;
+      return `<g clip-path="url(#${c.cid})">${PATH(mu.d,{fill:rgb(mu.far?cA.map(x=>x*.88):cA), stroke:OL, "stroke-width":mu.far?".5":".7", "stroke-linejoin":"round"})}</g>`; }).join("");
+  const hand=far=>{ const h=P.hand(far), r=4.3, q=3.8, a=r1(Math.atan2(h.u[1],h.u[0])/RAD);
+    return {d:`M${r1(h.c[0]-r)},${r1(h.c[1])}a${r},${q} 0 1,0 ${2*r},0a${r},${q} 0 1,0 ${-2*r},0Z`, fill:far?C.skF:C.sk, x:"", rot:`rotate(${a} ${r1(h.c[0])} ${r1(h.c[1])})`}; };
+  const handL=(far)=>{ const it=hand(far); return `<g transform="${it.rot}">${PATH(it.d,{fill:OL, stroke:OL, "stroke-width":r1(W*(far?1.5:2))})}${PATH(it.d,{fill:it.fill})}</g>`; };
+  const shoe=far=>{ const s=P.shoe(far); return [{d:s.d, fill:far?C.shoeF:C.shoe}, {d:s.sole, fill:C.sole}]; };
+  g+=eqB(R,ex,Q);
+  g+=layer([pc("ua2","ua",C.skF,C.skFS), pc("fa2","fa",C.skF,C.skFS)],1)+handL(true)+defl("ua2")+defl("fa2")+hot("ua2","fa2");
+  g+=layer([pc("th2","th",C.skF,C.skFS), pc("sh2","sh",C.skF,C.skFS)].concat(shoe(true)),1)+defl("sh2")+layer([pc("th2","sleg",C.paF,C.paFS)],1)+hot("th2","sh2");
+  g+=layer([pc("nk","nk",C.sk,C.skS,.5)]);
+  g+=layer([pc("to","pel",C.pa,C.paS)]);
+  g+=layer([pc("th","th",C.sk,C.skS), pc("sh","sh",C.sk,C.skS)].concat(shoe(false)))+defl("th")+defl("sh")+layer([pc("th","sleg",C.pa,C.paS)])+hot("th","sh");
+  g+=layer([pc("to","shirt",C.tk,C.tkS,.32)])+hot("to");
+  const H=P.head();
+  g+=layer([{d:H.d, fill:C.sk}])+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2.2" ry="2.9" fill="${C.skS}" stroke="${OL}" stroke-width=".7"/>`+layer([{d:H.hair, fill:C.hair}])
+    +`<ellipse cx="${r1(H.eye[0])}" cy="${r1(H.eye[1])}" rx="1.1" ry="1.45" fill="${OL}"/>`
+    +LINE(H.brow[0],H.brow[1],{stroke:OL,"stroke-width":1.2})+LINE(H.mouth[0],H.mouth[1],{stroke:OL,"stroke-width":.9});
+  g+=eqF(R,ex,Q);
+  g+=layer([pc("ua","ua",C.sk,C.skS), pc("fa","fa",C.sk,C.skS)])+handL(false)+defl("ua")+defl("fa")+hot("ua","fa");
+  return {defs, body:g};
+}
+
+/* ========== 7) Kağıt kesik (renkli kağıt katmanları, gölgeli) ========== */
+function kagit(R, ex, M, uid){
+  const P=build(R,{k:1.1, ak:1.1, bel:1, tk:1.08, hs:1.16}, M), A=act(ex);
+  const C={sk:"#F2C39E", skF:"#DCA983", tee:"#3E8A88", teeF:"#316E6D", pa:"#2E3A50", paF:"#252F42", shoe:"#FBF5EC", shoeF:"#E2D8C9", sole:"#C0643C", hair:"#3A2A22", ear:"#DFA985"};
+  const Q={band:"#5DAA63", band2:"#4A8C50", bw:2.6, bar:"#4F4A45", barEnd:"#7A6F62"};
+  let defs=`<filter id="${uid}ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".5" dy=".9" stdDeviation=".55" flood-color="#4A3420" flood-opacity=".36"/></filter>`
+    +`<filter id="${uid}dh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx=".55" dy="1.05" stdDeviation=".6" flood-color="#5A1A10" flood-opacity=".42"/></filter>`;
+  const SH=s=>s?`<g filter="url(#${uid}ds)">${s}</g>`:"";
+  const pc=(id, base, fill)=>PATH(P.d(id,base),{fill});
+  const cdone={};
+  const hot=(...ids)=>{ const s=hotList(P,A,ids).map(mu=>{ const cA=rampA(mu.m.c,mu.main), c=clipU(P,uid,mu.id,cdone); defs+=c.def; return `<g clip-path="url(#${c.cid})">${PATH(mu.d,{fill:rgb(mu.far?cA.map(x=>x*.9):cA)})}</g>`; }).join(""); return s?`<g filter="url(#${uid}dh)">${s}</g>`:""; };
+  const hand=far=>ELL(P.hand(far),4.3,3.7,{fill:far?C.skF:C.sk});
+  const shoe=far=>{ const s=P.shoe(far); return PATH(s.d,{fill:far?C.shoeF:C.shoe})+PATH(s.sole,{fill:C.sole}); };
+  let g=SH(eqB(R,ex,Q));
+  g+=SH(pc("ua2","ua",C.skF)+pc("fa2","fa",C.skF)+hand(true))+SH(pc("ua2","slv",C.teeF))+hot("ua2","fa2");
+  g+=SH(pc("th2","th",C.skF)+pc("sh2","sh",C.skF)+shoe(true))+SH(pc("th2","sleg",C.paF))+hot("th2","sh2");
+  g+=SH(pc("nk","nk",C.sk)+pc("to","pel",C.pa));
+  g+=SH(pc("th","th",C.sk)+pc("sh","sh",C.sk)+shoe(false))+SH(pc("th","sleg",C.pa))+hot("th","sh");
+  g+=SH(pc("to","shirt",C.tee))+hot("to");
+  const H=P.head();
+  g+=SH(PATH(H.d,{fill:C.sk})+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2.3" ry="3" fill="${C.ear}"/>`)+SH(PATH(H.hair,{fill:C.hair}))
+    +`<ellipse cx="${r1(H.eye[0])}" cy="${r1(H.eye[1])}" rx="1.05" ry="1.35" fill="#2E211B"/>`+LINE(H.brow[0],H.brow[1],{stroke:C.hair,"stroke-width":1.1})+LINE(H.mouth[0],H.mouth[1],{stroke:"#A8654B","stroke-width":.9});
+  g+=SH(eqF(R,ex,Q));
+  g+=SH(pc("ua","ua",C.sk)+pc("fa","fa",C.sk)+hand(false))+SH(pc("ua","slv",C.tee))+hot("ua","fa");
+  return {defs, body:g};
+}
+
+/* ========== 8) Röntgen (kıyafet yarı saydam, deri görünmez; içindeki kaslar) ========== */
+function rontgen(R, ex, M, uid){
+  const P=build(R,{k:1.08, ak:1.08, bel:.5, tk:1.06, hs:1.14}, M), A=act(ex), INK="#2C5C8C", IW=".7";
+  const N={base:"#E9C3B9", mu:"#F3D2C9", ln:"#FFF6F2"}, F={base:"#DDB3A9", mu:"#E8C1B7", ln:"#F7E6E0"};
+  const Q={band:"#3DAA63", band2:"#2E8A4E", bw:2.2, ol:INK, olw:.4, bar:"#5B6B80", barEnd:"#7D8CA0"};
+  let defs=`<filter id="${uid}gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>`, g="";
+  const sil=(L, far)=>L.map(([id,base])=>PATH(P.d(id,base),{fill:INK, stroke:INK, "stroke-width":far?"1":"1.4", "stroke-linejoin":"round"})).join("");
+  const inner=(id, base)=>{ const T=id.endsWith("2")?F:N; let s=PATH(P.d(id,base),{fill:T.base});
+    mapParts(P,id,base,A).forEach(mu=>{ if(!mu.on) s+=PATH(mu.d,{fill:T.mu, stroke:T.ln, "stroke-width":".5", "stroke-linejoin":"round"}); }); return s; };
+  const hot=L=>hotMap(P,A,L).map(mu=>{ const cA=rampA(mu.m.c,mu.main);
+      return PATH(mu.d,{fill:rgb(cA), opacity:(.3+.45*mu.m.c).toFixed(2), filter:`url(#${uid}gl)`})
+        +PATH(mu.d,{fill:rgb(mu.far?cA.map(x=>x*.92):cA), stroke:"#FFFFFF", "stroke-width":".5", "stroke-linejoin":"round"})
+        +PATH(mu.fd,{fill:"none", stroke:"#FFFFFF", "stroke-width":".42", opacity:".5", "stroke-linecap":"round"}); }).join("");
+  const glass=(id, base, col, op)=>PATH(P.d(id,base),{fill:col, "fill-opacity":op, stroke:INK, "stroke-width":IW, "stroke-linejoin":"round"});
+  const hand=far=>ELL(P.hand(far),4,3.4,{fill:(far?F:N).mu, stroke:INK, "stroke-width":IW});
+  const shoe=far=>{ const s=P.shoe(far); return PATH(s.d,{fill:"#FFFFFF", "fill-opacity":far?".6":".8", stroke:INK, "stroke-width":IW})+PATH(s.sole,{fill:INK, "fill-opacity":".5"}); };
+  g+=eqB(R,ex,Q);
+  g+=sil([["ua2","ua"],["fa2","fa"]],1)+inner("ua2","ua")+inner("fa2","fa")+hand(true)+glass("ua2","slv","#5A9BE0",".22")+hot([["ua2","ua"],["fa2","fa"]]);
+  g+=sil([["th2","th"],["sh2","sh"]],1)+inner("th2","th")+inner("sh2","sh")+shoe(true)+glass("th2","sleg","#3B5F9A",".26")+hot([["th2","th"],["sh2","sh"]]);
+  g+=sil([["nk","nk"],["to","to"]])+inner("nk","nk")+inner("to","to")+glass("to","pel","#3B5F9A",".26");
+  g+=sil([["th","th"],["sh","sh"]])+inner("th","th")+inner("sh","sh")+shoe(false)+glass("th","sleg","#3B5F9A",".26")+hot([["th","th"],["sh","sh"]]);
+  g+=glass("to","shirt","#5A9BE0",".22")+hot([["to","to"]]);
+  const H=P.head();
+  g+=PATH(H.d,{fill:"#F7E6DA", stroke:INK, "stroke-width":IW})+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2" ry="2.7" fill="none" stroke="${INK}" stroke-width=".55"/>`
+    +PATH(H.hair,{fill:INK, "fill-opacity":".85"})+`<ellipse cx="${r1(H.eye[0])}" cy="${r1(H.eye[1])}" rx="1" ry="1.3" fill="${INK}"/>`+LINE(H.brow[0],H.brow[1],{stroke:INK,"stroke-width":1})+LINE(H.mouth[0],H.mouth[1],{stroke:INK,"stroke-width":.8});
+  g+=eqF(R,ex,Q);
+  g+=sil([["ua","ua"],["fa","fa"]])+inner("ua","ua")+inner("fa","fa")+hand(false)+glass("ua","slv","#5A9BE0",".22")+hot([["ua","ua"],["fa","fa"]]);
+  return {defs, body:g};
+}
+
+/* ================= ÖNCEKİ 4 STİL (kaslar artık renk ve boy değiştiriyor) ================= */
+
+/* ========== 1) Çizgi film koç (2B, düz renk, gölge şeridi) ========== */
+function koc(R, ex, M, uid){
+  const P=build(R,{k:1.12, ak:1.12, bel:0, tk:1.08, hs:1.16}, M), A=act(ex);
+  const C={sk:"#F5CBA7", skS:"#E5AF89", skF:"#E2B08C", skFS:"#D09B76", hair:"#2A211C", tee:"#22B5A3", teeS:"#1A9586", teeF:"#1C9C8C", teeFS:"#167E72",
+    pa:"#2F3856", paS:"#242B45", paF:"#272F4A", paFS:"#1D2338", shoe:"#FFFFFF", shoeS:"#DCE3EC", sole:"#FF8A3D"};
+  const Q={band:"#2FA84F", band2:"#23863D", bw:2.6, bar:"#3B4252", barEnd:"#59627A"};
+  let defs="", g="";
+  const part=(id, base, fill, shade, f, stk)=>{ const fr=P.fr[id], pts=P.cp(id,base), d=shp(fr,pts); let s=PATH(d,stk?{fill, stroke:stk, "stroke-width":".7"}:{fill});
+    const b=bandPts(fr,pts,f||.38); if(b) s+=`<g clip-path="url(#${uid}c${id}${base})">${PATH(b,{fill:shade})}</g>`;
+    defs+=`<clipPath id="${uid}c${id}${base}">${PATH(d)}</clipPath>`; return s; };
+  const glow=(...ids)=>hotList(P,A,ids).map(mu=>{ const o=(mu.main?.95:.88)*(mu.far?.8:1);
+      return `<g clip-path="url(#${uid}c${mu.id}${mu.pp==="to"?"to":mu.pp})">${PATH(mu.d,{fill:ramp(mu.m.c,mu.main),opacity:o.toFixed(2),filter:`url(#${uid}b1)`})}</g>`; }).join("");
+  const hand=far=>ELL(P.hand(far),4.3,3.7,{fill:far?C.skF:C.sk});
+  const shoe=far=>{ const s=P.shoe(far); return PATH(s.d,{fill:far?C.shoeS:C.shoe})+PATH(s.sole,{fill:C.sole})+LINE(s.lace[0],s.lace[1],{stroke:far?"#B8C1CE":"#C9D1DC","stroke-width":1.3}); };
+  g+=eqB(R,ex,Q);
+  g+=part("ua2","ua",C.skF,C.skFS)+part("fa2","fa",C.skF,C.skFS)+hand(true)+part("ua2","slv",C.teeF,C.teeFS,.6,C.teeFS)+glow("ua2","fa2");
+  g+=part("th2","th",C.skF,C.skFS)+part("sh2","sh",C.skF,C.skFS)+shoe(true)+part("th2","sleg",C.paF,C.paFS)+glow("th2","sh2");
+  g+=part("nk","nk",C.sk,C.skS,.5);
+  g+=part("to","pel",C.pa,C.paS);
+  g+=part("th","th",C.sk,C.skS)+part("sh","sh",C.sk,C.skS)+shoe(false)+part("th","sleg",C.pa,C.paS)+glow("th","sh");
+  g+=part("to","shirt",C.tee,C.teeS,.3);
+  defs+=`<clipPath id="${uid}ctoto">${PATH(P.d("to","shirt"))}</clipPath>`;
+  g+=glow("to");
+  const H=P.head(); g+=PATH(H.d,{fill:C.sk})+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2.4" ry="3.1" fill="${C.skS}"/>`+PATH(H.hair,{fill:C.hair})
+    +`<ellipse cx="${r1(H.eye[0])}" cy="${r1(H.eye[1])}" rx="1.05" ry="1.35" fill="#2A211C"/>`
+    +LINE(H.brow[0],H.brow[1],{stroke:C.hair,"stroke-width":1.1})+LINE(H.mouth[0],H.mouth[1],{stroke:"#B9735A","stroke-width":.9});
+  g+=eqF(R,ex,Q);
+  g+=part("ua","ua",C.sk,C.skS)+part("fa","fa",C.sk,C.skS)+hand(false)+part("ua","slv",C.tee,C.teeS,.6,C.teeS)+glow("ua","fa");
+  defs+=`<filter id="${uid}b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".45"/></filter>`;
+  return {defs, body:g};
+}
+
+/* ========== 2) Gemini tarzı (kalın kontur, yumuşak gölge, krem zemin) ========== */
+function gem(R, ex, M, uid){
+  const P=build(R,{k:1.16, ak:1.14, bel:3, tk:1.12, hs:1.18}, M), A=act(ex), OL="#221E1B", W=1.75;
+  const C={sk:["#F6D0B0","#DDA27E"], skF:["#E7BD9B","#C98F6C"], tee:["#B7BCC1","#8C9399"], teeF:["#A3A9AF","#7D848B"], pa:["#2E3B5E","#1D2742"], paF:["#28334F","#182036"],
+    shoe:["#FFFFFF","#D9D6CF"], hair:"#2D2622", sole:"#3A3A3A"};
+  const Q={band:"#3FA34D", band2:"#2E7E3A", bw:2.6, ol:OL, olw:.9, bar:"#4A4E54", barEnd:"#6A6F76"};
+  let defs="", g="", n=0;
+  const grad=(id, base, col)=>{ const gid=uid+"g"+(n++); defs+=softGrad(gid, P.fr[id], P.cp(id,base), col[0], col[1]); return `url(#${gid})`; };
+  const layer=(items, far)=>{ let o="", f=""; items.forEach(it=>{ o+=PATH(it.d,{fill:OL, stroke:OL, "stroke-width":r1(W*(far?1.25:2)), "stroke-linejoin":"round"}); f+=PATH(it.d,{fill:it.fill}); }); return o+f; };
+  const pi=(id, base, col)=>({d:P.d(id,base), fill:grad(id, base, col)});
+  const glow=(...ids)=>hotList(P,A,ids).map(mu=>{ const col=ramp(mu.m.c,mu.main), o=(mu.main?.95:.88)*(mu.far?.75:1);
+      return PATH(mu.d,{fill:col, opacity:(o*.45).toFixed(2), filter:`url(#${uid}b3)`})+PATH(mu.d,{fill:col, opacity:o.toFixed(2), filter:`url(#${uid}b1)`}); }).join("");
+  const hand=far=>{ const h=P.hand(far); return {d:`M${r1(h.c[0]-4.4)},${r1(h.c[1])}a4.4,3.9 0 1,0 8.8,0a4.4,3.9 0 1,0 -8.8,0Z`, fill:far?C.skF[0]:C.sk[0]}; };
+  const shoe=far=>{ const s=P.shoe(far); return [{d:s.d, fill:far?C.shoe[1]:C.shoe[0]}, {d:s.sole, fill:C.sole}]; };
+  g+=eqB(R,ex,Q);
+  g+=layer([pi("ua2","ua",C.skF), pi("fa2","fa",C.skF), hand(true)],1)+layer([pi("ua2","slv",C.teeF)],1)+glow("ua2","fa2");
+  g+=layer([pi("th2","th",C.skF), pi("sh2","sh",C.skF)].concat(shoe(true)),1)+layer([pi("th2","sleg",C.paF)],1)+glow("th2","sh2");
+  g+=layer([pi("nk","nk",C.sk)]);
+  g+=layer([pi("to","pel",C.pa)]);
+  g+=layer([pi("th","th",C.sk), pi("sh","sh",C.sk)].concat(shoe(false)))+layer([pi("th","sleg",C.pa)])+glow("th","sh");
+  g+=layer([pi("to","shirt",C.tee)])+glow("to");
+  const H=P.head(), hg=uid+"hg"; defs+=`<radialGradient id="${hg}" cx="${r1(H.h(.35,-.35)[0])}" cy="${r1(H.h(.35,-.35)[1])}" r="${r1(P.hr*1.6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${C.sk[0]}"/><stop offset="1" stop-color="${C.sk[1]}"/></radialGradient>`;
+  g+=layer([{d:H.d, fill:`url(#${hg})`}])+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2.1" ry="2.8" fill="${C.sk[1]}" stroke="${OL}" stroke-width=".8"/>`
+    +layer([{d:H.hair, fill:C.hair}])
+    +`<ellipse cx="${r1(H.eye[0])}" cy="${r1(H.eye[1])}" rx="1.15" ry="1.45" fill="${OL}"/>`
+    +LINE(H.brow[0],H.brow[1],{stroke:OL,"stroke-width":1.3})+LINE(H.mouth[0],H.mouth[1],{stroke:OL,"stroke-width":1});
+  g+=eqF(R,ex,Q);
+  g+=layer([pi("ua","ua",C.sk), pi("fa","fa",C.sk), hand(false)])+layer([pi("ua","slv",C.tee)])+glow("ua","fa");
+  defs+=`<filter id="${uid}b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".5"/></filter><filter id="${uid}b3" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter>`;
+  return {defs, body:g};
+}
+
+/* ========== 3) 3B karakter (giyimli, silindir ışığı, parlama) ========== */
+function d3(R, ex, M, uid){
+  const P=build(R,{k:1.12, ak:1.12, bel:.8, tk:1.08, hs:1.12}, M), A=act(ex);
+  const C={sk:"#E7AE87", tee:"#44597A", pa:"#1F2533", shoe:"#E9EDF3", sole:"#FF6A3D", hair:"#2A1F19"};
+  const Q={band:"#32A852", band2:"#26853F", bw:2.6, bar:"#3E4757", barEnd:"#5E687C"};
+  let defs="", g="", n=0;
+  const cg=(id, base, col, o)=>{ const gid=uid+"g"+(n++); defs+=cylGrad(gid, P.fr[id], P.cp(id,base), col, o); return `url(#${gid})`; };
+  const part=(id, base, col, o, far)=>PATH(P.d(id,base),{fill:cg(id,base,col,Object.assign({}, o||{}, far?{ka:.3,kd:.62}:{}))});
+  const glow=(...ids)=>hotList(P,A,ids).map(mu=>{ const o=(mu.main?.95:.88)*(mu.far?.78:1), gid=uid+"g"+(n++);
+      defs+=cylGrad(gid, P.fr[mu.id], mu.pts, rampHex(mu.m.c,mu.main), {ka:.5, kd:.62, ks:.42});
+      return PATH(mu.d,{fill:`url(#${gid})`, opacity:o.toFixed(2), filter:`url(#${uid}b1)`}); }).join("");
+  const hand=far=>{ const h=P.hand(far), gid=uid+"h"+(far?2:1); defs+=`<radialGradient id="${gid}" cx="${r1(h.c[0]-1.6)}" cy="${r1(h.c[1]-1.8)}" r="6" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${far?"#E2A882":"#F6C9A6"}"/><stop offset="1" stop-color="${far?"#9C6646":"#B97B57"}"/></radialGradient>`;
+    return ELL(h,4.3,3.7,{fill:`url(#${gid})`}); };
+  const shoe=far=>{ const s=P.shoe(far), gid=uid+"s"+(far?2:1); defs+=`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${r1(s.F(4,-5)[0])}" y1="${r1(s.F(4,-5)[1])}" x2="${r1(s.F(4,4.6)[0])}" y2="${r1(s.F(4,4.6)[1])}"><stop offset="0" stop-color="${far?"#C9D0DA":"#FFFFFF"}"/><stop offset="1" stop-color="${far?"#8E98A6":"#AEB8C6"}"/></linearGradient>`;
+    return PATH(s.d,{fill:`url(#${gid})`})+PATH(s.sole,{fill:far?"#C4532F":C.sole}); };
+  g+=eqB(R,ex,Q);
+  g+=part("ua2","ua",C.sk,0,1)+part("fa2","fa",C.sk,0,1)+hand(true)+part("ua2","slv",C.tee,0,1)+glow("ua2","fa2");
+  g+=part("th2","th",C.sk,0,1)+part("sh2","sh",C.sk,0,1)+shoe(true)+part("th2","sleg",C.pa,{ks:.12},1)+glow("th2","sh2");
+  g+=part("nk","nk",C.sk);
+  g+=part("to","pel",C.pa,{ks:.12});
+  g+=part("th","th",C.sk)+part("sh","sh",C.sk)+shoe(false)+part("th","sleg",C.pa,{ks:.12})+glow("th","sh");
+  g+=part("to","shirt",C.tee,{ks:.18, pw:10})+glow("to");
+  const H=P.head(), hg=uid+"hg", hc=H.h(.38,-.42); defs+=`<radialGradient id="${hg}" cx="${r1(hc[0])}" cy="${r1(hc[1])}" r="${r1(P.hr*1.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F8CFAE"/><stop offset=".6" stop-color="${C.sk}"/><stop offset="1" stop-color="#A86C49"/></radialGradient>`;
+  const hairG=uid+"hh", hh=H.h(-.1,-.9); defs+=`<radialGradient id="${hairG}" cx="${r1(hh[0])}" cy="${r1(hh[1])}" r="${r1(P.hr*1.4)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5A4536"/><stop offset="1" stop-color="${C.hair}"/></radialGradient>`;
+  g+=PATH(H.d,{fill:`url(#${hg})`})+`<ellipse cx="${r1(H.ear[0])}" cy="${r1(H.ear[1])}" rx="2.4" ry="3.1" fill="#C98962"/>`+PATH(H.hair,{fill:`url(#${hairG})`})
+    +`<ellipse cx="${r1(H.eye[0])}" cy="${r1(H.eye[1])}" rx="1" ry="1.3" fill="#2A1F19"/>`+LINE(H.brow[0],H.brow[1],{stroke:"#3A2A20","stroke-width":1});
+  g+=eqF(R,ex,Q);
+  g+=part("ua","ua",C.sk)+part("fa","fa",C.sk)+hand(false)+part("ua","slv",C.tee,{ks:.18,pw:10})+glow("ua","fa");
+  defs+=`<filter id="${uid}b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".55"/></filter>`;
+  return {defs, body:g};
+}
+
+/* ========== 4) 3B kas gövdesi (gri gövde, kaslar kabartma, çalışan kas kırmızı) ========== */
+function mus3(R, ex, M, uid){
+  const P=build(R,{k:1.13, ak:1.14, bel:-1, tk:1.06, hs:1.06}, M), A=act(ex);
+  const Q={band:"#3FB85F", band2:"#2E8F49", bw:2.4, bar:"#7A869B", barEnd:"#9AA6BA"};
+  let defs="", g="", n=0;
+  const base="#B8C0CB";
+  const cg=(fr, pts, col, o)=>{ const gid=uid+"g"+(n++); defs+=cylGrad(gid, fr, pts, col, o); return `url(#${gid})`; };
+  const relief=(id)=>{ let s=""; Object.keys(MUS).forEach(k=>{ if(A[k]) return; P.mus(k,id).forEach(mu=>{ s+=PATH(mu.d,{fill:"#FFFFFF", opacity:".06", stroke:"#3C4658", "stroke-width":".45", "stroke-opacity":".22"}); }); }); return s; };
+  const hot=(...ids)=>hotList(P,A,ids).map(mu=>{ const fr=P.fr[mu.id], o=(mu.main?.95:.85)*(mu.far?.82:1);
+      return PATH(mu.d,{fill:cg(fr,mu.pts,rampHex(mu.m.c,mu.main),{ka:.5,kd:.62,ks:.5}), opacity:o.toFixed(2)})
+        +PATH(fibD(fr,mu.pts),{fill:"none", stroke:"#FFE2D2", "stroke-width":".45", opacity:(.4*o).toFixed(2), "stroke-linecap":"round"}); }).join("");
+  const part=(id, b, far)=>PATH(P.d(id,b),{fill:cg(P.fr[id],P.cp(id,b),base,far?{ka:.26,kd:.56,ks:.2}:{ka:.34,kd:.72,ks:.35})})+relief(id);
+  const hand=far=>{ const h=P.hand(far), gid=uid+"h"+(far?2:1); defs+=`<radialGradient id="${gid}" cx="${r1(h.c[0]-1.6)}" cy="${r1(h.c[1]-1.8)}" r="6" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${far?"#AEB6C2":"#E4E9F0"}"/><stop offset="1" stop-color="${far?"#5E6878":"#7C8696"}"/></radialGradient>`;
+    return ELL(h,4.1,3.5,{fill:`url(#${gid})`}); };
+  const foot=far=>{ const s=P.shoe(far), gid=uid+"f"+(far?2:1); defs+=`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${r1(s.F(4,-5)[0])}" y1="${r1(s.F(4,-5)[1])}" x2="${r1(s.F(4,4.6)[0])}" y2="${r1(s.F(4,4.6)[1])}"><stop offset="0" stop-color="${far?"#A9B1BD":"#DCE2EA"}"/><stop offset="1" stop-color="${far?"#5A6474":"#768194"}"/></linearGradient>`;
+    return PATH(s.d,{fill:`url(#${gid})`}); };
+  g+=eqB(R,ex,Q);
+  g+=part("ua2","ua",1)+part("fa2","fa",1)+hand(true)+hot("ua2","fa2");
+  g+=part("th2","th",1)+part("sh2","sh",1)+foot(true)+hot("th2","sh2");
+  g+=part("nk","nk");
+  g+=part("to","to")+hot("nk","to");
+  g+=part("th","th")+part("sh","sh")+foot(false)+hot("th","sh");
+  const H=P.head(), hg=uid+"hg", hc=H.h(.3,-.45); defs+=`<radialGradient id="${hg}" cx="${r1(hc[0])}" cy="${r1(hc[1])}" r="${r1(P.hr*1.6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EEF2F7"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="#5C6677"/></radialGradient>`;
+  g+=PATH(H.d,{fill:`url(#${hg})`});
+  g+=eqF(R,ex,Q);
+  g+=part("ua","ua")+part("fa","fa")+hand(false)+hot("ua","fa");
+  return {defs, body:g};
+}
+
+/* ---- sahne: zemin, gölge, arka plan ---- */
+const STY = {
+  harita:{f:harita, sh:.14, bg:(vb,ex)=>`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#F6F7F9"/><rect x="${vb[0]}" y="${SG+1}" width="${vb[2]}" height="${Math.max(0,r1(vb[1]+vb[3]-SG))}" fill="#E8EBF0"/><line x1="${vb[0]}" y1="${SG+1}" x2="${vb[0]+vb[2]}" y2="${SG+1}" stroke="#CDD3DC" stroke-width=".8"/>`+matR(ex,{fill:"#93A4BA"})},
+  atlet:{f:atlet, sh:.18, bg:(vb,ex)=>`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#E4EEF9"/><circle cx="${r1(vb[0]+vb[2]*.56)}" cy="${r1(vb[1]+vb[3]*.44)}" r="${r1(vb[3]*.4)}" fill="#F2F7FD"/><rect x="${vb[0]}" y="${SG+1}" width="${vb[2]}" height="${Math.max(0,r1(vb[1]+vb[3]-SG))}" fill="#CFDFF1"/><line x1="${vb[0]}" y1="${SG+1}" x2="${vb[0]+vb[2]}" y2="${SG+1}" stroke="#252932" stroke-width="1.1"/>`+matR(ex,{fill:"#F07F5E", stroke:"#252932", "stroke-width":"1"})},
+  kagit:{f:kagit, sh:0, bg:(vb,ex,uid)=>`<defs><filter id="${uid}bs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".4" dy=".8" stdDeviation=".7" flood-color="#5C4428" flood-opacity=".3"/></filter></defs><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#EFE0C8"/><circle cx="${r1(vb[0]+vb[2]*.58)}" cy="${r1(vb[1]+vb[3]*.42)}" r="${r1(vb[3]*.36)}" fill="#F7ECDA" filter="url(#${uid}bs)"/><rect x="${vb[0]-2}" y="${SG+1}" width="${vb[2]+4}" height="${Math.max(0,r1(vb[1]+vb[3]-SG+2))}" fill="#DCC6A3" filter="url(#${uid}bs)"/>`+matR(ex,{fill:"#84B5A8", filter:`url(#${uid}bs)`})},
+  rontgen:{f:rontgen, sh:.1, bg:(vb,ex,uid)=>`<defs><pattern id="${uid}grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#D9E5F1" stroke-width=".45"/></pattern></defs><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#F1F6FB"/><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#${uid}grid)"/><line x1="${vb[0]}" y1="${SG+1}" x2="${vb[0]+vb[2]}" y2="${SG+1}" stroke="#7F9CBA" stroke-width=".9"/>`+matR(ex,{fill:"#D7E5F3", stroke:"#2C5C8C", "stroke-width":".7"})},
+  koc:{f:koc, sh:.16, bg:(vb,ex)=>`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#EAF6F3"/><circle cx="${r1(vb[0]+vb[2]/2)}" cy="${r1(vb[1]+vb[3]*.46)}" r="${r1(vb[3]*.42)}" fill="#D3EEE8"/><rect x="${vb[0]}" y="${SG+2}" width="${vb[2]}" height="${Math.max(0,r1(vb[1]+vb[3]-SG))}" fill="#D8ECE7"/>`+matR(ex,{fill:"#7FCABD"})},
+  gem:{f:gem, sh:.16, bg:(vb,ex)=>`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#F5F2E5"/>`+(ex.mat?`<rect x="${ex.mat[0]-4}" y="${SG-2}" width="${ex.mat[1]-ex.mat[0]+8}" height="6" rx="2.5" fill="#4A4E54" stroke="#221E1B" stroke-width="1.4"/>`:`<line x1="${vb[0]}" y1="${SG+.5}" x2="${vb[0]+vb[2]}" y2="${SG+.5}" stroke="#D9D3BF" stroke-width="1.2"/>`)},
+  d3:{f:d3, sh:.16, bg:(vb,ex,uid)=>`<defs><radialGradient id="${uid}bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9DFE8"/></radialGradient><linearGradient id="${uid}fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D1DC"/><stop offset="1" stop-color="#EEF1F5"/></linearGradient></defs><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#${uid}bg)"/><rect x="${vb[0]}" y="${SG}" width="${vb[2]}" height="${Math.max(0,r1(vb[1]+vb[3]-SG))}" fill="url(#${uid}fl)"/>`+matR(ex,{fill:"#56627A"})},
+  mus3:{f:mus3, sh:.45, bg:(vb,ex,uid)=>`<defs><radialGradient id="${uid}bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#34405A"/><stop offset="1" stop-color="#151A26"/></radialGradient></defs><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#${uid}bg)"/><rect x="${vb[0]}" y="${SG}" width="${vb[2]}" height="${Math.max(0,r1(vb[1]+vb[3]-SG))}" fill="#10141E" opacity=".55"/><line x1="${vb[0]}" y1="${SG+.3}" x2="${vb[0]+vb[2]}" y2="${SG+.3}" stroke="#5B6A88" stroke-width=".6" opacity=".7"/>`+matR(ex,{fill:"#2B3447"})}
+};
+const ASP=4/3;
+function vbFit(vb, asp){ let [x,y,w,h]=vb; if(w/h<asp){ const W2=h*asp; x-=(W2-w)/2; w=W2; } else { const H2=w/asp; y-=(H2-h)/2; h=H2; } return [r1(x),r1(y),r1(w),r1(h)]; }
+function frameSVG(sk, ek, time, tag){
+  const S=STY[sk], ex=EXS[ek], st=poseAt(ex, time), R=rigS(st.p), M=musState(ex,R), uid="s"+sk+ek+(tag||""), vb=vbFit(ex.vb,ASP);
+  const out=S.f(R, ex, M, uid);
+  let sh="";
+  if(S.sh){ const pts=[R.A,R.A2,R.W,R.W2,R.K,R.K2,R.H,R.S]; let lo=1e9, hi=-1e9; pts.forEach(p=>{ if(p[1]>SG-16){ lo=Math.min(lo,p[0]); hi=Math.max(hi,p[0]); } }); if(lo>hi) lo=hi=R.H[0];
+    sh=`<ellipse cx="${r1((lo+hi)/2+2)}" cy="${SG+1.6}" rx="${r1(Math.max(18,(hi-lo)/2+14))}" ry="3.6" fill="#000" opacity="${S.sh}" filter="url(#${uid}sb)"/>`; }
+  return `<svg viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs>${out.defs}<filter id="${uid}sb" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>${S.bg(vb,ex,uid)}${sh}${out.body}</svg>`;
+}
+</script>
+<script>
+{
+const NEW=[["harita","Düz kas haritası","Kıyafetsiz, düz renkli kas çizimi. Hangi kasın çalıştığı en net bunda görünüyor."],
+ ["atlet","Atletli çizgi film","Kalın konturlu, düz renkli karakter. Atlet giydiği için kol ve omuz kasları açıkta."],
+ ["kagit","Kağıt kesik","Renkli kağıttan kesilip üst üste konmuş gibi; çalışan kas ayrı bir kağıt parçası."],
+ ["rontgen","Röntgen","Kıyafet ve deri yarı saydam, içindeki kaslar görünüyor; çalışan kas parlıyor."]];
+const OLD=[["koc","Çizgi film koç","Düz renkli 2B karakter, ev egzersizi uygulamalarındaki koç gibi."],
+ ["gem","Gemini tarzı","Kalın siyah kontur, yumuşak gölge, krem zemin. Beğendiğin Gemini resmine en yakını."],
+ ["d3","3B karakter","Işık ve gölgeyle hacimli görünen giyimli karakter."],
+ ["mus3","3B kas gövdesi","Kıyafetsiz gri gövde, kas hatları belli; anatomi uygulamaları gibi."]];
+const MOVES=[["sinav","Şınav"],["vasquat","Squat"],["kopru","Kalça köprüsü"],["barfiks","Barfiks"],["pazi","Pazı bükme"]];
+const TR={chest:"göğüs", tri:"arka kol", delt:"omuz", abs:"karın", quad:"ön bacak", glute:"kalça", ham:"arka bacak", low:"bel", lat:"sırt (kanat kası)", bi:"pazı", trap:"trapez", fore:"ön kol", calf:"baldır"};
+const lst=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" ve "+a[a.length-1];
+let mv="sinav";
+const card=(k,ad,ac,no)=>`<section class="card" aria-label="${no}. ${ad}"><div class="hd"><span class="no">${no}</span><div><h2>${ad}</h2><p>${ac}</p></div></div>
+<figure class="tile" data-s="${k}" data-i="${no}" data-ad="${ad}"><div class="stage" role="img"><div class="sv"></div>${k==="kagit"?'<div class="grain"></div>':""}</div><figcaption><b class="mvn"></b><span class="cue"></span></figcaption></figure></section>`;
+document.getElementById("gridNew").innerHTML=NEW.map((c,i)=>card(c[0],c[1],c[2],i+5)).join("");
+document.getElementById("gridOld").innerHTML=OLD.map((c,i)=>card(c[0],c[1],c[2],i+1)).join("");
+const chips=document.getElementById("chips"), who=document.getElementById("who");
+chips.innerHTML=MOVES.map(([k,ad])=>`<button type="button" data-m="${k}" aria-pressed="${k===mv}">${ad}</button>`).join("");
+const tiles=[...document.querySelectorAll(".tile")];
+const vis=new Set(tiles);
+let io=null; try{ io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) vis.add(e.target); else vis.delete(e.target); }),{rootMargin:"120px"}); tiles.forEach(t=>io.observe(t)); }catch(e){}
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let playing=!reduce, speed=1, tt=0.1, last=performance.now(), drawn=0;
+const playB=document.getElementById("play"), slowB=document.getElementById("slow");
+const label=()=>{ playB.textContent=playing?"Durdur":"Oynat"; playB.setAttribute("aria-pressed",String(!playing)); slowB.setAttribute("aria-pressed",String(speed<1)); };
+function setMove(k){ mv=k; tt=0.1; const ex=EXS[k];
+  chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===k)));
+  who.innerHTML=`<b>${ex.ad}:</b> çalışan ${lst(ex.kas.map(x=>TR[x]))}`+(ex.kas2&&ex.kas2.length?` · yardımcı ${lst(ex.kas2.map(x=>TR[x]))}`:"");
+  tiles.forEach(el=>{ el.querySelector(".mvn").textContent=ex.ad; el.querySelector(".stage").setAttribute("aria-label",`${el.dataset.ad}: ${ex.ad.toLowerCase()} animasyonu`); });
+  draw(true); }
+chips.addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); if(b) setMove(b.dataset.m); });
+playB.addEventListener("click",()=>{ playing=!playing; label(); });
+slowB.addEventListener("click",()=>{ speed=speed<1?1:.45; label(); });
+function draw(all){ (all?tiles:[...vis]).forEach(el=>{ const s=el.dataset.s;
+  try{ el.querySelector(".sv").innerHTML=frameSVG(s,mv,tt,el.dataset.i); el.querySelector(".cue").textContent=animPose(EXS[mv].an,tt).cue; }catch(err){ console.error(err); } }); }
+function loop(now){ const dt=Math.min(.1,(now-last)/1000); last=now; if(playing){ tt+=dt*speed; if(now-drawn>33){ drawn=now; draw(false); } } requestAnimationFrame(loop); }
+setMove(mv); label(); requestAnimationFrame(loop);
+window.__T={frameSVG, EXS, STY, setMove, setT:v=>{ tt=v; draw(true); }, pause:()=>{ playing=false; label(); }};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1271 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nefes Çalışması</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Manrope:wght@500;700;800&display=swap"><style id="css">
+/* Layout: tek sütun telefon ekranı. Ana ekran: hafta şeridi, bugünün programı, seri, ölçüm, alışkanlıklar, ek antrenmanlar.
+   Antrenman: her hareket kesintisiz bir ritim bloğu. Ortada güce göre büyüyen disk, içinde hareketin kalan saniyesi;
+   aralarda 10 sn dinlenme; altta ritim şeridi ve hareket şeridi. Sıkma sıcak, nefes ve gevşeme serin. */
+:root{
+  --bg:#0F1720; --panel:#18232F; --panel2:#1F2C3A; --line:#2A3B4D; --ink:#EDF2F4; --muted:#93A6B7;
+  --warm:#FF8A4C; --warm-deep:#C9511A; --cool:#56CFC0; --cool-deep:#1F7F78; --bad:#FF6B7A; --gold:#E8B84A;
+  --f-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--cool);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px;
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.d{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:800;letter-spacing:.14em}
+.brand i{font-style:normal;color:var(--warm)}
+.flame{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 11px 5px 8px}
+.flame svg{width:18px;height:18px;color:var(--warm)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted);margin:0}
+.note b{color:var(--ink)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+
+/* hafta şeridi */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 6px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
+.wd b{font-size:17px;font-variant-numeric:tabular-nums}
+.wd span{font-size:11px;color:var(--muted);font-weight:700}
+.wd.today b,.wd.today span{color:var(--warm)}
+.wd.future{opacity:.45}
+.wdot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--line)}
+.wdot.part{border-color:var(--cool);background:transparent}
+.wdot.full{border-color:var(--cool);background:var(--cool)}
+
+/* kartlar */
+.card{background:var(--panel);border-radius:18px;padding:16px;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-family:var(--f-display);font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chead span{font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.chead h2{min-width:0}
+.flame{white-space:nowrap}
+.urow .track{display:block}
+.hero{background:linear-gradient(160deg,#22303F 0%,var(--panel) 60%);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.hero h1{margin:0;font-size:clamp(46px,14vw,62px);font-weight:800}
+.hero h1 small{font-size:.5em;color:var(--muted);font-weight:700}
+.go{background:var(--warm);color:#22100A;border-radius:16px;padding:15px;font-family:var(--f-display);font-size:28px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;width:100%;transition:transform .12s}
+.go:active{transform:scale(.97)}
+.go.soft{background:transparent;color:var(--warm);border:2px solid var(--warm)}
+.go.sm{font-size:20px;padding:11px}
+.pips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pip{border-radius:14px;padding:10px 12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.pip b{font-size:13px}
+.pip span{font-size:12px;color:var(--muted)}
+.pip.done{background:rgba(86,207,192,.12);border-color:var(--cool-deep)}
+.pip.done span{color:var(--cool)}
+.pip.next{border-color:var(--warm)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.bar label span{color:var(--muted);font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--cool);border-radius:99px}
+.track.warm i{background:var(--warm)}
+
+/* kilit kartı */
+.unlock{display:flex;gap:14px;align-items:center}
+.ubadge{width:56px;height:56px;border-radius:16px;background:var(--panel2);display:grid;place-items:center;flex:none;position:relative}
+.ubadge svg{width:28px;height:28px;color:var(--muted)}
+.ubadge em{position:absolute;top:-7px;left:-7px;background:var(--warm);color:#22100A;font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;letter-spacing:.04em}
+.unlock>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.unlock b{font-size:16px}
+.urow{display:flex;align-items:center;gap:10px}
+.urow .track{flex:1}
+.urow span{font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* kupalar */
+.troph{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tro{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);text-align:center}
+.tro svg{width:30px;height:30px}
+.tro b{font-size:13px}
+.tro span{font-size:11px;color:var(--muted);font-weight:700}
+.tro.lock{opacity:.4}
+.tro.lock svg{color:var(--muted)!important}
+
+/* ölçüm */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.stat b{font-family:var(--f-display);font-size:30px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat b small{font-size:.55em;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding:18px 2px 0;border-bottom:1px solid var(--line);position:relative}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.col i{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--warm),var(--warm-deep));min-height:4px}
+.col.best i{background:linear-gradient(180deg,var(--gold),#A5781C)}
+.col b{font-size:12px;font-variant-numeric:tabular-nums}
+.xl{display:flex;gap:8px;padding:0 2px}
+.xl span{flex:1;text-align:center;font-size:11px;color:var(--muted);font-weight:700;min-width:0;white-space:nowrap;overflow:hidden}
+
+/* alışkanlık */
+.habit{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%}
+.habit:first-of-type{border-top:0;padding-top:0}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;margin-top:1px;transition:background .15s,border-color .15s}
+.box svg{width:16px;height:16px;color:#0F1720;opacity:0}
+.habit[aria-checked="true"] .box{background:var(--cool);border-color:var(--cool)}
+.habit[aria-checked="true"] .box svg{opacity:1}
+.habit[aria-checked="true"] b{color:var(--muted);text-decoration:line-through}
+.habit div{flex:1;min-width:0}
+.habit b{display:block;font-size:15px}
+.habit span{display:block;font-size:13px;color:var(--muted)}
+
+/* ek antrenmanlar */
+.extras{display:flex;flex-direction:column;gap:10px}
+.xcard{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--panel2);position:relative;overflow:hidden}
+.xcard::before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--xc);opacity:.18}
+.xtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.xtop b{font-family:var(--f-display);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.xcard p{margin:0;font-size:13.5px;color:#C9D4DD;position:relative}
+.xfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
+.xbtn{background:var(--ink);color:var(--bg);font-weight:800;border-radius:12px;padding:9px 18px}
+.done-tag{font-size:12px;font-weight:800;color:var(--cool)}
+
+/* ipuçları */
+.tips{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.tips::-webkit-scrollbar{display:none}
+.tip{flex:0 0 86%;scroll-snap-align:center;background:var(--panel2);border-radius:16px;padding:16px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tip em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--cool);display:flex;align-items:center;gap:8px}
+.tip em::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--cool)}
+.tip p{margin:0;font-size:15px;color:#DCE4EA}
+.dots{display:flex;justify-content:center;gap:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s}
+.dots i.on{background:var(--warm)}
+
+/* listeler */
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%}
+.item:first-child{border-top:0;padding-top:0}
+.item:last-child{padding-bottom:0}
+.num{font-family:var(--f-display);font-weight:800;font-size:20px;color:var(--warm);width:22px;flex:none;line-height:1.25}
+.item div{min-width:0;flex:1}
+.item b{display:block;font-size:15px}
+.item span{display:block;font-size:13px;color:var(--muted)}
+.item.locked b{color:var(--muted)}
+.tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 9px;border:1px solid var(--line);color:var(--muted);margin-top:2px}
+.tag.on{color:var(--cool);border-color:var(--cool-deep)}
+details{border-top:1px solid var(--line)}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;padding:11px 0;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-weight:800}
+details[open] summary::after{content:"–"}
+details ul{margin:0 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#C9D4DD;font-size:14px}
+details p{margin:0 0 12px;color:#C9D4DD;font-size:14px}
+.warn{border-color:var(--bad);background:rgba(255,107,122,.08)}
+.warn h2{color:var(--bad)}
+.foot{font-size:12.5px;color:var(--muted);text-align:center;margin:0}
+.link{color:var(--cool);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px 0;align-self:flex-start}
+
+/* alt sayfa */
+.sheetbg{position:fixed;inset:0;background:rgba(5,9,14,.62);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:10px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:up .25s cubic-bezier(.2,.8,.3,1)}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);align-self:center;margin-bottom:4px}
+.sheet h3{margin:0;font-family:var(--f-display);font-size:34px;font-weight:800;text-transform:uppercase;line-height:1}
+.sheet p{margin:0;color:#C9D4DD;font-size:15px}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+
+/* antrenman ekranı: üstte başlık; ortada büyük halka (içinde hareketin kalan saniyesi ve o anki komut);
+   altta ritim şeridi, hareket şeridi ve düğme. Sıkma turuncu, nefes yeşil, dinlenme gri. */
+.play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));
+  --tone:var(--cool);--tone-deep:var(--cool-deep);--scale:.7;--glow:0;--tdur:.5s;transition:background .6s}
+.play[data-c="w"]{--tone:var(--warm);--tone-deep:var(--warm-deep)}
+.play[data-m="block"][data-c="w"]{background:#15100D}
+.play[data-m="block"][data-c="c"]{background:#0C171B}
+.ptop{display:grid;grid-template-columns:44px 1fr 44px 44px;align-items:center;gap:6px}
+.ib{width:44px;height:44px;border-radius:13px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+.ib.off{color:var(--muted)}
+.ptitle{text-align:center;min-width:0}
+.ptitle b{display:block;font-family:var(--f-display);font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptitle span{font-size:12.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.pbar{margin-top:10px;height:5px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;text-align:center;overflow-y:auto;overflow-x:hidden;padding:4px 0 6px;scrollbar-width:none}
+.stage::-webkit-scrollbar{display:none}
+.stage::before,.stage::after{content:"";margin:auto}
+.stage>*{flex:none;max-width:100%}
+.phead{min-height:72px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.peye{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);min-height:1.3em}
+.play[data-m="rest"] .peye{color:var(--cool)}
+.cmd{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:clamp(28px,8.6vw,42px);line-height:1;color:var(--ink);letter-spacing:.03em;text-wrap:balance;max-width:100%}
+.play[data-m="block"] .cmd{font-size:clamp(23px,6.6vw,31px);color:#D5DEE6}
+.orbbox{position:relative;aspect-ratio:1;container-type:inline-size;
+  width:max(190px,min(86vw,calc(100vh - 430px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),380px));
+  width:max(190px,min(86vw,calc(100dvh - 430px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),380px))}
+.play[data-m="test"] .orbbox{width:max(190px,min(86vw,calc(100dvh - 330px),380px))}
+.disc,.glow{position:absolute;inset:0;border-radius:50%}
+.disc{background:var(--panel2);transform:scale(.74)}
+.glow{background:radial-gradient(circle,var(--tone-deep) 0%,var(--tone-deep) 50%,var(--tone) 72%);transform:scale(var(--scale));opacity:var(--glow);
+  box-shadow:0 0 44px 4px rgba(86,207,192,.26);will-change:transform,opacity;
+  transition:transform var(--tdur) var(--ease,cubic-bezier(.3,.7,.3,1)),opacity var(--odur,.35s)}
+.play[data-c="w"] .glow{box-shadow:0 0 46px 6px rgba(255,138,76,.32)}
+.play[data-m="rest"] .glow{animation:restb calc(var(--rdur,10s) / 2) ease-in-out 2}
+@keyframes restb{0%,100%{transform:scale(.7);opacity:0}50%{transform:scale(.84);opacity:.3}}
+.play[data-t="hold"] .glow{animation:shim 1.8s ease-in-out infinite}
+@keyframes shim{50%{filter:brightness(1.18)}}
+.play[data-t="done"]{--tone:var(--warm);--tone-deep:var(--warm-deep)}
+.play[data-t="done"] .glow{animation:burst .85s ease-out forwards}
+@keyframes burst{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:1.8}
+.ring .trk{stroke:rgba(255,255,255,.16)}
+.ring .arc{stroke:rgba(255,255,255,.9);stroke-linecap:round}
+.dotw{position:absolute;inset:0;pointer-events:none}
+.dotw i{position:absolute;left:50%;top:17%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.core{position:absolute;inset:22%;border-radius:50%;background:#111922;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;overflow:hidden;padding:3cqw}
+.big{font-family:var(--f-display);font-weight:800;font-size:25cqw;line-height:.86;color:#fff;font-variant-numeric:tabular-nums}
+.clab{font-size:5.4cqw;line-height:1.15;color:#fff;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.play[data-m="prep"] .clab,.play[data-m="rest"] .clab{color:var(--muted)}
+.dir{height:6cqw}
+.dir svg{width:6cqw;height:6cqw;color:var(--tone)}
+.dr-up{animation:upb 1.1s ease-in-out infinite}
+.dr-down{animation:dnb 1.6s ease-in-out infinite}
+@keyframes upb{0%,100%{transform:translateY(3px);opacity:.6}50%{transform:translateY(-4px);opacity:1}}
+@keyframes dnb{0%,100%{transform:translateY(-4px);opacity:.6}50%{transform:translateY(4px);opacity:1}}
+.pose{display:none;width:56%;color:var(--cool);margin-bottom:-2px}
+.play[data-pose="1"] .pose{display:block}
+.play[data-pose="1"] .big{font-size:14cqw}
+.play[data-pose="1"] .dir{display:none}
+.sub{font-size:15px;font-weight:700;color:#DCE4EA;min-height:66px;line-height:1.35;max-width:380px;text-wrap:balance;display:flex;flex-direction:column;align-items:center;gap:7px}
+.play[data-m="prep"] .sub,.play[data-m="rest"] .sub{font-weight:500;color:#C9D4DD;font-size:14.5px}
+.srow{display:flex;align-items:center;gap:10px}
+.srow .rhy{width:150px;margin:0}
+.sdur{display:inline-block;padding:1px 9px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ritim şeridi */
+.flow{position:relative;height:18px;overflow:hidden;border-radius:7px;background:rgba(255,255,255,.04);margin-bottom:8px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 88%,transparent)}
+.flowin{position:absolute;left:22%;top:3px;bottom:3px;display:flex;will-change:transform}
+.flowin span{flex:none;height:100%;border-right:2px solid var(--bg);border-radius:4px}
+.f-w{background:var(--warm)}.f-c{background:var(--cool)}.f-o{background:#2E8F86}.f-r{background:#2C3B4C}.f-i{background:#1E2732}.f-s{background:linear-gradient(90deg,var(--warm),#2C3B4C)}
+.flowmark{position:absolute;left:22%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 8px rgba(255,255,255,.7)}
+/* hareket şeridi */
+.strip{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:4px;margin-bottom:10px}
+.strip .ib{background:none;border:0;width:40px}
+.strip .ib:disabled{opacity:.25}
+.car{position:relative;overflow:hidden;height:46px;min-width:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.carin{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:4px;white-space:nowrap;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.ci{flex:none;padding:4px 8px;border-radius:10px;font-size:13px;font-weight:800;color:var(--muted);opacity:.55;line-height:1.2;text-align:center}
+.ci.r{font-weight:600;font-size:12px;opacity:.45}
+.ci small{display:block;height:0;overflow:hidden;opacity:0;font-size:10.5px;font-weight:700;color:var(--muted)}
+.ci.on{color:var(--ink);opacity:1;font-size:15px}
+.ci.on small{height:auto;opacity:1}
+.pmain{width:100%;border-radius:16px;padding:15px;font-weight:800;font-size:18px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px}
+.pmain svg{width:18px;height:18px}
+.pmain.hot{background:var(--warm);color:#22100A;border-color:var(--warm)}
+/* egzersiz planı, rehber */
+.plan{display:flex;flex-direction:column;position:relative;padding-left:4px}
+.plan::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:2px;background:var(--line)}
+.prow{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:9px 0;text-align:left;position:relative;width:100%}
+.prow i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.prow i svg{width:15px;height:15px;color:#0F1720}
+.prow.dn i{background:var(--ink);border-color:var(--ink)}
+.prow.cu i{border-color:var(--warm);background:var(--panel)}
+.prow.cu i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--warm)}
+.prow b{font-size:16px}
+.prow small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.35}
+.prow.dn b{color:var(--muted)}
+.prow>span{font-size:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.prest{display:flex;justify-content:space-between;padding:0 0 0 46px;font-size:12px;font-weight:700;color:var(--muted);opacity:.7}
+.guide{display:flex;flex-direction:column;gap:12px}
+.gstep{display:flex;gap:12px;align-items:flex-start;text-align:left}
+.gstep b{display:block;font-size:15px}
+.gstep div span{display:block;font-size:13.5px;color:#C9D4DD}
+.r-s{background:linear-gradient(90deg,var(--warm),#3A4B5E)}
+.rhy.big{height:14px;max-width:none;width:100%;margin:2px 0 0}
+/* ana ekran set şeridi */
+.setbar{display:flex;gap:3px;height:10px}
+.setbar i{display:block;border-radius:3px;background:var(--warm);min-width:4px}
+.setbar i.c{background:var(--cool)}
+.pips.two{grid-template-columns:repeat(2,1fr)}
+button.chip{color:var(--cool);border-color:var(--cool-deep);background:none}
+/* kısa ekranlar */
+@media (max-height:640px){
+  .phead{min-height:54px;gap:3px}
+  .cmd{font-size:clamp(22px,6.6vw,30px)}
+  .play[data-m="block"] .cmd{font-size:20px}
+  .sub{min-height:50px;font-size:13.5px;gap:4px}
+  .play[data-m="prep"] .sub,.play[data-m="rest"] .sub{font-size:13px}
+  .flow{display:none}
+  .pmain{padding:11px}
+  .stage{gap:8px}
+  .orbbox{width:max(170px,min(86vw,calc(100vh - 345px),380px));width:max(170px,min(86vw,calc(100dvh - 345px),380px))}
+}
+.fb{display:flex;flex-direction:column;gap:10px}
+.fb button{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:var(--bg);font-weight:800}
+.fb button span{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.fb button:active{border-color:var(--warm)}
+.lvlup{font-family:var(--f-display);font-size:clamp(44px,13vw,60px);font-weight:800;text-transform:uppercase;line-height:1;color:var(--warm);margin:0}
+.result{font-family:var(--f-display);font-size:96px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+.result small{font-size:.35em;color:var(--muted)}
+/* pozisyon seçimi */
+.pos3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pos3 button{border:1px solid var(--line);border-radius:14px;padding:8px 6px 7px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)}
+.pos3 button .posev{width:84%;color:var(--muted)}
+.pos3 button b{font-size:13px;color:var(--ink)}
+.pos3 button span{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pos3 button[aria-pressed="true"]{border-color:var(--warm);background:rgba(255,138,76,.1)}
+.pos3 button[aria-pressed="true"] .posev{color:var(--warm)}
+/* sekmeler */
+.wrap.tabbed{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.ttl{margin:4px 0 0;font-size:44px;font-weight:800}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(12,18,25,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3,1fr);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:12px;font-weight:800;color:var(--muted);border-radius:12px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current="page"]{color:var(--ink)}
+.nav button[aria-current="page"] svg{color:var(--warm)}
+/* seviye haritası */
+.map{width:100%;height:auto;display:block}
+.map .rd{fill:none;stroke:var(--line);stroke-width:10;stroke-linecap:round}
+.map .rdd{fill:none;stroke:var(--cool);stroke-width:10;stroke-linecap:round}
+.map .nd{fill:var(--panel2);stroke:var(--line);stroke-width:2}
+.map .nd.dn{fill:var(--cool);stroke:var(--cool)}
+.map .nd.cu{fill:var(--warm);stroke:#fff;stroke-width:3}
+.map .pl{fill:none;stroke:var(--warm);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-out infinite}
+@keyframes pl{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.map .nn{font:800 15px var(--f-display);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.map .nn.dk{fill:#0F1720}
+.map .lb{font:800 13px var(--f-body);fill:var(--ink)}
+.map .ls{font:600 11px var(--f-body);fill:var(--muted)}
+.map .lk .lb{fill:var(--muted)}
+/* ritim önizleme */
+.rhy{display:flex;gap:2px;height:10px;margin-top:6px;border-radius:4px;overflow:hidden;max-width:220px}
+.rhy i{display:block;height:100%;border-radius:2px;min-width:3px}
+.r-w{background:var(--warm)}.r-c{background:var(--cool)}.r-r{background:#3A4B5E}
+/* pozlar */
+.posev{width:100%;height:auto;display:block}
+.posev path,.posev circle{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.posev .gr{stroke:var(--line);stroke-width:2}
+.posev .prop{stroke:var(--muted);stroke-width:2.4}
+.poses{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--cool)}
+.pc b{color:var(--ink);font-size:14px}
+.pc span{color:var(--muted);font-size:12px}
+.sheet .posev{max-width:220px;align-self:center;color:var(--cool)}
+/* günlük */
+.lchart{width:100%;height:auto;display:block}
+.lchart .gl{stroke:var(--line);stroke-width:1}
+.lchart text{font:700 10px var(--f-body);fill:var(--muted)}
+.lchart polyline{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:4px;border-radius:2px;display:block}
+.q{display:flex;flex-direction:column;gap:8px}
+.q b{font-size:14.5px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.seg button{border:1px solid var(--line);border-radius:10px;padding:9px 2px;font-size:11.5px;font-weight:800;background:var(--bg);color:var(--muted);line-height:1.15}
+.seg button.on{background:var(--warm);border-color:var(--warm);color:#22100A}
+.sheet{max-height:90vh;overflow-y:auto}
+.go:disabled{opacity:.35}
+/* ayarlar */
+.set{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.set:first-of-type{border-top:0;padding-top:0}
+.set div{flex:1;min-width:0}
+.set b{display:block;font-size:15px}
+.set span{display:block;font-size:13px;color:var(--muted)}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+[aria-checked="true"] .sw{background:var(--cool)}
+[aria-checked="true"] .sw::after{transform:translateX(20px)}
+textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px ui-monospace,monospace;resize:none}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin:0;min-height:1.2em}
+/* kutlama */
+.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.tro.win svg{animation:spin 1.2s cubic-bezier(.2,.8,.3,1)}
+@keyframes spin{0%{transform:rotateY(0) scale(.4)}70%{transform:rotateY(720deg) scale(1.2)}100%{transform:rotateY(720deg) scale(1)}}
+.lvlup{animation:pop .7s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.chip.ease{border-color:var(--cool);color:var(--cool)}
+@media (prefers-reduced-motion:reduce){.glow,.play,.go,.sheet,.sheetbg,.map .pl,.tro.win svg,.lvlup,.carin,.dr-up,.dr-down{transition:none;animation:none}}
+.mode2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode2 button{border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px;background:var(--bg);display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:var(--muted);text-align:left}
+.mode2 button b{font-size:14px;color:var(--ink)}
+.mode2 button span{font-size:11.5px;line-height:1.3;color:var(--muted)}
+.mode2 button[aria-pressed="true"]{border-color:var(--warm);background:rgba(255,138,76,.1)}
+.chip.boost{border-color:var(--warm);color:var(--warm)}
+/*CSS-END*/
+</style><script src="../../shared/app-shell.js" data-app="nefes-calismasi"></script></head><body><div id="app"></div><script id="state" type="application/json">{"v":1,"level":1,"lvlSets":3,"lvlDays":["2026-11-19","2026-11-26","2026-11-27"],"days":{"2026-11-19":[1795082474236,0,0],"2026-11-26":[1795674562781,0,0],"2026-11-27":[1795766062647,0,0]},"total":3,"lastFb":"ok","paused":false,"lastDone":1795766062647,"sound":true,"updatedAt":1795766062647,"tests":[],"habits":{},"extras":{},"best":0,"log":[],"quick":{},"ease":false,"hardRow":0,"okRow":3,"mode":"guc","boost":1,"goodRow":1,"haptic":true,"stealth":false,"mins":16.983333333333334}</script><script id="app-js">
+"use strict";
+const HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nefes Çalışması</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Manrope:wght@500;700;800&display=swap">';
+const KEY="kegel-antrenoru-v1";
+const NEED_DAYS=5, GAP_MS=2*3600*1000, TEST_MAX=120, XREST=6;
+
+/* ---------- İkonlar ---------- */
+const IC={
+  flame:'<path d="M12 22c4 0 7-2.7 7-6.7 0-3.6-2.4-5.7-4-8.3-.5 2-1.6 3.2-2.8 3.6.4-3.2-1-6.4-3.7-8.6.2 3.3-1.6 5.3-3 7.3C4.400 11 4 12.6 4 14.6 4 19 7.6 22 12 22z" fill="currentColor"/>',
+  cup:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  q:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  snd:'<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  mute:'<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  prev:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  next:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  pause:'<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.3 2.2L15.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  chart:'<path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="12" width="3.5" height="6" rx="1" fill="currentColor"/><rect x="10.3" y="8" width="3.5" height="10" rx="1" fill="currentColor"/><rect x="15" y="4" width="3.5" height="14" rx="1" fill="currentColor"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 8h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>'
+};
+const POSES={
+  lie:'<circle cx="16" cy="55" r="5"/><path d="M21 58 L58 58 L74 40 L88 63 M32 58 L48 61"/>',
+  sit:'<path class="prop" d="M48 40 H80 M51 40 V64 M77 40 V64 M80 40 V12"/><circle cx="64" cy="10" r="5"/><path d="M64 16 L67 40 L44 40 L44 64 M65 22 L54 34"/>',
+  stand:'<circle cx="60" cy="9" r="5"/><path d="M60 15 V40 M60 40 L52 64 M60 40 L68 64 M60 21 L50 36 M60 21 L70 36"/>',
+  bfly:'<circle cx="60" cy="13" r="5"/><path d="M60 19 V46 M60 46 L36 54 L56 61 M60 46 L84 54 L64 61 M60 27 L55 56 M60 27 L65 56"/>',
+  baby:'<circle cx="18" cy="55" r="5"/><path d="M23 58 H58 L64 38 L78 22 M58 58 L70 40 L84 26 M34 58 L72 30"/>',
+  child:'<circle cx="30" cy="57" r="5"/><path d="M35 54 Q58 36 82 48 L64 62 L98 63 M34 58 L8 62"/>',
+  deep:'<circle cx="60" cy="20" r="5"/><path d="M60 26 V48 M60 48 L42 45 L46 64 M60 48 L78 45 L74 64 M60 32 L50 42 L58 40"/>',
+  lunge:'<circle cx="58" cy="8" r="5"/><path d="M58 14 V38 M58 38 L80 44 L80 64 M58 38 L46 63 L22 62 M58 22 L52 36"/>',
+  fig4:'<circle cx="14" cy="55" r="5"/><path d="M19 58 H54 L66 36 L80 44 M54 58 L74 50 L68 40 M30 58 L46 61"/>',
+  catcow:'<circle cx="20" cy="38" r="5"/><path d="M28 64 V40 Q52 26 76 40 V64 L98 64"/>',
+  bridge:'<circle cx="12" cy="57" r="5"/><path d="M17 59 L56 40 L76 44 L80 64 M24 60 L44 62"/>',
+  birddog:'<circle cx="28" cy="36" r="5"/><path d="M38 64 V42 H72 V64 L94 64 M38 42 L10 32 M72 42 L110 36"/>',
+  squat:'<circle cx="54" cy="14" r="5"/><path d="M54 20 L62 42 L44 46 L48 64 M56 26 L32 28"/>'
+};
+const poseSVG=k=>'<svg class="posev" viewBox="0 0 120 70" aria-hidden="true"><path class="gr" d="M4 65 H116"/>'+(POSES[k]||POSES.lie)+'</svg>';
+const ic=(k,c)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(c?' style="color:'+c+'"':'')+'>'+IC[k]+'</svg>';
+
+/* ---------- Hareketler ---------- */
+// Ana hareketler birer "blok": kısa bir ritim (döngü), blok süresi boyunca tekrar eder.
+// t: quick=ani sık, sq=sık, hold=tut, slow=yavaşça bırak, rel=gevşe, in/out=nefes. lvl: güç yüzdesi.
+const P=(cmd,dur,t,lvl,x)=>Object.assign({cmd,dur,t,lvl:lvl||0},typeof x==="string"?{sub:x}:(x||{}));
+const EX={
+  warm:{name:"Nefes ısınması",notune:1,short:"İki sakin nefes. Henüz sıkma yok.",cue:"Karnın yumuşasın · henüz sıkma yok",sum:"2 sakin nefes",
+    how:"Burnundan yavaşça nefes al, karnın yumuşasın. Ağzından uzun uzun ver. Henüz sıkma yok.",
+    cyc:()=>[P("Nefes al",4,"in"),P("Nefes ver",6,"out")]},
+  snap:{name:"Hızlı Sık · Yavaş Bırak",unlock:1,good:"Ani kasılma ve kontrollü bırakma",short:"Bir anda sık, 1,5 saniyede süzülerek bırak.",cue:"Bir anda sık · süzülerek bırak",sum:"2 sn'de bir: ani sık, yavaş bırak",
+    how:"Bir anda, olabildiğince güçlü sık. Sonra kası acele etmeden, yaklaşık 1,5 saniyede yavaş yavaş bırak ve hemen yeniden sık. Ritim 2 saniyede bir: halka büyüyünce sık, küçülürken bırak.",
+    cyc:()=>[P("Sık",.5,"quick",100),P("Yavaşça bırak",1.5,"slow")]},
+  long:{name:"Uzun Tutuş",unlock:1,good:"Dayanıklılık",short:"Tek ve uzun bir tutuş. Nefes almaya devam et.",cue:"Bırakma · nefes almaya devam et",sum:a=>(a[0]||25)+" sn tek tutuş",sample:["long",26,25,1],
+    how:"Sık ve bırakmadan tut. Nefes almaya devam et; karnın, kalçan ve bacakların gevşek kalsın. Tutuş zayıflarsa bir an bırak, yeniden sık ve sayaç bitene kadar devam et.",
+    cyc:(h=25,r=1)=>[P("Sık ve tut",h,"hold",100),P("Gevşe",r,"rel")]},
+  quick:{name:"Hızlı Sık-Bırak",unlock:1,good:"Öksürük, hapşırık anında hızlı kapanma",short:"Yarım saniye sık, yarım saniye bırak.",cue:"Küçük, hızlı vuruşlar · her seferinde bırak",sum:"saniyede bir vuruş",
+    how:"Yarım saniye sık, yarım saniye bırak. Küçük, hızlı ve tam vuruşlar yap; her vuruştan sonra kas tamamen gevşesin. Nefesini tutma.",
+    cyc:()=>[P("Sık",.5,"quick",100),P("Gevşe",.5,"rel")]},
+  gear:{name:"Güç Basamakları",unlock:1,good:"Gücü ayarlayabilme, ince kontrol",short:"Önce çok hafif, sonra yarım, güçlü ve tam güçle sık.",cue:"Halka ne kadar büyükse o kadar sık",sum:"%25 → %50 → %75 → %100",
+    how:"Kısa sıkmaların gücünü basamak basamak artır: önce %25 (çok hafif), sonra %50, %75 ve en sonda tam güçle sık ve kısa tut. Her sıkmadan sonra tamamen bırak. Halkanın büyüklüğü gücü gösterir.",
+    cyc:(top=1.5)=>[P("%25 sık",.5,"sq",25),P("Gevşe",1,"rel"),P("%50 sık",.5,"sq",50),P("Gevşe",1,"rel"),P("%75 sık",.5,"sq",75),P("Gevşe",1,"rel"),P("%100 sık, tut",top,"hold",100),P("Gevşe",1,"rel")]},
+  steady:{name:"Ritmik Tutuş",unlock:1,good:"Yorulunca bile tam kasılma",short:"2 saniye tut, yarım saniye bırak.",cue:"Kısa tut · kısa bırak · hep tam güç",sum:a=>(a[0]||2)+" sn tut, yarım sn bırak",
+    how:"Güçlü sık ve 2 saniye tut, yarım saniye bırak, hemen yeniden sık. Tutuşlar kısa ama her biri tam olsun; yorulsan da güçten ödün verme.",
+    cyc:(h=2)=>[P("Sık ve tut",h,"hold",100),P("Gevşe",.5,"rel")]},
+  reverse:{name:"Ters Kegel",unlock:1,notune:1,good:"Gevşeme becerisi, aşırı gerginliği önler",short:"Nefes al, pelvik taban aşağı gevşesin. Ikınma yok.",cue:"Ikınma yok · sadece aşağı bırak",sum:"5 sn aşağı bırak, 5 sn dinlen",
+    how:"Burnundan derin nefes al; karnın şişsin ve pelvik taban aşağı doğru gevşesin, gaz çıkarır gibi ama ıkınmadan. Nefes verirken kendiliğinden yerine dönsün; sıkma.",
+    cyc:()=>[P("Aşağı bırak",5,"in",0,{dir:"down"}),P("Gevşe",5,"out")]},
+  basic:{name:"Temel Sık-Bırak",unlock:1,good:"Kası tanıma, temel güç",short:"3 saniye sık, 3 saniye bırak.",cue:"İçeri ve yukarı çek",sum:"3 sn sık, 3 sn bırak",
+    how:"Gaz ve idrar tutar gibi kasları içeri ve yukarı çek, 3 saniye tut, sonra 3 saniye tamamen bırak.",
+    cyc:(s=3,r=3)=>[P("Sık",s,"sq",100),P("Gevşe",r,"rel")]},
+  breath:{name:"Nefesle Sıkma",unlock:1,good:"Nefes tutma hatasını önler",short:"Nefes al; üflerken sık, sonra yavaşça bırak.",cue:"Üflerken yukarı çek",sum:"nefes al · üflerken sık · yavaş bırak",
+    how:"Burnundan rahatça nefes al. Ağzından üflerken pelvik tabanı yukarı çek. Sonra acele etmeden bırak.",
+    cyc:(s=3)=>[P("Nefes al",3,"in"),P("Üfle ve sık",s,"sq",100),P("Yavaşça bırak",2,"slow")]},
+  wave:{name:"Dalga",unlock:2,good:"Bölgesel kontrol",short:"Önü, sonra arkayı sık; önce arkayı bırak.",cue:"Önden arkaya, arkadan öne",sum:"ön → arka → bırak",
+    how:"Önce ön bölgeyi (idrarı tutan kaslar), sonra arkayı da sık. Önce arkayı, sonra önü bırak.",
+    cyc:()=>[P("Önü sık",2,"sq",55),P("Arkayı da sık",2,"sq",100),P("Arkayı bırak",2,"hold",55),P("Gevşe",3,"rel")]},
+  half:{name:"Yarım Güç Tutuşu",unlock:3,good:"İnce güç ayarı",short:"Tam gücün yarısıyla sık ve sabit tut.",cue:"Yarım güç · sabit kal",sum:a=>(a[0]||6)+" sn yarım güç",
+    how:"Tam gücünün yaklaşık yarısıyla sık ve o seviyede sabit tut. Halka yarım büyüklükte kalır.",
+    cyc:(h=6)=>[P("Yarım güç, tut",h,"hold",50),P("Gevşe",3,"rel")]},
+  split:{name:"Ön-Arka Ayrımı",unlock:3,good:"Kasları ayrı ayrı hissetmek",short:"Önce yalnız önü, sonra yalnız arkayı sık.",cue:"Biri çalışırken diğeri gevşek",sum:"ön, bırak, arka, bırak",
+    how:"Önce yalnızca penisi içeri çeker gibi sık, bırak. Sonra yalnızca anüsü sık, bırak. Birini sıkarken diğeri gevşek kalsın.",
+    cyc:(h=3)=>[P("Ön",h,"hold",100,"Penisi içeri çek · anüs gevşek"),P("Gevşe",2,"rel"),P("Arka",h,"hold",100,"Anüsü sık · ön gevşek"),P("Gevşe",2,"rel")]},
+  hf:{name:"Tut + Hızlı Vuruş",unlock:4,good:"Yavaş ve hızlı lifleri birlikte çalıştırır",short:"Tut, sonunda bırakmadan 3 ekstra vuruş.",cue:"Tutarken üstüne vur",sum:"tut + 3 vuruş",
+    how:"Sık ve tut. Tutuşun sonunda bırakmadan üstüne hızlı ekstra sıkmalar yap, sonra tamamen bırak.",
+    cyc:(h=4,k=3)=>{const a=[P("Sık ve tut",h,"hold",85)];for(let i=0;i<k;i++)a.push(P("Vur",.5,"quick",100),P("Tut",.5,"hold",85));a.push(P("Gevşe",3,"rel"));return a}},
+  relax:{name:"Uzun Gevşeme",unlock:4,notune:1,good:"Gergin pelvik tabanı gevşetir",short:"Karnına nefes al, tamamen bırak.",cue:"Hiçbir şey sıkma",sum:"5 sn nefes al, 7 sn ver",
+    how:"Karnına nefes al, pelvik tabanın aşağı doğru yumuşasın. Nefes verirken tamamen bırak. Hiçbir şey sıkma.",
+    cyc:()=>[P("Nefes al",5,"in",0,{dir:"down"}),P("Nefes ver",7,"out")]},
+  pulse:{name:"Nabız",unlock:5,good:"Ritmik kontrol",short:"Yarım güçte tut, üstüne kısa tam güç vuruşları.",cue:"Yarım güç · üstüne nabız",sum:"yarım güç + 4 nabız",
+    how:"Yarım güçte tut. Her vuruşta kısa bir an tam güce çık, tekrar yarım güce dön.",
+    cyc:(k=4)=>{const a=[P("Yarım güç",1.5,"hold",50)];for(let i=0;i<k;i++)a.push(P("Nabız",.5,"quick",100),P("Yarım güç",.7,"hold",50));a.push(P("Gevşe",3,"rel"));return a}},
+  speed:{name:"Hız Merdiveni",unlock:5,good:"Hızlı lif dayanıklılığı",short:"Hızlı vuruşlar; tempo iki kez artar.",cue:"Tempo artıyor",sum:"3 tempo: yavaş, orta, hızlı",
+    how:"Hızlı sık-bırak yap. Blok üç parçadır; her parçada tempo biraz daha artar. Vuruşlar küçük kalsın, her seferinde bırak.",
+    seq:secs=>{const o=[],part=secs/3;[[.7,.7],[.55,.55],[.4,.45]].forEach(([s,r],k)=>{let a=0;while(a+s+r<=part+.01){const t="Tempo "+(k+1)+" / 3";o.push(P("Sık",s,"quick",100,t),P("Gevşe",r,"rel",0,t));a+=s+r}});return o}},
+  elev:{name:"Asansör",unlock:6,good:"Kademeli kontrol",short:"Kat kat sık, tepede tut, kat kat in.",cue:"Kat kat çık · kat kat in",sum:"%25 → %100 → %25",
+    how:"Asansör gibi 4 kademede sık: %25, %50, %75, sonra %100. Tepede tut, sonra %75, %50, %25 diye kademe kademe bırak, zeminde tamamen gevşe.",
+    cyc:(top=2)=>[P("%25",1.5,"sq",25),P("%50",1.5,"sq",50),P("%75",1.5,"sq",75),P("%100 tut",top,"hold",100),P("%75",1.5,"hold",75),P("%50",1.5,"hold",50),P("%25",1.5,"hold",25),P("Gevşe",3,"rel")]},
+  maxc:{name:"Maksimal Sıkma",unlock:6,good:"Azami güç",short:"En güçlü sıkışın, sonra uzun dinlen.",cue:"Tüm gücünle · nefesini tutma",sum:a=>(a[0]||6)+" sn tam güç, 8 sn dinlen",
+    how:"Elinden geldiğince güçlü sık ve tut, sonra uzun dinlen. Nefesini tutma, karnı ve kalçayı sıkma.",
+    cyc:(h=6)=>[P("Tüm gücünle",h,"hold",100),P("Tam dinlen",8,"rel")]},
+  pyr:{name:"Piramit",unlock:7,good:"Yorgunken tutuş kalitesi",short:"Tutuşlar önce uzar, sonra kısalır.",cue:"Tuttuğun kadar dinlen",sum:"2-4-6-4-2 sn tutuşlar",
+    how:"Tutuş süreleri önce uzar sonra kısalır. Her tutuştan sonra aynı süre gevşe.",
+    seq:secs=>{const st=secs>=70?[2,4,6,8,6,4,2]:[2,4,6,4,2],o=[];st.forEach(v=>o.push(P("Sık ve tut",v,"hold",100,v+" saniyelik tutuş"),P("Gevşe",v,"rel")));return o}},
+  drop:{name:"Kademeli İniş",unlock:8,good:"Kontrollü bırakma, dayanıklılık",short:"Tam güçten bırakmadan basamak basamak in.",cue:"Bırakma · gücü azalt",sum:"tam → azalt → yarım → hafif",
+    how:"Tam güçle sık. Sonra bırakmadan gücü üç basamakta azalt: biraz, yarıya, çok hafife. En sonda tamamen gevşe.",
+    cyc:()=>[P("Tam güç",2,"hold",100),P("Azalt",2,"hold",70,{ramp:1}),P("Yarıya in",2,"hold",45,{ramp:1}),P("Hafif tut",2,"hold",20,{ramp:1}),P("Gevşe",3,"rel")]},
+  hills:{name:"Tepeler",unlock:9,good:"Akıcı güç kontrolü",short:"Gücü yavaşça artır, tepede tut, yavaşça in.",cue:"Ani sıkma, ani bırakma yok",sum:"yüksel · tut · in",
+    how:"Gücü saniye saniye artırarak tepeye çık, tepede kısa tut, sonra yine yavaş yavaş in. Ani sıkma ve ani bırakma yok.",
+    cyc:(up=3,top=2,down=3)=>[P("Yüksel",up,"sq",100,{ramp:1}),P("Tepede tut",top,"hold",100),P("Yavaşça in",down,"slow"),P("Gevşe",2,"rel")]},
+  /* ek antrenman hareketleri (sırayla yapılır) */
+  catcow:{pose:"catcow",name:"Kedi-İnek",how:"Dört ayak üstünde dur. Nefes alırken sırtı çukurlaştır, verirken sırtı yuvarla ve pelvik tabanı hafifçe yukarı çek.",lab:a=>a[0]+" tekrar"},
+  bfly:{pose:"bfly",name:"Kelebek",how:"Yere otur, ayak tabanlarını birleştir, dizlerini yanlara bırak. Sırtın dik kalsın, zorlamadan esne.",lab:a=>a[0]+" sn"},
+  baby:{pose:"baby",name:"Mutlu Bebek",how:"Sırt üstü yat, dizlerini göğsüne çek, ayaklarının dışından tut ve dizlerini koltuk altlarına doğru indir.",lab:a=>a[0]+" sn"},
+  child:{pose:"child",name:"Çocuk Pozu",how:"Dizlerini aç, kalçanı topuklarına oturt, kollarını öne uzatıp alnını yere bırak.",lab:a=>a[0]+" sn"},
+  malasana:{pose:"deep",name:"Derin Squat",how:"Ayaklar omuz genişliğinden biraz açık, topuklar yerde, derin çömel. Dirsekler dizlerin içinde, göğüs açık.",lab:a=>a[0]+" sn"},
+  lunge:{pose:"lunge",name:"Kalça Önü Esnemesi",how:"Bir diz yerde, diğer ayak önde. Kalçanı hafifçe öne it, arkadaki bacağın kasığında esnemeyi hisset.",lab:a=>"her taraf "+a[0]+" sn"},
+  fig4:{pose:"fig4",name:"Figür 4",how:"Sırt üstü yat, bir ayak bileğini diğer dizinin üstüne koy. Alttaki bacağı göğsüne doğru çek.",lab:a=>"her taraf "+a[0]+" sn"},
+  bridge:{pose:"bridge",name:"Köprü + Kegel",how:"Sırt üstü yat, dizler bükülü, ayaklar yerde. Kalçanı kaldırırken pelvik tabanı sık, tepede tut, inerken tamamen bırak.",lab:a=>a[0]+" tekrar"},
+  squat:{pose:"squat",name:"Squat + Kegel",how:"Ayaklar omuz genişliğinde. Çömelirken pelvik tabanı gevşet, kalkarken yukarı çek.",lab:a=>a[0]+" tekrar"},
+  birddog:{pose:"birddog",name:"Kuş-Köpek + Kegel",how:"Dört ayak üstünde dur. Bir kolu ve karşı bacağı uzatırken pelvik tabanı sık, geri dönerken bırak.",lab:a=>"her taraf "+a[0]+" tekrar"}
+};
+const ORDER=["snap","long","quick","gear","steady","reverse","basic","breath","wave","half","split","hf","relax","pulse","speed","elev","maxc","pyr","drop","hills"];
+const VARIETY=["basic","breath","wave","half","split","hf","pulse","speed","elev","maxc","pyr","drop","hills"];
+const SPOT={3:["speed","pulse","hf"],5:["wave","half","split","maxc","elev","pyr","drop","hills"]};
+const LNAMES=["Tanışma","Tutuş","Yarım Güç","Kombinasyon","Nabız","Asansör","Piramit","Ayakta","Dayanıklılık","Uzun Yol","Zirveye Yakın","Usta"];
+const EXTRAS={
+  stretch:{name:"Pelvik Esneme",c:"#56CFC0",desc:"Kalça ve pelvik bölgeyi açar, kas yorgunluğunu ve aşırı gerginliği azaltır. Akşam setinden sonra iyi gider.",items:[["catcow",6],["bfly",45],["baby",45],["child",45],["malasana",40],["lunge",30],["fig4",30]]},
+  core:{name:"Kalça ve Core",c:"#FF8A4C",desc:"Kegel'i köprü, squat ve kuş-köpek hareketleriyle birleştirir. Pelvik tabanı günlük hareketlerde çalıştırmayı öğretir.",items:[["bridge",10],["squat",10],["birddog",6],["reverse",50]]},
+  calm:{name:"Derin Gevşeme",c:"#8EA2FF",desc:"Sadece nefes ve bırakma. Gergin hissettiğinde, ağrı sonrası ara günlerde ya da uyumadan önce.",items:[["relax",180]]}
+};
+const HABITS=[
+  ["Öksürük Kilidi","Öksürmeden, hapşırmadan ya da bir şey kaldırmadan hemen önce sık ve tut."],
+  ["İşeme Sonrası Sıkma","İdrar bittikten sonra 2-3 güçlü sıkma yap. Damlamayı azaltır."],
+  ["Yürürken Yarım Güç","Yürürken 20 saniye boyunca pelvik tabanı yarım güçle kaldır."]
+];
+const TROPHIES=[["Bronz",5,"#C98A4B"],["Gümüş",14,"#B8C3CF"],["Altın",30,"#E8B84A"],["Elmas",60,"#7FD6F0"]];
+const TIPS=[
+  "Kegel'i bir alışkanlığa bağla: kahve demlenirken ya da dişini fırçaladıktan sonra bir set.",
+  "Nefesini tutma. Halka büyürken bile nefes almaya devam et.",
+  "Kısa ama tam bir sıkma, uzun ama yarım bir sıkmadan daha değerlidir.",
+  "Her sıkıştan sonra tamamen bırak. Gevşeme de antrenmanın parçası.",
+  "Setleri sabaha ve akşama yay. Arka arkaya yapmak kası yorar.",
+  "Ağrı ya da kasıkta gerginlik hissedersen o gün sıkmaya ara ver, Derin Gevşeme yap.",
+  "Tutuş testini haftada bir yap. Her gün ölçmek ilerlemeyi göstermez, kası yorar."
+];
+
+/* ---------- Zaman çizelgesi ---------- */
+function reps(n,f){const o=[];for(let i=1;i<=n;i++)for(const p of f(i)){p.rep=i;p.reps=n;o.push(p)}return o}
+function hold(sec,tag){const n=Math.max(3,Math.round(sec/9)),o=[];for(let i=0;i<n;i++)o.push(P("Nefes al",4,"in",0,tag),P("Nefes ver",5,"out",0,tag));return o}
+const sides=s=>[...hold(s,"Sağ taraf · esnemeye bırak"),P("Taraf değiştir",5,"rel",0,"Sol tarafa geç"),...hold(s,"Sol taraf · esnemeye bırak")];
+const stay=s=>hold(s,"Pozisyonda kal, pelvik taban yumuşasın");
+// Esneme ve core hareketleri döngü değil, sıralı adımlar
+const BUILD={
+  catcow:n=>reps(n,()=>[P("İnek · Nefes al",4,"in",0,"Sırtı çukurlaştır, göğsü aç"),P("Kedi · Nefes ver",4,"sq",45,"Sırtı yuvarla, pelvik tabanı hafifçe çek")]),
+  bfly:stay, baby:stay, child:stay, malasana:stay, lunge:sides, fig4:sides,
+  bridge:n=>reps(n,()=>[P("Kalk · Sık",3,"sq",100,"Kalçayı kaldırırken yukarı çek"),P("Tepede tut",3,"hold",100,"Nefes almaya devam et"),P("İn · Bırak",4,"rel",0,"Yavaşça in, tamamen gevşe")]),
+  squat:n=>reps(n,()=>[P("Çömel · Gevşe",3,"rel",0,"İnerken pelvik taban yumuşasın"),P("Kalk · Sık",2,"sq",100,"Kalkarken yukarı çek"),P("Dur · Bırak",2,"rel",0,"Tamamen bırak")]),
+  birddog:n=>{const side=s=>reps(n,()=>[P("Uzat · Sık",3,"hold",80,s),P("Dön · Bırak",3,"rel",0,s)]);return [...side("Sağ kol, sol bacak"),P("Taraf değiştir",5,"rel",0,"Sol kol, sağ bacak"),...side("Sol kol, sağ bacak")]}
+};
+const PREP_SEC=5, REST_SEC=10;
+const cycSecs=(id,pr)=>{const X=EX[id];return X.cyc?X.cyc(...(pr||[])).reduce((s,p)=>s+p.dur,0):10};
+const r1=v=>Math.round(v*10)/10;
+// Kolay mod tutuşları kısaltır. Güç: tutuşlar uzar. Tempo: gevşemeler kısalır, blok biraz uzar (daha çok tekrar).
+function tunePh(p){
+  const b=S.boost||0;
+  if(S.ease){if((p.t==="hold"||p.t==="sq")&&p.dur>=1.5)p.dur=Math.max(1,Math.round(p.dur*.8*2)/2)}
+  else if(b&&S.mode==="tempo"){if((p.t==="rel"||p.t==="out")&&p.dur>=1)p.dur=Math.max(.5,r1(p.dur*(1-.12*b)))}
+  else if(b&&(p.t==="hold"||p.t==="sq")&&p.dur>=1.5)p.dur=r1(Math.min(p.dur+b,p.dur*1.6));
+  return p;
+}
+// Bir bloğun fazları: döngü, blok süresi dolana kadar tekrar eder
+function blockPhases(e,tune){
+  const id=e[0],secs=e[1],pr=e.slice(2),X=EX[id];
+  if(X.seq)return X.seq(secs,...pr).map(p=>tune?tunePh(p):p);
+  if(!X.cyc)return BUILD[id](...e.slice(1));
+  const cyc=()=>X.cyc(...pr).map(p=>tune?tunePh(p):p),len=cyc().reduce((s,p)=>s+p.dur,0);
+  let target=secs;if(tune){if(S.ease)target*=.85;else if(S.boost&&S.mode==="tempo")target*=1+.08*S.boost}
+  const n=Math.max(1,Math.floor(target/len+1e-6)),out=[];
+  for(let i=1;i<=n;i++)cyc().forEach(p=>{p.rep=i;p.reps=n;out.push(p)});
+  let acc=n*len;
+  if(target-acc>=len*.4)for(const p of cyc()){if(acc+p.dur>target+.01)break;p.rep=n+1;p.reps=n;out.push(p);acc+=p.dur}
+  return out;
+}
+const blockDur=(e,tune)=>blockPhases(e,tune&&!EX[e[0]].notune).reduce((s,p)=>s+p.dur,0);
+// Set: 5 sn hazırlan → blok → 10 sn dinlen → blok → ...
+function timelineFrom(list,tune,rest){
+  rest=rest||REST_SEC;const out=[];let t=0;
+  const add=p=>{p.t0=t;t+=p.dur;out.push(p)};
+  list.forEach((e,i)=>{
+    const id=e[0];
+    add(i===0?{k:"prep",ex:0,id,dur:PREP_SEC}:{k:"rest",ex:i,id,dur:list[i-1][0]==="warm"?5:rest});
+    const b0=t,ph=blockPhases(e,tune&&!EX[id].notune);
+    ph.forEach(p=>{p.k="phase";p.id=id;p.ex=i;add(p)});
+    for(let j=out.length-ph.length;j<out.length;j++){out[j].b0=b0;out[j].b1=t}
+  });
+  return out;
+}
+const listSeconds=(l,tune,rest)=>timelineFrom(l,tune,rest).reduce((s,x)=>s+x.dur,0);
+const mins=sec=>String(Math.round(sec/60*10)/10).replace(".",",");
+const fmSec=v=>Math.round(v)+" sn";
+const sumOf=e=>{const X=EX[e[0]];return typeof X.sum==="function"?X.sum(e.slice(2)):(X.sum||(X.lab?X.lab(e.slice(1)):""))};
+const sampleOf=id=>{const X=EX[id];if(X.sample)return X.sample;if(X.seq)return [id,48];const c=cycSecs(id);return [id,Math.max(c,Math.round(48/c)*c)]};
+const dayNum=()=>Math.floor(new Date(today()+"T00:00:00Z")/864e5);
+// Seviye şablonu: tek seansın iskeleti (ısınma + 7 blok). Seviye yükseldikçe süreler biraz uzar,
+// bazı yerlere açılan hareketler gün gün değişerek girer.
+function levelPlan(L,slot){
+  const sc=1+Math.min(.2,(L-1)*.02),fit=(s,c)=>Math.max(c,Math.round(s*sc/c)*c);
+  const hold=Math.min(30,25+Math.floor((L-1)/2)),st=L>=9?3:L>=5?2.5:2,top=L>=8?2.5:L>=4?2:1.5;
+  const plan=[["warm",20],["snap",fit(62,2)],["long",hold+1,hold,1],["quick",fit(45,1)],["gear",8*cycSecs("gear",[top]),top],["steady",fit(50,st+.5),st],["snap",fit(62,2)],["reverse",65]];
+  // değişebilen yerler: 3 hızlı lif, 5 tutuş, 6 serbest; her yer kendi türünden bir hareket alır
+  const spots=L>=8?[6,5,3]:L>=4?[6,5]:L>=2?[6]:[],used=new Set();
+  spots.forEach((p,k)=>{
+    const pool=(SPOT[p]||VARIETY).filter(id=>EX[id].unlock<=L&&!used.has(id));
+    const opts=[plan[p][0]].concat(pool);
+    const id=opts[(dayNum()*3+slot*2+k*5)%opts.length];
+    if(id!==plan[p][0]){used.add(id);plan[p]=[id,EX[id].seq?fit(54,1):fit(54,cycSecs(id))]}
+  });
+  return plan;
+}
+const daily=()=>S.daily===3?3:2;
+const needSets=()=>daily()===3?14:10;
+const streakMin=()=>daily()-1;
+const slotName=i=>(daily()===3?["Sabah","Öğlen","Akşam"]:["Sabah","Akşam"])[i]||"Ek";
+function position(level,i){
+  if(i===0)return ["Yatarak","Sırt üstü yat, dizlerini bük.","lie"];
+  if(i===daily()-1&&level>=8)return ["Ayakta","Ayakların omuz genişliğinde, dik dur.","stand"];
+  return ["Oturarak","Sandalyede dik otur, ayakların yerde.","sit"];
+}
+const QUICK=[["snap",30],["quick",20],["reverse",30]];
+const setList=slot=>levelPlan(S.level,slot==null?Math.min(doneToday(),daily()-1):slot);
+const boostLab=()=>S.ease||!S.boost?"":(S.mode==="tempo"?"Tempo":"Güç")+" +"+S.boost;
+const POSOPTS=[["Yatarak","Sırt üstü yat, dizlerini bük.","lie"],["Oturarak","Sandalyede dik otur, ayakların yerde.","sit"],["Ayakta","Ayakların omuz genişliğinde, dik dur.","stand"]];
+let PICK=null;
+const recPos=(lv,i)=>POSOPTS.findIndex(p=>p[2]===position(lv,i)[2]);
+
+/* ---------- Kayıt ---------- */
+const key=d=>d.toLocaleDateString("sv");
+const today=()=>key(new Date());
+const DEF=()=>({v:1,level:1,lvlSets:0,lvlDays:[],days:{},total:0,lastFb:"",paused:false,lastDone:0,sound:true,updatedAt:0,tests:[],habits:{},extras:{},best:0,log:[],quick:{},ease:false,hardRow:0,okRow:0,mode:"guc",boost:0,goodRow:0,haptic:true,stealth:false,mins:0,daily:2});
+function load(){
+  let emb=null,loc=null;
+  try{emb=JSON.parse(document.getElementById("state").textContent)}catch(e){}
+  try{loc=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  let s=emb&&emb.v?emb:null;
+  if(loc&&loc.v&&(!s||(loc.updatedAt||0)>(s.updatedAt||0)))s=loc;
+  s=Object.assign(DEF(),s||{});
+  if(!s.prog){s.prog=2;if(s.total>0){s.boost=0;s.goodRow=0;s.notice="Setler yenilendi: her hareket artık kesintisiz bir ritim, aralarda 10 sn dinlenme var. Bir set yaklaşık 7,5 dakika. Günde 2 set yeterli; istersen Kütüphane > Ayarlar'dan 3'e çıkarabilirsin."}}
+  if(s.level>1&&s.lastDone&&Date.now()-s.lastDone>7*864e5&&s.demotedFor!==s.lastDone){
+    s.level--;s.lvlSets=0;s.lvlDays=[];s.demotedFor=s.lastDone;s.notice="7 günden uzun ara verdin. Kaslar hazır olsun diye bir seviye geriden devam ediyorsun.";
+  }
+  return s;
+}
+let S=load();
+const artifactP=(()=>{try{return window.claude&&window.claude.use?window.claude.use("artifact"):Promise.resolve(null)}catch(e){return Promise.resolve(null)}})();
+function trim(){for(const f of ["days","habits","extras","quick"]){const k=Object.keys(S[f]).sort();while(k.length>90)delete S[f][k.shift()]}if(S.tests.length>40)S.tests=S.tests.slice(-40)}
+function saveLocal(){trim();S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function publish(){
+  try{
+    const a=await artifactP;if(!a)return;
+    const css=document.getElementById("css").textContent,js=document.getElementById("app-js").textContent;
+    if(css.indexOf("/*CSS-END*/")<0||js.indexOf("/*APP-END*/")<0)return;
+    const json=JSON.stringify(S).replace(/</g,"\\u003c");
+    const doc='<!DOCTYPE html><html lang="tr"><head>'+HEAD+'<style id="css">'+css+'</style></head><body><div id="app"></div><script id="state" type="application/json">'+json+'<\/script><script id="app-js">'+js+'<\/script></body></html>';
+    await a.publish(doc);
+  }catch(e){}
+}
+let pubT=null;
+function publishSoon(){clearTimeout(pubT);pubT=setTimeout(()=>{if(!R)publish()},3000)}
+const cnt=k=>(S.days[k]||[]).filter(Boolean).length;
+const doneToday=()=>cnt(today());
+const qn=k=>(S.quick[k]||0);
+const dayOk=k=>cnt(k)>=streakMin()||qn(k)>=1;
+function streak(){let n=0;const d=new Date();if(!dayOk(key(d)))d.setDate(d.getDate()-1);
+  for(;;){if(dayOk(key(d))){n++;d.setDate(d.getDate()-1)}else break}return n}
+function bestStreak(){const st=streak();if(st>(S.best||0))S.best=st;return S.best}
+
+/* ---------- Ana ekran ---------- */
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hhmm=t=>new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+const dshort=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+const INFO=[
+ ["Kegel nedir?","<p>Pelvik taban kaslarını bilinçli olarak sıkıp gevşetme egzersizi. Bu kaslar kuyruk sokumundan kasık kemiğine uzanır, mesaneyi ve bağırsağı destekler, ereksiyon ve boşalmada rol oynar.</p>"],
+ ["Erkeklerde faydaları","<ul><li>İdrar sonrası damlama ve kaçırmada azalma</li><li>Boşalma kontrolünde ve ereksiyonda iyileşme olasılığı</li><li>Prostat ameliyatı öncesi ve sonrası idrar tutmaya destek</li></ul><p>Cinsel faydalar küçük çalışmalara dayanıyor, kesin sonuç garantisi yok. Etki çoğu kişide 6-8 haftada, bazılarında 3 ayda görülür.</p>"],
+ ["Doğru kası nasıl bulurum?","<ul><li>Gaz kaçırmamaya çalışır gibi anüsü sık, içeri ve yukarı çek.</li><li>Ayna testi: doğru sıkışta penisin dibi hafifçe karna çekilir, testisler yukarı kalkar.</li><li>Yatarken testislerle anüs arasına parmağını koy. Sıkınca hafifçe yükselir.</li><li>İdrarı yarıda kesmek yalnızca kası tanımak içindir. Nadiren dene, egzersiz olarak yapma.</li></ul>"],
+ ["Doğru teknik","<ul><li>Nefesini tutma. Gerekirse sesli say.</li><li>Karın, kalça ve bacakları sıkma. Dışarıdan hareket görünmemeli.</li><li>Her sıkıştan sonra tamamen gevşe. Ritim hızlı olsa bile kas bir an tamamen bırakmalı.</li><li>Kısa ama kaliteli tutuş, uzun ama bozuk tutuştan iyidir.</li></ul>"],
+ ["Sık yapılan hatalar","<ul><li>Nefes tutmak</li><li>Karnı içeri çekmek, kalçayı sıkmak</li><li>Gevşemeyi atlamak</li><li>İdrar yaparken egzersiz yapmak</li><li>Ne kadar çok o kadar iyi sanmak</li></ul><p>Egzersizden sonra bel, karın ya da baş ağrısı varsa büyük ihtimalle yanlış kası sıkıyor ya da nefesini tutuyorsun.</p>"],
+ ["Bir set nasıl ilerler?","<ul><li>Her hareket kendi ritmini tekrarlayan kesintisiz bir bloktur. Ortadaki büyük sayı o hareketin bitmesine kalan saniye, halka da ne kadarının bittiği.</li><li>Halkanın içindeki yazı o an ne yapacağını söyler: Sık, Yavaşça bırak, Sık ve tut, Gevşe.</li><li>Turuncu disk büyüyünce sık, küçülünce bırak. Diskin büyüklüğü gücü gösterir: %25 sıkmada küçük, %100'de tam.</li><li>Hareketler arasında 10 saniye dinlenirsin; bu sırada sıradaki hareket ve ritmi görünür.</li><li>Alttaki şeritte ortadaki harekete dokunursan planın tamamı açılır.</li></ul>"],
+ ["Neden setleri arka arkaya yapmıyoruz?","<p>Kaynaklar çalışmayı güne yaymayı öneriyor. Kas dinlenince sıkışlar daha kaliteli olur; arka arkaya yapmak kası yorar, gerginlik yapabilir. Setler arasında en az 2-3 saat bırak.</p>"],
+ ["Tutuş testi ne ölçer?","<p>Tam güçle sıkıp tutuş bozulana kadar geçen süreyi ölçer. Sadece ilerlemeyi görmek içindir. Haftada bir, dinlenmişken ve hep aynı pozisyonda ölç.</p>"],
+ ["Ne zaman dur, ne zaman doktora git?","<ul><li>Ağrı olursa bırak. Sürerse üroloji uzmanına ya da pelvik taban fizyoterapistine görün.</li><li>Sonda takılıyken yapma.</li><li>Prostat ya da pelvik ameliyat geçirdiysen ameliyat ekibinin programını izle.</li><li>Pelvik ağrı, idrara başlamada zorluk, idrarda kan ya da ateş varsa önce muayene ol.</li><li>Ereksiyon sorunu yeni başladıysa kalp-damar açısından da baktır.</li><li>3 ay düzenli çalışmaya rağmen değişiklik yoksa uzmana danış.</li></ul>"]
+];
+const fmt=v=>String(Math.round(v*10)/10).replace(".",",");
+function weekHTML(){
+  const d=new Date(),dow=(d.getDay()+6)%7,names=["Pt","Sa","Ça","Pe","Cu","Ct","Pz"],tk=today();d.setDate(d.getDate()-dow);let h="";
+  for(let i=0;i<7;i++){const k=key(d),n=cnt(k),q=qn(k);h+='<div class="wd'+(k===tk?' today':'')+(k>tk?' future':'')+'"><i class="wdot'+(n>=daily()?' full':(n>0||q>0)?' part':'')+'"></i><b>'+d.getDate()+'</b><span>'+names[i]+'</span></div>';d.setDate(d.getDate()+1)}
+  return '<section class="week" aria-label="Bu hafta">'+h+'</section>';
+}
+function unlockHTML(){
+  const lv=S.level;if(lv>=12)return "";
+  const nx=ORDER.filter(id=>EX[id].unlock===lv+1),NS=needSets();
+  const what=nx.length?nx.map(id=>EX[id].name).join(" ve "):(lv+1===8?"Ayakta akşam seti":"Daha uzun tutuşlar");
+  const p=Math.min(S.lvlSets,NS);
+  return '<section class="card"><div class="unlock"><span class="ubadge"><em>YENİ</em>'+ic("lock")+'</span><div><b>'+what+'</b><span class="note">Seviye '+(lv+1)+' ile açılır · '+NS+' set ve '+NEED_DAYS+' gün</span><div class="urow"><span class="track warm"><i style="width:'+(p/NS*100)+'%"></i></span><span>'+fmt(p)+'/'+NS+'</span></div></div></div></section>';
+}
+function trophyHTML(){
+  const st=streak(),best=bestStreak(),nx=TROPHIES.find(t=>t[1]>best);
+  return '<section class="card"><div class="chead"><h2>Seri ve kupalar</h2><span>En iyi '+best+' gün</span></div>'+
+    (nx?'<div class="bar"><label>'+nx[0]+' kupaya<span>'+Math.min(st,nx[1])+' / '+nx[1]+' gün</span></label><div class="track warm"><i style="width:'+Math.min(100,st/nx[1]*100)+'%"></i></div></div>':'<p class="note"><b>Bütün kupaları topladın.</b> Seriyi korumaya devam.</p>')+
+    '<div class="troph">'+TROPHIES.map(t=>'<div class="tro'+(best>=t[1]?'':' lock')+'">'+ic("cup",t[2])+'<b>'+t[0]+'</b><span>'+t[1]+' gün</span></div>').join("")+'</div>'+
+    '<p class="note">En az '+streakMin()+' set yaptığın gün seriye sayılır. Yoğun günde 1 hızlı set de seriyi korur.</p></section>';
+}
+function testHTML(){
+  const t=S.tests||[];
+  if(!t.length)return '<section class="card"><div class="chead"><h2>Tutuş testi</h2></div><p class="note">Tam güçle sık ve tutuş bozulana kadar tut. Süreyi kaydedip haftalara göre gösteririm. İlk ölçümü dinlenmişken, yatarak yap.</p><button class="go sm" id="test">Ölçüm yap</button></section>';
+  const best=Math.max(...t.map(x=>x.s)),last=t[t.length-1],ago=Math.floor((new Date(today())-new Date(key(new Date(last.t))))/864e5);
+  const sh=t.slice(-8),mx=Math.max(...sh.map(x=>x.s),10);
+  const cols=sh.map(x=>'<div class="col'+(x.s===best?' best':'')+'"><b>'+x.s+'</b><i style="height:'+Math.max(4,x.s/mx*100*0.82)+'%"></i></div>').join("");
+  const xl=sh.map(x=>'<span>'+dshort(x.t)+'</span>').join("");
+  return '<section class="card"><div class="chead"><h2>Tutuş testi</h2><span>saniye</span></div>'+
+    '<div class="stats"><div class="stat"><span>En iyi sonuç</span><b>'+best+' <small>sn</small></b></div><div class="stat"><span>Son ölçüm</span><b>'+(ago===0?'Bugün':ago+' <small>gün önce</small>')+'</b></div></div>'+
+    '<div><div class="chart">'+cols+'</div><div class="xl">'+xl+'</div></div>'+
+    (ago<6?'<p class="note">Sonraki ölçüm için önerilen: '+(7-ago)+' gün sonra.</p>':'')+
+    '<button class="go sm'+(ago<6?' soft':'')+'" id="test">Ölçüm yap</button></section>';
+}
+function habitsHTML(){
+  const h=S.habits[today()]||[],n=h.filter(Boolean).length;
+  return '<section class="card"><div class="chead"><h2>Günlük alışkanlıklar</h2><span>'+n+' / '+HABITS.length+'</span></div><div>'+
+    HABITS.map((x,i)=>'<button class="habit" role="checkbox" aria-checked="'+(!!h[i])+'" data-h="'+i+'"><span class="box">'+ic("check")+'</span><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></button>').join("")+
+    '</div></section>';
+}
+function extrasHTML(){
+  const done=S.extras[today()]||[];
+  return '<section class="card"><div class="chead"><h2>Ek antrenmanlar</h2><span>Seviyeyi etkilemez</span></div><div class="extras">'+
+    Object.entries(EXTRAS).map(([k,x])=>'<div class="xcard" style="--xc:'+x.c+'"><div class="xtop"><b>'+x.name+'</b><span class="chip">'+mins(listSeconds(x.items,false,XREST))+' dk</span></div><p>'+x.desc+'</p><div class="xfoot">'+(done.indexOf(k)>=0?'<span class="done-tag">Bugün yapıldı</span>':'<span class="note">'+x.items.length+' hareket</span>')+'<button class="xbtn" data-x="'+k+'">Başla</button></div></div>').join("")+
+    '</div></section>';
+}
+function tipsHTML(){
+  return '<section aria-label="İpuçları" style="display:flex;flex-direction:column;gap:10px"><div class="tips" id="tips">'+TIPS.map(t=>'<div class="tip"><em>İPUCU</em><p>'+t+'</p></div>').join("")+'</div><div class="dots" id="tdots">'+TIPS.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join("")+'</div></section>';
+}
+const checkDue=()=>!S.log.length||Date.now()-S.log[S.log.length-1].t>6.5*864e5;
+function checkCardHTML(){
+  if(!checkDue())return "";
+  return '<section class="card" style="border-color:var(--cool-deep)"><div class="chead"><h2>Haftalık kontrol</h2><span>30 sn</span></div><p class="note">Damlama, kontrol ve ağrı için üç kısa soru. Programın işe yarayıp yaramadığını bunlar gösterecek.</p><button class="go sm" id="ckopen">Cevapla</button></section>';
+}
+function quickHTML(){
+  if(doneToday()>=daily())return "";
+  const q=qn(today());
+  return '<section class="card"><div class="unlock"><span class="ubadge" style="background:rgba(86,207,192,.14)">'+ic("bolt","var(--cool)")+'</span><div><b>Vaktin mi yok? Hızlı set</b><span class="note">'+mins(listSeconds(QUICK,true))+' dk · seriyi korur, seviyeye yarım sayılır'+(q?' · bugün '+q+' kez':'')+'</span></div><button class="xbtn" id="qstart">Başla</button></div></section>';
+}
+function setbarHTML(list){
+  const tl=timelineFrom(list,true);
+  return '<div class="setbar" aria-hidden="true">'+list.map((e,i)=>{const f=tl.filter(p=>p.k==="phase"&&p.ex===i),d=f.length?f[f.length-1].b1-f[0].b0:0;
+    return '<i class="'+(/^(warm|reverse|relax)$/.test(e[0])?'c':'')+'" style="flex:'+d.toFixed(1)+'"></i>'}).join("")+'</div>';
+}
+function homePlanSheet(){
+  const list=setList(),tl=timelineFrom(list,true),tot=tl.reduce((s,x)=>s+x.dur,0);
+  const rows=list.map((e,i)=>{const f=tl.filter(p=>p.k==="phase"&&p.ex===i),d=f.length?f[f.length-1].b1-f[0].b0:0,r=tl.find(p=>p.k==="rest"&&p.ex===i);
+    return (r?'<div class="prest"><span>Dinlen</span><span>'+fmSec(r.dur)+'</span></div>':'')+'<button class="prow" data-m="'+e[0]+'"><i></i><div><b>'+EX[e[0]].name+'</b><small>'+esc(sumOf(e))+'</small></div><span>'+fmSec(d)+'</span></button>'}).join("");
+  const bg=openSheet('<div class="eyebrow">'+slotName(Math.min(doneToday(),daily()-1))+' seti · '+mins(tot)+' dk</div><h3>Egzersiz planı</h3><div class="plan">'+rows+'</div><p class="note">Hareketler arasında '+REST_SEC+' sn dinlenirsin. Bir harekete dokunursan nasıl yapıldığını görürsün.</p><button class="go sm" id="sclose">Kapat</button>');
+  bg.querySelector("#sclose").onclick=()=>closeSheet();
+  bg.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>moveSheet(b.dataset.m));
+}
+function heroHTML(){
+  const lv=S.level,D=daily(),n=doneToday(),day=S.days[today()]||[],list=setList(),secs=listSeconds(list,true);
+  const last=n>0?Math.max(...day.filter(Boolean)):0,early=n>0&&n<D&&Date.now()-last<GAP_MS;
+  const days=new Set(S.lvlDays).size,NS=needSets();
+  let hero;
+  if(n>=D){
+    hero='<div class="eyebrow">Bugün</div><h1 class="d">Tamam <small>'+D+' / '+D+'</small></h1><p class="note">'+(D===3?'Üç':'İki')+' set de bitti. Kasların dinlensin, yarın sabah devam.</p>';
+  }else{
+    hero='<div class="eyebrow">Seviye '+lv+' · '+LNAMES[lv-1]+' · '+slotName(n)+' seti</div><h1 class="d">Set '+(n+1)+' <small>/ '+D+'</small></h1>'+
+      setbarHTML(list)+
+      '<div class="meta"><span class="chip">'+mins(secs)+' dk</span><span class="chip">'+(list.length-(list[0][0]==="warm"?1:0))+' hareket</span>'+(S.ease?'<span class="chip ease">Kolay mod</span>':'')+(boostLab()?'<span class="chip boost">'+boostLab()+'</span>':'')+'<button class="chip" id="hplan">Planı gör</button></div>'+
+      '<div class="eyebrow" style="margin-bottom:-6px">Pozisyon seç</div><div class="pos3">'+POSOPTS.map((p,j)=>'<button data-pos="'+j+'" aria-pressed="'+((PICK??recPos(lv,n))===j)+'">'+poseSVG(p[2])+'<b>'+p[0]+'</b>'+(j===recPos(lv,n)?'<span>önerilen</span>':'<span>&nbsp;</span>')+'</button>').join("")+'</div>'+
+      '<div class="eyebrow" style="margin-bottom:-6px">Zorlaşma yönü</div><div class="mode2">'+[["guc","Güç","Tutuşlar uzar"],["tempo","Tempo","Gevşemeler kısalır, tekrar artar"]].map(m=>'<button data-mode="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>').join("")+'</div>'+
+      (!S.ease&&S.boost?'<p class="note">Son setlerin iyi geçtiği için zorluk '+S.boost+' kademe arttı. İki set üst üste "iyi geçti" dersen bir kademe daha artar, "zorlandım" dersen bir geri iner.</p>':'')+
+      (S.ease?'<p class="note">Son iki seti "zorlandım" diye işaretledin; tutuşlar %20, hareketler biraz kısaldı. İki kez "iyi geçti" dersen normal sürelere dönersin.</p>':'')+
+      (early?'<p class="note">Son seti <b>'+hhmm(last)+'</b> itibarıyla bitirdin. Önerilen: <b>'+hhmm(last+GAP_MS)+'</b> sonrası. Setleri güne yaymak daha etkili.</p>':'')+
+      '<button class="go'+(early?' soft':'')+'" id="start">'+(early?'Yine de başla':'Başla')+'</button>';
+  }
+  const pips=Array.from({length:D},(_,i)=>'<div class="pip'+(day[i]?' done':i===n?' next':'')+'"><b>'+slotName(i)+'</b><span>'+(day[i]?hhmm(day[i])+' bitti':position(lv,i)[0])+'</span></div>').join("");
+  const lvlBars=lv>=12?'<p class="note">Son seviyedesin. Faydanın sürmesi için günde '+D+' seti koru.</p>':
+    '<div class="bars"><div class="bar"><label>Seviye '+(lv+1)+' için set<span>'+fmt(Math.min(S.lvlSets,NS))+' / '+NS+'</span></label><div class="track"><i style="width:'+Math.min(100,S.lvlSets/NS*100)+'%"></i></div></div>'+
+    '<div class="bar"><label>Çalışılan gün<span>'+Math.min(days,NEED_DAYS)+' / '+NEED_DAYS+'</span></label><div class="track"><i style="width:'+Math.min(100,days/NEED_DAYS*100)+'%"></i></div></div></div>';
+  return '<section class="hero">'+hero+'<div class="pips'+(D===2?' two':'')+'">'+pips+'</div>'+lvlBars+'</section>';
+}
+function mapHTML(){
+  const lv=S.level,W=340,step=60,top=36,H=top*2+step*11,pts=[];
+  for(let i=0;i<12;i++)pts.push([Math.round(W/2+100*Math.sin(i*1.05)),top+i*step]);
+  const path=n=>{let d="M"+pts[0][0]+" "+pts[0][1];for(let i=1;i<=n;i++){const a=pts[i-1],b=pts[i];d+=" C"+a[0]+" "+(a[1]+step/2)+" "+b[0]+" "+(b[1]-step/2)+" "+b[0]+" "+b[1]}return d};
+  let g='<path class="rd" d="'+path(11)+'"/>'+(lv>1?'<path class="rdd" d="'+path(lv-1)+'"/>':'');
+  pts.forEach((p,i)=>{
+    const L=i+1,st=L<lv?"dn":L===lv?"cu":"lk",right=W-p[0]>=p[0],tx=right?p[0]+26:p[0]-26,anc=right?"start":"end";
+    const ids=ORDER.filter(id=>EX[id].unlock===L);
+    let nm=L===1?"6 ana hareket":ids.length?ids.map(id=>EX[id].name).join(", "):(L===8?"Akşam ayakta":"Süreler uzar");
+    if(nm.length>24)nm=nm.slice(0,23)+"…";
+    g+='<g class="'+(st==="lk"?"lk":"")+'">'+(st==="cu"?'<circle class="pl" cx="'+p[0]+'" cy="'+p[1]+'" r="17"/>':'')+
+      '<circle class="nd '+st+'" cx="'+p[0]+'" cy="'+p[1]+'" r="17"/><text class="nn'+(st==="lk"?'':' dk')+'" x="'+p[0]+'" y="'+p[1]+'">'+L+'</text>'+
+      '<text class="lb" x="'+tx+'" y="'+(p[1]-3)+'" text-anchor="'+anc+'">'+LNAMES[i]+(st==="cu"?' · sen':'')+'</text><text class="ls" x="'+tx+'" y="'+(p[1]+13)+'" text-anchor="'+anc+'">'+nm+'</text></g>';
+  });
+  return '<section class="card"><div class="chead"><h2>Seviye haritası</h2><span>'+lv+' / 12</span></div><svg class="map" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="12 seviyelik yol, şu an seviye '+lv+'">'+g+'</svg></section>';
+}
+const LOGS=[["d","Damlama","#FF8A4C","az olması iyi"],["k","Kontrol","#56CFC0","çok olması iyi"],["a","Ağrı","#B79CFF","az olması iyi"]];
+function logHTML(){
+  const L=S.log.slice(-10),due=checkDue();
+  let body;
+  if(!L.length)body='<p class="note">Haftada bir damlama, kontrol hissi ve ağrıyı 1-5 arası işaretle. Birkaç hafta sonra çizgiler programın sende işe yarayıp yaramadığını gösterir.</p>';
+  else{
+    const W=320,H=150,l=26,r=20,t=10,b=24,x=i=>L.length===1?(l+W-r)/2:l+i*(W-l-r)/(L.length-1),y=v=>t+(5-v)/4*(H-t-b);
+    let s='';for(let v=1;v<=5;v++)s+='<line class="gl" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-8)+'" y="'+(y(v)+3.5)+'" text-anchor="end">'+v+'</text>';
+    LOGS.forEach(([f,,c])=>{const pts=L.map((e,i)=>x(i).toFixed(1)+","+y(e[f]).toFixed(1)).join(" ");s+='<polyline points="'+pts+'" stroke="'+c+'"/>'+L.map((e,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(e[f]).toFixed(1)+'" r="3.6" fill="'+c+'"/>').join("")});
+    L.forEach((e,i)=>{if(L.length<=5||i%2===0||i===L.length-1)s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+dshort(e.t)+'</text>'});
+    const f=L[0],z=L[L.length-1];
+    body='<svg class="lchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Haftalık belirti grafiği">'+s+'</svg><div class="legend">'+LOGS.map(g=>'<span><i style="background:'+g[2]+'"></i>'+g[1]+' ('+g[3]+')</span>').join("")+'</div>'+
+      (L.length>1?'<p class="note">İlk kayıttan bu yana: damlama <b>'+f.d+' → '+z.d+'</b>, kontrol <b>'+f.k+' → '+z.k+'</b>, ağrı <b>'+f.a+' → '+z.a+'</b>.</p>':'')+
+      (z.a>=3?'<p class="note" style="color:var(--bad)">Son kontrolde ağrı ya da gerginlik bildirdin. Birkaç gün sıkma yerine Derin Gevşeme yap; sürerse uzmana görün.</p>':'');
+  }
+  return '<section class="card"><div class="chead"><h2>Belirti günlüğü</h2><span>haftalık</span></div>'+body+
+    '<button class="go sm'+(due?'':' soft')+'" id="ckopen">'+(due?'Bu haftanın kontrolü':'Yeni kontrol ekle')+'</button></section>';
+}
+function statsHTML(){
+  const q=Object.values(S.quick).reduce((a,b)=>a+b,0);
+  return '<section class="stats"><div class="stat"><span>Toplam set</span><b>'+S.total+'</b></div><div class="stat"><span>Toplam süre</span><b>'+Math.round(S.mins||0)+' <small>dk</small></b></div><div class="stat"><span>En uzun seri</span><b>'+bestStreak()+' <small>gün</small></b></div><div class="stat"><span>Hızlı set</span><b>'+q+'</b></div></section>';
+}
+// Ritim önizlemesi: hareketin birkaç döngüsü renkli çubuklar halinde (turuncu sık, yeşil nefes, gri gevşe)
+function rhythm(e,big){
+  if(!e)return "";const X=EX[e[0]];let ph=[];
+  if(X.cyc){const len=cycSecs(e[0],e.slice(2)),k=Math.max(1,Math.min(6,Math.round((big?12:16)/len)));for(let i=0;i<k;i++)ph.push(...X.cyc(...e.slice(2)))}
+  else{let t=0;for(const p of blockPhases(e,false)){ph.push(p);t+=p.dur;if(t>=24||ph.length>=14)break}}
+  return '<div class="rhy'+(big?' big':'')+'" aria-hidden="true">'+ph.map(p=>'<i class="'+(p.t==="slow"?'r-s':isW(p)?'r-w':p.t==="rel"?'r-r':'r-c')+'" style="flex:'+p.dur+';'+(p.lvl&&p.lvl<100?'opacity:'+(.45+.55*p.lvl/100).toFixed(2):'')+'"></i>').join("")+'</div>';
+}
+function settingsHTML(){
+  return '<section class="card"><h2>Ayarlar</h2><div>'+
+    '<button class="set" role="switch" aria-checked="'+(daily()===3)+'" id="tday"><div><b>Günde 3 set</b><span>Varsayılan günde 2 set: sabah ve akşam. Açarsan araya öğlen seti girer.</span></div><span class="sw"></span></button>'+
+    '<button class="set" role="switch" aria-checked="'+(!!S.sound)+'" id="tsnd"><div><b>Ses</b><span>Her sıkmada kısa bir tık, dinlenmenin son 3 saniyesinde bip. iPhone sessizdeyken duyulmaz.</span></div><span class="sw"></span></button>'+
+    '<button class="set" role="switch" aria-checked="'+(S.haptic!==false)+'" id="thap"><div><b>Titreşim</b><span>Sıkma sırasında telefon küçük titreşimler verir. iPhone tarayıcıları titreşimi desteklemiyor.</span></div><span class="sw"></span></button>'+
+    '<button class="set" role="switch" aria-checked="'+(!!S.stealth)+'" id="tstl"><div><b>Gizli mod</b><span>Başlık "Antrenör" olur, ses kapanır. Toplu taşımada, iş yerinde rahat kullan.</span></div><span class="sw"></span></button>'+
+    '<button class="set" id="bkup"><div><b>Yedek kodu al</b><span>İlerlemeni bir koda çevirir. Notlar\'a kaydet.</span></div><span class="tag">Kopyala</span></button>'+
+    '<button class="set" id="bkres"><div><b>Yedekten geri yükle</b><span>Telefon değişince ya da bir sorun olunca.</span></div><span class="tag">Yükle</span></button>'+
+    '</div></section>';
+}
+function navHTML(){
+  return '<nav class="nav" aria-label="Sekmeler">'+[["today","Bugün","cal"],["prog","İlerleme","chart"],["lib","Kütüphane","book"]].map(t=>'<button data-tab="'+t[0]+'"'+(TAB===t[0]?' aria-current="page"':'')+'>'+ic(t[2])+t[1]+'</button>').join("")+'</nav>';
+}
+let TAB="today";try{TAB=sessionStorage.getItem("kt-tab")||"today"}catch(e){}
+function on(id,f){const el=document.getElementById(id);if(el)el.onclick=f}
+function home(){
+  stopPlayer();closeSheet();
+  document.title=S.stealth?"Antrenör":"Nefes Çalışması";
+  const lv=S.level;
+  const head='<header class="top"><div class="brand d">'+(S.stealth?'Antre<i>nör</i>':'Nefes <i>Çalışması</i>')+'</div><div class="flame" title="Seri">'+ic("flame")+streak()+' gün</div></header>';
+  let body;
+  if(TAB==="prog"){
+    body=head+'<h1 class="ttl d">İlerleme</h1>'+statsHTML()+mapHTML()+trophyHTML()+logHTML()+testHTML();
+  }else if(TAB==="lib"){
+    const seq=setList().map((e,i)=>'<div class="item"><span class="num">'+(i+1)+'</span><div><b>'+EX[e[0]].name+'</b><span>'+fmSec(blockDur(e,true))+' · '+esc(sumOf(e))+'</span>'+rhythm(e)+'</div></div>').join("");
+    const moves=ORDER.map(id=>{const x=EX[id],open=x.unlock<=lv;return '<button class="item'+(open?'':' locked')+'" data-m="'+id+'"><div><b>'+x.name+'</b><span>'+x.good+'</span>'+rhythm(sampleOf(id))+'</div><span class="tag'+(open?' on':'')+'">'+(open?'Açık':'Seviye '+x.unlock)+'</span></button>'}).join("");
+    const pids=["catcow","bfly","baby","child","malasana","lunge","fig4","bridge","squat","birddog"];
+    const poses=pids.map(id=>'<button class="pc" data-p="'+id+'">'+poseSVG(EX[id].pose)+'<b>'+EX[id].name+'</b><span>'+(["bridge","squat","birddog"].indexOf(id)>=0?"Kalça ve Core":"Pelvik Esneme")+'</span></button>').join("");
+    const info=INFO.map(x=>'<details><summary>'+x[0]+'</summary>'+x[1]+'</details>').join("");
+    body=head+'<h1 class="ttl d">Kütüphane</h1>'+
+      '<section class="card"><div class="chead"><h2>Bugünkü set</h2><span>'+(S.ease?'Kolay mod':'Seviye '+lv)+'</span></div><div class="list">'+seq+'</div><p class="note">Turuncu sıkma, yeşil nefes, gri gevşeme. Çubuklar ritmi gösterir; her hareket kendi süresi boyunca bu ritmi tekrarlar, aralarda 10 sn dinlenirsin.</p></section>'+
+      '<section class="card"><div class="chead"><h2>Hareketler</h2><span>'+ORDER.filter(id=>EX[id].unlock<=lv).length+' / '+ORDER.length+' açık</span></div><div class="list">'+moves+'</div></section>'+
+      '<section class="card"><div class="chead"><h2>Esneme ve core</h2><span>'+pids.length+' hareket</span></div><div class="poses">'+poses+'</div></section>'+
+      '<section class="card"><h2>Sık sorulanlar</h2><div>'+info+'</div></section>'+
+      settingsHTML()+
+      '<p class="foot">Bu uygulama tıbbi tedavi değildir. Teknik ve güvenlik bilgileri Mayo Clinic, Cleveland Clinic, Harvard Health ve NHS önerilerinden derlendi. Set akışı hızlı ve yavaş kas liflerini birlikte çalıştıran ritmik programlardan uyarlandı.</p>';
+  }else{
+    body=head+weekHTML()+
+      (S.paused?'<section class="card warn"><h2>Program duraklatıldı</h2><p class="note">Son sette ağrı ya da rahatsızlık bildirdin. Geçene kadar sıkma egzersizlerine ara ver; istersen Derin Gevşeme yapabilirsin. Sürerse üroloji uzmanına ya da pelvik taban fizyoterapistine görün.</p><button class="link" id="resume">Ağrım geçti, devam et</button></section>':'')+
+      (S.notice?'<section class="card"><p class="note">'+esc(S.notice)+'</p></section>':'')+
+      heroHTML()+checkCardHTML()+quickHTML()+unlockHTML()+habitsHTML()+extrasHTML()+tipsHTML();
+  }
+  app.innerHTML='<main class="wrap tabbed">'+body+'</main>'+navHTML();
+  on("start",()=>{const n=doneToday();startRun("set",setList(),{set:n,pos:POSOPTS[PICK??recPos(S.level,n)]})});
+  app.querySelectorAll("[data-mode]").forEach(el=>el.onclick=()=>{S.mode=el.dataset.mode;saveLocal();home();publishSoon()});
+  app.querySelectorAll("[data-pos]").forEach(el=>el.onclick=()=>{PICK=+el.dataset.pos;app.querySelectorAll("[data-pos]").forEach(b=>b.setAttribute("aria-pressed",String(b===el)))});
+  on("resume",()=>{S.paused=false;saveLocal();home();publish()});
+  on("test",startTest);
+  on("ckopen",checkSheet);
+  on("qstart",()=>startRun("quick",QUICK));
+  on("tsnd",()=>{S.sound=!S.sound;saveLocal();home();publishSoon()});
+  on("tday",()=>{S.daily=daily()===3?2:3;saveLocal();home();publishSoon()});
+  on("hplan",homePlanSheet);
+  on("thap",()=>{S.haptic=S.haptic===false;if(!S.haptic)buzz(0);saveLocal();home();publishSoon()});
+  on("tstl",()=>{S.stealth=!S.stealth;if(S.stealth)S.sound=false;saveLocal();home();publishSoon()});
+  on("bkup",backupSheet);on("bkres",restoreSheet);
+  app.querySelectorAll("[data-tab]").forEach(el=>el.onclick=()=>{TAB=el.dataset.tab;try{sessionStorage.setItem("kt-tab",TAB)}catch(e){}home();window.scrollTo(0,0)});
+  app.querySelectorAll("[data-x]").forEach(el=>el.onclick=()=>startRun("extra",EXTRAS[el.dataset.x].items,{extra:el.dataset.x}));
+  app.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>moveSheet(el.dataset.m));
+  app.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>poseSheet(el.dataset.p));
+  app.querySelectorAll("[data-h]").forEach(el=>el.onclick=()=>{
+    const k=today(),h=S.habits[k]||[false,false,false],i=+el.dataset.h;h[i]=!h[i];S.habits[k]=h;saveLocal();
+    el.setAttribute("aria-checked",String(h[i]));el.closest(".card").querySelector(".chead span").textContent=h.filter(Boolean).length+" / "+HABITS.length;publishSoon();
+  });
+  const tips=document.getElementById("tips");
+  if(tips){const dots=document.querySelectorAll("#tdots i");tips.addEventListener("scroll",()=>{const w=tips.firstElementChild.offsetWidth+10,i=Math.round(tips.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle("on",j===i))},{passive:true})}
+}
+
+/* ---------- Haftalık kontrol, yedek ---------- */
+const QS=[["Bu hafta idrar sonrası damlama ya da kaçırma oldu mu?",["Hiç","Nadiren","Bazen","Sık","Çok sık"]],["Kasları sıkıp bırakmayı ne kadar kontrol edebiliyorsun?",["Çok zayıf","Zayıf","Orta","İyi","Çok iyi"]],["Pelvik bölgede ya da kasıkta ağrı, gerginlik var mı?",["Yok","Hafif","Orta","Belirgin","Şiddetli"]]];
+function checkSheet(){
+  const ans=[0,0,0];
+  const bg=openSheet('<div class="eyebrow">Haftalık kontrol</div><h3>Bu hafta nasıldı?</h3>'+QS.map((q,i)=>'<div class="q"><b>'+q[0]+'</b><div class="seg" data-q="'+i+'">'+q[1].map((o,j)=>'<button data-v="'+(j+1)+'">'+o+'</button>').join("")+'</div></div>').join("")+'<button class="go sm" id="cksave" disabled>Kaydet</button>');
+  bg.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ans[+seg.dataset.q]=+b.dataset.v;seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));bg.querySelector("#cksave").disabled=ans.some(v=>!v)}));
+  bg.querySelector("#cksave").onclick=()=>{
+    S.log.push({t:Date.now(),d:ans[0],k:ans[1],a:ans[2]});if(S.log.length>60)S.log=S.log.slice(-60);saveLocal();home();publish();
+    if(ans[2]>=3){const w=openSheet('<div class="eyebrow">Kaydedildi</div><h3>Ağrıya dikkat</h3><p>Ağrı ya da gerginlik bildirdin. Birkaç gün sıkma egzersizleri yerine Derin Gevşeme yap. Sürerse üroloji uzmanına ya da pelvik taban fizyoterapistine görün.</p><div class="row2"><button class="go sm soft" id="sclose">Tamam</button><button class="go sm" id="calm">Derin Gevşeme</button></div>');
+      w.querySelector("#sclose").onclick=()=>closeSheet();w.querySelector("#calm").onclick=()=>startRun("extra",EXTRAS.calm.items,{extra:"calm"});}
+  };
+}
+function backupSheet(){
+  let code="";try{code=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}
+  const bg=openSheet('<div class="eyebrow">Yedek</div><h3>Yedek kodu</h3><p>Bu kodu Notlar\'a ya da kendine mesaj olarak kaydet. Gerektiğinde "Yedekten geri yükle" ile ilerlemen geri gelir.</p><textarea id="bk" readonly rows="4" aria-label="Yedek kodu"></textarea><div class="row2"><button class="go sm soft" id="sclose">Kapat</button><button class="go sm" id="bkcopy">Kopyala</button></div>');
+  const ta=bg.querySelector("#bk");ta.value=code;
+  bg.querySelector("#sclose").onclick=()=>closeSheet();
+  bg.querySelector("#bkcopy").onclick=e=>{const btn=e.currentTarget;const sel=()=>{ta.focus();ta.select();btn.textContent="Seçildi, kopyala"};
+    try{navigator.clipboard.writeText(code).then(()=>{btn.textContent="Kopyalandı"},sel)}catch(err){sel()}};
+}
+function restoreSheet(){
+  const bg=openSheet('<div class="eyebrow">Geri yükle</div><h3>Yedekten yükle</h3><p>Yedek kodunu yapıştır. Şu anki ilerlemenin yerine geçer.</p><textarea id="rs" rows="4" aria-label="Yedek kodu" placeholder="Kodu buraya yapıştır"></textarea><p class="err" id="rserr"></p><div class="row2"><button class="go sm soft" id="sclose">Vazgeç</button><button class="go sm" id="rsgo">Yükle</button></div>');
+  bg.querySelector("#sclose").onclick=()=>closeSheet();
+  bg.querySelector("#rsgo").onclick=()=>{
+    try{const o=JSON.parse(decodeURIComponent(escape(atob(bg.querySelector("#rs").value.trim()))));if(!o||!o.v||!o.days)throw 0;
+      S=Object.assign(DEF(),o);saveLocal();closeSheet();home();publish();}
+    catch(e){bg.querySelector("#rserr").textContent="Kod okunamadı. Tamamını kopyaladığından emin ol."}
+  };
+}
+
+/* ---------- Kutlama ---------- */
+function confetti(n){
+  try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
+  const c=document.createElement("canvas");c.className="conf";document.body.appendChild(c);
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr,x=c.getContext("2d");
+  const cols=["#FF8A4C","#56CFC0","#E8B84A","#EDF2F4","#B79CFF"],P=[];
+  for(let i=0;i<(n||120);i++)P.push({x:W/2+(Math.random()-.5)*W*.2,y:H*.35,vx:(Math.random()-.5)*16*dpr,vy:(-Math.random()*14-4)*dpr,s:(4+Math.random()*5)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]});
+  const t0=performance.now();
+  (function f(t){const k=(t-t0)/1000;x.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.45*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k/2.2);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()}
+    if(k<2.2)requestAnimationFrame(f);else c.remove()})(t0);
+}
+
+/* ---------- Alt sayfa ---------- */
+let sheetClose=null;
+function openSheet(html,onClose){
+  closeSheet();
+  const bg=document.createElement("div");bg.className="sheetbg";bg.id="sheetbg";
+  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true"><span class="grab"></span>'+html+'</div>';
+  bg.addEventListener("click",e=>{if(e.target===bg)closeSheet(true)});
+  document.body.appendChild(bg);sheetClose=onClose||null;
+  return bg;
+}
+function closeSheet(fire){const bg=document.getElementById("sheetbg");if(bg)bg.remove();const f=sheetClose;sheetClose=null;if(fire&&f)f()}
+function moveSheet(id){
+  const x=EX[id],open=!x.unlock||x.unlock<=S.level,e=sampleOf(id);
+  const bg=openSheet('<div class="eyebrow">'+(open?'Açık hareket':'Seviye '+x.unlock+' ile açılır')+'</div><h3>'+x.name+'</h3>'+rhythm(e,1)+'<p>'+x.how+'</p>'+(x.good?'<p class="note"><b>Faydası:</b> '+x.good+'</p>':'')+'<p class="note"><b>Ritim:</b> '+esc(sumOf(e))+'</p>'+
+    '<div class="row2"><button class="go sm soft" id="sclose">Kapat</button>'+(open?'<button class="go sm" id="stry">Dene</button>':'<button class="go sm" disabled style="opacity:.35">Kilitli</button>')+'</div>'+(open?'<p class="note">Deneme '+fmSec(blockDur(e))+' sürer, seviyeni etkilemez.</p>':''));
+  bg.querySelector("#sclose").onclick=()=>closeSheet();
+  const t=bg.querySelector("#stry");if(t)t.onclick=()=>{closeSheet();startRun("single",[e])};
+}
+function poseSheet(id){
+  const x=EX[id],ex=Object.values(EXTRAS).find(g=>g.items.some(e=>e[0]===id)),e=ex.items.find(e=>e[0]===id);
+  const bg=openSheet('<div class="eyebrow">'+ex.name+'</div><h3>'+x.name+'</h3>'+poseSVG(x.pose)+'<p>'+x.how+'</p><p class="note"><b>Programda:</b> '+x.lab(e.slice(1))+'</p><div class="row2"><button class="go sm soft" id="sclose">Kapat</button><button class="go sm" id="stry">Dene</button></div><p class="note">Deneme sayılmaz.</p>');
+  bg.querySelector("#sclose").onclick=()=>closeSheet();bg.querySelector("#stry").onclick=()=>{closeSheet();startRun("single",[e])};
+}
+
+/* ---------- Ses ---------- */
+let R=null,audio=null,wake=null;
+function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}
+  keepAwake(true)}
+let nsv=null;
+function keepAwake(on){
+  if(on){
+    try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w;w.addEventListener("release",()=>{if(wake===w)wake=null})}).catch(()=>{})}catch(e){}
+    try{if(!nsv){nsv=document.createElement("video");nsv.setAttribute("playsinline","");nsv.setAttribute("muted","");nsv.muted=true;nsv.loop=true;nsv.setAttribute("aria-hidden","true");
+      nsv.style.cssText="position:fixed;width:1px;height:1px;opacity:.01;left:0;bottom:0;pointer-events:none";nsv.src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMpbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlN0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHLbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABdm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATZzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAIPEiagEABGjOD8gAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAKMAAACjAAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAoMAAAAJAAAAFHN0Y28AAAAAAAAAAQAAA1kAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAClG1kYXQAAAJtBgX//2ncRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MSBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0xIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAADmWIhAW///8PRQABT3+AAAAABUGaIBX1";document.body.appendChild(nsv)}
+      const p=nsv.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  }else{
+    try{if(wake){wake.release();wake=null}}catch(e){}
+    try{if(nsv)nsv.pause()}catch(e){}
+  }
+}
+function beep(f,d){if(!S.sound||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.connect(g);g.connect(audio.destination);
+  const t=audio.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function buzz(p){try{if(navigator.vibrate&&(S.haptic!==false||p===0))navigator.vibrate(p)}catch(e){}}
+function tremor(x){
+  const on=x.lvl>=75?28:16,off=x.lvl>=75?62:84,pat=[];let t=0;
+  while(t<x.dur*1000-40){pat.push(on,off);t+=on+off}
+  buzz(pat.length?pat:[on]);
+}
+function stopPlayer(){if(R&&R.timer)clearInterval(R.timer);R=null;buzz(0);keepAwake(false)}
+
+/* ---------- Antrenman ---------- */
+function shell(test){
+  return '<section class="play" id="play" data-m="'+(test?'test':'prep')+'" data-t="prep" data-c="">'+
+    '<div class="ptop"><button class="ib" id="bhelp" aria-label="Nasıl yapılır">'+ic("q")+'</button><div class="ptitle"><b id="pname"></b><span id="pleft"></span></div>'+
+    '<button class="ib'+(S.sound?'':' off')+'" id="bsnd" aria-label="Ses">'+ic(S.sound?"snd":"mute")+'</button><button class="ib" id="bexit" aria-label="Çık">'+ic("x")+'</button></div>'+
+    '<div class="track pbar"><i id="pbar" style="width:0"></i></div>'+
+    '<div class="stage"><div class="phead"><div class="peye" id="peye"></div><div class="cmd" id="cmd"></div></div>'+
+      '<div class="orbbox"><div class="disc"></div><div class="glow"></div>'+
+      '<svg class="ring" viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="66"/><circle class="arc" id="arc" cx="100" cy="100" r="66" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>'+
+      '<div class="dotw" id="dotw"><i></i></div><div class="core"><div class="pose" id="pose"></div><div class="dir" id="dir"></div><div class="big" id="big"></div><div class="clab" id="clab"></div></div></div>'+
+      '<div class="sub" id="sub"></div></div>'+
+    (test?'':'<div class="flow" aria-hidden="true"><div class="flowin" id="flow"></div><i class="flowmark"></i></div>'+
+      '<div class="strip"><button class="ib" id="bprev" aria-label="Önceki hareket">'+ic("prev")+'</button><div class="car" id="car"><div class="carin" id="carin"></div></div><button class="ib" id="bnext" aria-label="Sonraki hareket">'+ic("next")+'</button></div>')+
+    '<button class="pmain" id="bmain"></button></section>';
+}
+const $=id=>document.getElementById(id);
+function wireTop(){
+  $("bsnd").onclick=()=>{S.sound=!S.sound;saveLocal();const b=$("bsnd");b.innerHTML=ic(S.sound?"snd":"mute");b.classList.toggle("off",!S.sound)};
+  $("bexit").onclick=()=>{const was=R.paused;setPaused(true);
+    const bg=openSheet('<h3>Çıkılsın mı?</h3><p>'+(R.mode==="set"?'Bu set sayılmaz.':R.mode==="test"?'Bu ölçüm kaydedilmez.':'İlerlemen kaydedilmez.')+'</p><div class="row2"><button class="go sm soft" id="cno">Devam et</button><button class="go sm" id="cyes">Çık</button></div>',()=>setPaused(was));
+    bg.querySelector("#cno").onclick=()=>closeSheet(true);bg.querySelector("#cyes").onclick=()=>{closeSheet();home()};
+  };
+}
+const FPX=16;
+const isW=x=>x.t==="sq"||x.t==="hold"||x.t==="quick"||x.t==="slow";
+const DIR={up:'<path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',down:'<path d="M12 5v13M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'};
+const runTitle=(mode,o)=>mode==="set"?slotName(o.set)+" seti":mode==="quick"?"Hızlı set":mode==="extra"?EXTRAS[o.extra].name:"Deneme";
+function startRun(mode,list,o){
+  o=o||{};unlockAudio();stopPlayer();closeSheet();
+  const tl=timelineFrom(list,mode==="set"||mode==="quick",mode==="extra"?XREST:REST_SEC);
+  // hızlı ritimli bloklarda gevşemede ses yok, sıkmada kısa bir tık var
+  const fast=list.map((e,i)=>{const ph=tl.filter(x=>x.k==="phase"&&x.ex===i);return ph.length>0&&ph.length/(ph[0].b1-ph[0].b0)>.6});
+  R={mode,list,tl,fast,idx:-1,elapsed:0,last:performance.now(),paused:false,total:tl.reduce((s,x)=>s+x.dur,0),set:o.set,extra:o.extra,pos:o.pos,shown:null,lb:null,ci:-1,ls:-1,hx:-1};
+  app.innerHTML=shell(false);
+  $("pname").textContent=runTitle(mode,o);
+  $("flow").innerHTML=tl.map(x=>{const c=x.k==="prep"?"i":x.k==="rest"?"r":x.t==="slow"?"s":isW(x)?"w":x.t==="rel"?"r":x.t==="out"?"o":"c";
+    return '<span class="f-'+c+'" style="width:'+(x.dur*FPX).toFixed(1)+'px'+(c==="w"&&x.lvl<100?';opacity:'+(.45+.55*x.lvl/100).toFixed(2):'')+'"></span>'}).join("");
+  buildCar();
+  wireTop();
+  $("bhelp").onclick=helpSheet;
+  $("bmain").onclick=()=>{const x=R.tl[R.idx];if(x.k==="prep")goTo(R.idx+1);else setPaused(!R.paused)};
+  $("bprev").onclick=prevEx;$("bnext").onclick=nextEx;
+  goTo(0);
+  R.timer=setInterval(tick,33);
+}
+// Alttaki hareket şeridi: hareketler ve aralarındaki dinlenmeler; o anki ortada durur
+function buildCar(){
+  const h=[];
+  R.list.forEach((e,i)=>{if(i)h.push('<button class="ci r" data-ci="'+(2*i-1)+'">Dinlen<small>plan ▴</small></button>');h.push('<button class="ci" data-ci="'+2*i+'">'+esc(EX[e[0]].name)+'<small>plan ▴</small></button>')});
+  const inn=$("carin");inn.innerHTML=h.join("");
+  inn.querySelectorAll("[data-ci]").forEach(b=>b.onclick=()=>{const ci=+b.dataset.ci;if(ci===R.ci){planSheet();return}goTo(introOf(Math.ceil(ci/2)))});
+}
+function moveCar(ci,force){
+  const c=$("car"),inn=$("carin");if(!c||!inn||(ci===R.ci&&!force))return;R.ci=ci;
+  inn.querySelectorAll(".ci").forEach(b=>{const on=+b.dataset.ci===ci;b.classList.toggle("on",on);b.setAttribute("aria-label",on?"Egzersiz planı":b.firstChild.textContent)});
+  const el=inn.querySelector('[data-ci="'+ci+'"]');if(!el)return;
+  inn.style.transform="translateX("+(c.clientWidth/2-(el.offsetLeft+el.offsetWidth/2)).toFixed(1)+"px)";
+}
+addEventListener("resize",()=>{if(R&&R.tl)moveCar(R.ci,1)});
+try{document.fonts.ready.then(()=>{if(R&&R.tl)moveCar(R.ci,1)})}catch(e){}
+const blockSpan=i=>{const f=R.tl.find(p=>p.k==="phase"&&p.ex===i);return f?f.b1-f.b0:0};
+function planSheet(){
+  if(!R)return;const cur=R.tl[R.idx].ex,was=R.paused;setPaused(true);
+  const rows=R.list.map((e,i)=>{const r=R.tl.find(p=>p.k==="rest"&&p.ex===i);
+    return (r?'<div class="prest"><span>Dinlen</span><span>'+fmSec(r.dur)+'</span></div>':'')+'<button class="prow'+(i<cur?' dn':i===cur?' cu':'')+'" data-ex="'+i+'"><i>'+(i<cur?ic("check"):'')+'</i><b>'+EX[e[0]].name+'</b><span>'+fmSec(blockSpan(i))+'</span></button>'}).join("");
+  const bg=openSheet('<button class="go sm" id="pcont">'+(was?'Kapat':'Devam et')+'</button><div class="eyebrow">Egzersiz planı · '+mins(R.total)+' dk</div><div class="plan">'+rows+'</div><p class="note">Bir harekete dokunursan oraya geçersin.</p>',()=>setPaused(was));
+  bg.querySelector("#pcont").onclick=()=>closeSheet(true);
+  bg.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{closeSheet();goTo(introOf(+b.dataset.ex));setPaused(false)});
+}
+function helpSheet(){
+  if(!R)return;const x=R.tl[R.idx],e=R.list[x.ex],X=EX[e[0]],was=R.paused;setPaused(true);
+  const f=R.tl.filter(p=>p.k==="phase"&&p.ex===x.ex),n=f.length?f[f.length-1].reps||0:0;
+  const bg=openSheet('<div class="eyebrow">'+(x.k==="phase"?'Nasıl yapılır':'Sıradaki hareket')+'</div><h3>'+X.name+'</h3>'+(X.cyc||X.seq?rhythm(e,1):(X.pose?poseSVG(X.pose):''))+'<p>'+X.how+'</p>'+
+    '<p class="note"><b>Bu sette:</b> '+fmSec(blockSpan(x.ex))+(n>1&&X.cyc?' · '+n+' tekrar':'')+(X.good?' · '+X.good:'')+'</p>'+
+    '<button class="link" id="hguide">Kası nasıl bulurum?</button><button class="go sm" id="hok">Devam et</button>',()=>setPaused(was));
+  bg.querySelector("#hok").onclick=()=>closeSheet(true);
+  bg.querySelector("#hguide").onclick=()=>{sheetClose=null;guideSheet(()=>setPaused(was))};
+}
+function guideSheet(after){
+  const steps=[["Yerini bul","Kaslar testislerle anüs arasında, oturduğun yerin tabanında. Gaz kaçırmamaya çalışır gibi sık: içeri ve yukarı çekilen yer orası."],
+    ["Doğru mu, kontrol et","Aynaya bak: doğru sıkınca penisin dibi hafifçe içeri çekilir, testisler yukarı kalkar. Karnın, kalçan ve bacakların oynamamalı."],
+    ["Halkayı takip et","Turuncu disk büyüyünce sık, küçülürken bırak. Disk ne kadar büyükse o kadar güçlü sık. Yeşil diskte sadece nefes al ve gevşe."]];
+  const bg=openSheet('<div class="eyebrow">Kısa rehber</div><h3>Kası nasıl bulurum?</h3><div class="guide">'+steps.map((s,i)=>'<div class="gstep"><span class="num">'+(i+1)+'</span><div><b>'+s[0]+'</b><span>'+s[1]+'</span></div></div>').join("")+'</div><button class="go sm" id="gok">Anladım</button>',after);
+  bg.querySelector("#gok").onclick=()=>closeSheet(true);
+}
+const introOf=e=>R.tl.findIndex(x=>(x.k==="rest"||x.k==="prep")&&x.ex===e);
+const startOf=e=>R.tl.findIndex(x=>x.k==="phase"&&x.ex===e);
+function prevEx(){const x=R.tl[R.idx];
+  if(x.k==="phase"&&x.t0+R.elapsed-x.b0>3){goTo(startOf(x.ex));return}
+  goTo(introOf(Math.max(0,x.ex-1)))}
+function nextEx(){const x=R.tl[R.idx];
+  if(x.k!=="phase"){goTo(startOf(x.ex));return}
+  const ni=introOf(x.ex+1);goTo(ni<0?R.tl.length:ni)}
+function setPaused(p){if(!R)return;R.paused=p;if(p)buzz(0);R.last=performance.now();if(R.mode==="test"){if(!p)R.t0=performance.now()-R.el*1000;return}mainBtn()}
+function mainBtn(){const b=$("bmain");if(!b||!R)return;const x=R.tl[R.idx];
+  if(x&&x.k==="prep"){b.className="pmain hot";b.innerHTML=ic("play")+"Hemen başla"}
+  else if(R.paused){b.className="pmain hot";b.innerHTML=ic("play")+"Devam"}
+  else{b.className="pmain";b.innerHTML=ic("pause")+"Duraklat"}}
+// Disk: büyüklük (scale), parlaklık (glow), geçişin süresi ve eğrisi
+function setDisc(sc,gl,td,ease,od){const p=$("play").style;p.setProperty("--tdur",td+"s");p.setProperty("--ease",ease);p.setProperty("--odur",od+"s");p.setProperty("--scale",sc);p.setProperty("--glow",gl)}
+const EOUT="cubic-bezier(.3,.7,.3,1)",ESNAP="cubic-bezier(.2,.9,.3,1)",EBR="cubic-bezier(.45,.05,.55,.95)";
+function headFor(x){
+  const nW=R.list[0][0]==="warm"?1:0,M=R.list.length-nW;
+  $("peye").textContent=x.id==="warm"?"Isınma":M>1?"Hareket "+(x.ex+1-nW)+" / "+M:"Hareket";
+  $("cmd").textContent=EX[x.id].name;
+}
+function goTo(i){
+  R.idx=i;R.elapsed=0;R.last=performance.now();R.shown=null;R.lb=null;buzz(0);
+  if(i>=R.tl.length){finishRun();return}
+  const x=R.tl[i],play=$("play"),e=EX[x.id];
+  moveCar(x.k==="rest"?2*x.ex-1:2*x.ex);
+  $("bprev").disabled=x.k==="prep";
+  if(x.k!=="phase"){
+    const first=x.k==="prep",pos=R.mode==="set"?(R.pos||position(S.level,R.set)):null;
+    play.dataset.m=x.k;play.dataset.t=x.k;play.dataset.c="";R.hx=-1;
+    $("peye").textContent=first?(pos?"Hazırlan · "+pos[0]:"Hazırlan"):"Dinlen · Sıradaki";
+    $("cmd").textContent=e.name;
+    $("sub").innerHTML='<span>'+esc((first&&pos?pos[1]+" ":"")+(e.short||e.how||""))+'</span><div class="srow"><span class="sdur">'+fmSec(blockSpan(x.ex))+'</span>'+(e.cyc||e.seq?rhythm(R.list[x.ex]):'')+'</div>';
+    $("clab").textContent=first?"Hazırlan":"Gevşe";$("dir").innerHTML="";
+    const ps=e.pose||(first?(pos?pos[2]:"lie"):"");
+    $("pose").innerHTML=ps?poseSVG(ps):"";play.dataset.pose=ps?"1":"";
+    setDisc(.7,0,.6,EOUT,.5);
+    if(!first){play.style.setProperty("--rdur",x.dur+"s");const g=play.querySelector(".glow");g.style.animation="none";void g.offsetWidth;g.style.animation="";beep(392,.16);buzz([20,40,20])}
+  }else{
+    const prev=R.tl[i-1],blockStart=!prev||prev.k!=="phase",fast=R.fast[x.ex],L=x.lvl/100;
+    play.dataset.m="block";play.dataset.t=x.t;
+    if(isW(x))play.dataset.c="w";else if(x.t==="in"||x.t==="out")play.dataset.c="c";
+    if(R.hx!==x.ex){R.hx=x.ex;headFor(x);$("pose").innerHTML=e.pose?poseSVG(e.pose):"";play.dataset.pose=e.pose?"1":""}
+    $("clab").textContent=x.cmd;
+    const sb=x.sub||e.cue||"";if(R.sb!==sb){R.sb=sb;$("sub").textContent=sb}
+    const dr=x.dir||(isW(x)&&x.t!=="slow"?"up":"");
+    if(R.dr!==dr){R.dr=dr;$("dir").innerHTML=dr?'<svg viewBox="0 0 24 24" class="dr-'+dr+'">'+DIR[dr]+'</svg>':""}
+    if(x.t==="quick")setDisc(.74+.26*L,.45+.55*L,.12,ESNAP,.12);
+    else if(x.t==="sq")setDisc(.74+.26*L,.4+.6*L,x.ramp?x.dur:.28,x.ramp?"linear":EOUT,.28);
+    else if(x.t==="hold")setDisc(.74+.26*L,.4+.6*L,x.ramp?x.dur:.4,x.ramp?"linear":EOUT,.4);
+    else if(x.t==="slow")setDisc(.7,0,x.dur*.95,"cubic-bezier(.35,.05,.65,1)",x.dur*.95);
+    else if(x.t==="rel")setDisc(.7,0,Math.min(.45,x.dur*.8),"cubic-bezier(.2,.6,.3,1)",Math.min(.4,x.dur*.75));
+    else if(x.t==="in")setDisc(1,x.dir==="down"?.9:.8,x.dur,EBR,x.dur*.6);
+    else if(x.t==="out")setDisc(.7,.22,x.dur,EBR,x.dur);
+    // ses ve titreşim
+    const strong=x.t==="quick"||x.t==="sq"||(x.t==="hold"&&x.lvl>=50&&(blockStart||prev.t==="rel"||prev.t==="slow"||prev.lvl<x.lvl-20));
+    if(strong){if(fast){beep(780,.05);buzz(22)}else{beep(660,.14);if(x.dur>=1.5&&x.t!=="quick")tremor(x);else buzz(50)}}
+    else if(x.t==="hold"&&x.lvl>0&&x.dur>=1.5)tremor(x);
+    else if(x.t==="slow"||x.t==="rel"){if(!fast){beep(330,.1);buzz([20,40,20])}}
+    else if(x.t==="in")beep(440,.1);
+  }
+  if(x.k!=="phase"){R.sb=null;R.dr=null}
+  mainBtn();paint();
+}
+function tick(){
+  if(!R||R.paused||R.mode==="test")return;
+  const now=performance.now();R.elapsed+=(now-R.last)/1000;R.last=now;
+  const x=R.tl[R.idx];
+  if(R.elapsed>=x.dur){const over=Math.min(.25,R.elapsed-x.dur);goTo(R.idx+1);if(R&&R.tl){R.elapsed=over;paint()}return}
+  paint();
+}
+function ring(p){p=Math.max(0,Math.min(1,p));const a=$("arc");if(a)a.setAttribute("stroke-dashoffset",(100-p*100).toFixed(2));const d=$("dotw");if(d)d.style.transform="rotate("+(p*360).toFixed(1)+"deg)"}
+function paint(){
+  const x=R.tl[R.idx],pos=x.t0+R.elapsed,left=Math.max(0,R.total-pos);
+  $("pbar").style.width=(pos/R.total*100).toFixed(1)+"%";
+  const ls=Math.ceil(left-1e-6);if(ls!==R.ls){R.ls=ls;$("pleft").textContent=Math.floor(ls/60)+":"+String(ls%60).padStart(2,"0")+" kaldı"}
+  $("flow").style.transform="translateX("+(-pos*FPX).toFixed(1)+"px)";
+  let val,prog;
+  if(x.k==="phase"){val=Math.ceil(x.b1-pos-1e-6);prog=(pos-x.b0)/(x.b1-x.b0)}
+  else{val=Math.ceil(x.dur-R.elapsed-1e-6);prog=R.elapsed/x.dur;if(val<=3&&val>0&&R.lb!==val){R.lb=val;beep(520,.06)}}
+  ring(prog);
+  if(val!==R.shown){R.shown=val;$("big").textContent=Math.max(0,val)}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&R&&!R.paused)setPaused(true);if(!document.hidden&&R)keepAwake(true)});
+
+/* ---------- Tutuş testi ---------- */
+function startTest(){
+  unlockAudio();stopPlayer();closeSheet();
+  R={mode:"test",phase:"prep",t0:performance.now(),paused:false,shown:null,lb:null};
+  app.innerHTML=shell(true);wireTop();
+  $("bhelp").onclick=()=>{const was=R.paused;R.paused=true;const bg=openSheet('<div class="eyebrow">Tutuş testi</div><h3>Nasıl ölçülür?</h3><p>Sırt üstü yat. Tam güçle sık ve tut. Nefes almaya devam et. Tutuş zayıflayınca, nefesini tutmaya başlayınca ya da karnın, kalçan devreye girince Bırak\'a bas.</p><button class="go sm" id="hok">Anladım</button>',()=>{R.paused=was;R.t0=performance.now()-R.el*1000});bg.querySelector("#hok").onclick=()=>closeSheet(true)};
+  $("pname").textContent="Tutuş testi";$("pleft").textContent="En fazla 2 dk";
+  $("bmain").className="pmain";$("bmain").innerHTML="Bırak";
+  $("bmain").onclick=()=>{if(R.phase==="hold")endTest(Math.floor(R.el-3))};
+  $("peye").textContent="Hazırlan · Yatarak";$("cmd").textContent="Tam güçle sık";$("sub").textContent="Tutuş bozulunca Bırak'a bas.";$("clab").textContent="";
+  R.el=0;
+  R.timer=setInterval(()=>{
+    if(R.paused)return;R.el=(performance.now()-R.t0)/1000;const play=$("play");
+    if(R.el<3){const s=Math.ceil(3-R.el);if(R.lb!==s){R.lb=s;beep(520,.06);$("big").textContent=s}ring(R.el/3);return}
+    if(R.phase==="prep"){R.phase="hold";play.dataset.t="hold";play.dataset.m="block";play.dataset.c="w";play.style.setProperty("--scale",1);play.style.setProperty("--glow",1);play.style.setProperty("--tdur",".6s");
+      $("peye").textContent="Ölçülüyor";$("cmd").textContent="Sık ve tut";$("sub").textContent="Nefes almaya devam et. Karnı ve kalçayı sıkma.";$("clab").textContent="saniye";$("bmain").className="pmain hot";beep(660,.2);buzz(80)}
+    const h=R.el-3,s=Math.floor(h);ring((h%30)/30);$("pbar").style.width=Math.min(100,h/TEST_MAX*100)+"%";
+    if(s!==R.shown){R.shown=s;$("big").textContent=s}
+    if(h>=TEST_MAX)endTest(TEST_MAX);
+  },50);
+}
+function endTest(sec){
+  stopPlayer();beep(330,.3);
+  if(sec<1){home();return}
+  const prevBest=S.tests.length?Math.max(...S.tests.map(x=>x.s)):0;
+  S.tests.push({t:Date.now(),s:sec});saveLocal();
+  const rec=sec>prevBest&&prevBest>0;
+  app.innerHTML='<main class="wrap"><header class="top"><div class="brand d">Tutuş <i>testi</i></div></header>'+
+    '<section class="card"><div class="eyebrow">'+(rec?'Yeni rekor':prevBest?'En iyin '+prevBest+' sn':'İlk ölçüm')+'</div><div class="result">'+sec+' <small>sn</small></div>'+
+    '<p class="note">'+(rec?'Önceki en iyi sonucun '+prevBest+' saniyeydi.':'Kayıt edildi. Bir hafta sonra aynı pozisyonda tekrar ölç, grafikte farkı göreceksin.')+' Antrenmanda bu kadar uzun tutman gerekmiyor; test sadece takip için.</p>'+
+    '<button class="go" id="okay">Tamam</button></section></main>';
+  if(rec)confetti(150);
+  $("okay").onclick=()=>{home();publish()};
+}
+
+/* ---------- Bitiş ---------- */
+function finishRun(){
+  const m=R.mode,i=R.set,xk=R.extra,tot=R.total,play=$("play");stopPlayer();beep(523,.5);buzz([40,60,40]);
+  if(play){play.dataset.t="done";play.dataset.c="w";play.dataset.pose="";$("big").textContent="✓";$("cmd").textContent="Bitti";$("clab").textContent="";$("sub").textContent="";$("pose").innerHTML=""}
+  setTimeout(()=>afterRun(m,i,xk,tot),play?850:0);
+}
+function afterRun(m,i,xk,tot){
+  if(m==="single"){home();return}
+  const k=today(),now=Date.now();
+  if(m==="extra"){
+    const a=S.extras[k]||[];if(a.indexOf(xk)<0)a.push(xk);S.extras[k]=a;S.mins=(S.mins||0)+tot/60;saveLocal();
+    app.innerHTML='<main class="wrap"><header class="top"><div class="brand d">'+EXTRAS[xk].name+' <i>bitti</i></div></header><section class="card"><p class="note">Ek antrenman kaydedildi. Bunlar seviyeni etkilemez ama günü güzel tamamlar.</p><button class="go" id="okay">Tamam</button></section></main>';
+    confetti(60);$("okay").onclick=()=>{home();publish()};return;
+  }
+  if(m==="quick"){
+    const before=S.best||0;S.quick[k]=qn(k)+1;S.lvlSets+=.5;if(S.lvlDays.indexOf(k)<0)S.lvlDays.push(k);S.lastDone=now;S.mins=(S.mins||0)+tot/60;delete S.notice;bestStreak();saveLocal();
+    const tro=TROPHIES.filter(t=>t[1]>before&&t[1]<=S.best).pop();
+    app.innerHTML='<main class="wrap"><header class="top"><div class="brand d">Hızlı set <i>tamam</i></div><div class="flame">'+ic("flame")+streak()+' gün</div></header>'+trophyCard(tro)+
+      '<section class="card"><p class="note">Seri korundu, seviye ilerlemen yarım set arttı. Vaktin olunca tam seti de yapabilirsin.</p><button class="go" id="okay">Tamam</button></section></main>';
+    confetti(tro?160:70);$("okay").onclick=()=>{home();publish()};return;
+  }
+  app.innerHTML='<main class="wrap"><header class="top"><div class="brand d">Set '+(i+1)+' <i>bitti</i></div></header>'+
+    '<section class="card"><h2>Nasıl geçti?</h2><div class="fb">'+
+    '<button data-fb="ok">İyi geçti<span>Tutuşları sonuna kadar kaliteli yaptım, ağrı yok.</span></button>'+
+    '<button data-fb="hard">Zorlandım<span>Son tekrarlarda tutuş bozuldu ya da nefesimi tuttum.</span></button>'+
+    '<button data-fb="pain">Ağrı ya da rahatsızlık oldu<span>Program duraklatılır.</span></button>'+
+    '</div></section></main>';
+  app.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>record(i,b.dataset.fb,tot));
+  window.scrollTo(0,0);
+}
+function trophyCard(t){
+  return t?'<section class="card"><div class="troph" style="grid-template-columns:72px 1fr;align-items:center"><div class="tro win">'+ic("cup",t[2])+'</div><div><div class="eyebrow">Yeni kupa</div><p class="lvlup" style="color:'+t[2]+'">'+t[0]+'</p><p class="note">'+t[1]+' günlük seri tamam.</p></div></div></section>':'';
+}
+function record(i,fb,tot){
+  PICK=null;
+  const d=today(),now=Date.now();
+  const day=S.days[d]||[0,0,0];day[i]=now;S.days[d]=day;
+  S.total++;S.lvlSets++;if(S.lvlDays.indexOf(d)<0)S.lvlDays.push(d);
+  S.lastFb=fb;S.lastDone=now;S.mins=(S.mins||0)+(tot||0)/60;delete S.notice;
+  if(fb==="pain")S.paused=true;
+  let easeOn=false,easeOff=false;
+  if(fb==="hard"){S.hardRow=(S.hardRow||0)+1;S.okRow=0;if(S.hardRow>=2&&!S.ease){S.ease=true;easeOn=true}}
+  else if(fb==="ok"){S.okRow=(S.okRow||0)+1;S.hardRow=0;if(S.ease&&S.okRow>=2){S.ease=false;easeOff=true}}
+  else{S.hardRow=0;S.okRow=0}
+  let boostUp=false,boostDown=false;
+  if(fb==="ok"&&!S.ease){S.goodRow=(S.goodRow||0)+1;if(S.goodRow>=2&&(S.boost||0)<4){S.boost=(S.boost||0)+1;S.goodRow=0;boostUp=true}}
+  else if(fb==="hard"){S.goodRow=0;if((S.boost||0)>0){S.boost--;boostDown=true}}
+  const before=S.best||0;bestStreak();
+  const newTro=TROPHIES.filter(t=>t[1]>before&&t[1]<=S.best).pop();
+  let up=false;
+  if(fb==="ok"&&!S.ease&&S.level<12&&S.lvlSets>=needSets()&&new Set(S.lvlDays).size>=NEED_DAYS){S.level++;S.lvlSets=0;S.lvlDays=[];S.boost=0;S.goodRow=0;boostUp=false;up=true}
+  saveLocal();
+  const newMoves=up?ORDER.filter(id=>EX[id].unlock===S.level):[];
+  let body;
+  if(fb==="pain")body='<section class="card warn"><h2>Bugünlük bırak</h2><p class="note">Ağrı, yanlış kası sıktığını ya da kasın fazla gergin olduğunu gösterebilir. Geçene kadar ara ver. Sürerse üroloji uzmanına ya da pelvik taban fizyoterapistine görün.</p></section><button class="go" id="okay">Tamam</button>';
+  else{
+    const more=i<daily()-1;
+    body=trophyCard(newTro)+
+      (up?'<section class="card"><div class="eyebrow">Seviye atladın</div><p class="lvlup">Seviye '+S.level+' · '+LNAMES[S.level-1]+'</p><p class="note">'+(newMoves.length?'Yeni '+(newMoves.length>1?'hareketler':'hareket')+' açıldı: '+newMoves.map(id=>'<b>'+EX[id].name+'</b>').join(' ve ')+'. '+EX[newMoves[0]].how:(S.level===8?'Akşam setini artık ayakta yapacaksın.':'Tutuşlar uzuyor, tekrarlar artıyor.'))+'</p></section>':'')+
+      (boostUp?'<section class="card"><div class="eyebrow">Bir kademe zorlaştı</div><p class="note">İki set iyi geçti. Sıradaki setlerde '+(S.mode==="tempo"?'gevşeme biraz kısalıyor, tekrarlar artıyor.':'tutuşlar 1 sn uzuyor.')+' Yönü Bugün ekranından değiştirebilirsin.</p></section>':'')+
+      (boostDown?'<section class="card"><p class="note">Zorlandığın için bir kademe geri indim.</p></section>':'')+
+      (easeOn?'<section class="card" style="border-color:var(--cool-deep)"><div class="eyebrow">Kolay moda geçtim</div><p class="note">İki settir zorlanıyorsun. Bu seviyenin tutuşlarını %20 kısalttım. İki kez "iyi geçti" dersen normal sürelere dönersin. Kolay modda seviye atlanmaz.</p></section>':'')+
+      (easeOff?'<section class="card"><div class="eyebrow">Normal süreler geri geldi</div><p class="note">İki set üst üste iyi geçti. Kolay mod kapandı.</p></section>':'')+
+      (!up&&!easeOn&&fb==="hard"?'<section class="card"><p class="note">Set sayıldı. Seviye atlamak için son setin "iyi geçti" olması gerekiyor. Bir kez daha zorlanırsan tutuşları biraz kısaltacağım.</p></section>':'')+
+      (more?'<section class="card"><h2>'+(i+2)+'. sete şimdi geçeyim mi?</h2><p class="note">Önerim <b>hayır</b>. Setleri '+(daily()===3?'sabah, öğlen ve akşama':'sabah ve akşama')+' yaymak arka arkaya yapmaktan daha etkili. <b>'+hhmm(now+GAP_MS)+'</b> sonrası uygun.</p><button class="go" id="okay">Sonra yaparım</button><button class="go soft" id="now">Şimdi geç</button></section>':
+      '<section class="card"><h2>Bugün tamam</h2><p class="note">'+(daily()===3?'Üç':'İki')+' seti de bitirdin. İstersen akşam Pelvik Esneme ile kapat. Yarın sabah görüşürüz.</p><button class="go" id="okay">Tamam</button></section>');
+  }
+  app.innerHTML='<main class="wrap"><header class="top"><div class="brand d">Set '+(i+1)+' <i>kaydedildi</i></div><div class="flame">'+ic("flame")+streak()+' gün</div></header>'+body+'</main>';
+  if(fb!=="pain")confetti(up||newTro?180:80);
+  $("okay").onclick=()=>{home();publish()};
+  const nb=$("now");if(nb)nb.onclick=()=>startRun("set",setList(),{set:i+1,pos:POSOPTS[recPos(S.level,i+1)]});
+  window.scrollTo(0,0);
+}
+home();
+/*APP-END*/
+</script></body></html>

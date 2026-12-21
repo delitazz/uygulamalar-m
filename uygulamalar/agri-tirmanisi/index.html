@@ -1,0 +1,2443 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="../../shared/app-shell.js" data-app="agri-tirmanisi" data-db="true"></script></head><body>
+<title>Ağrı Tırmanışı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-bleed canvas climbing wall; HUD pinned top inside safe-area; route profile on the right edge; menus as bottom sheets; consumables bottom bar; camp panel at bottom */
+:root{
+  --night:#0f1722;
+  --panel:rgba(13,20,31,.9);
+  --line:rgba(244,239,228,.16);
+  --chalk:#f4efe4;
+  --muted:#a6b0bd;
+  --rope:#ff7a2f;
+  --ice:#a8ddf0;
+  --gold:#f2c230;
+  --good:#8fd68a;
+  --danger:#ff5340;
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --body:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{
+  background:var(--night);color:var(--chalk);font-family:var(--body);
+  overflow:hidden;overscroll-behavior:none;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+
+#hud{
+  position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none;
+  padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+  padding-bottom:18px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:calc(max(16px,env(safe-area-inset-right,0px)) + 40px);
+  display:flex;align-items:flex-start;gap:16px;
+  background:linear-gradient(to bottom,rgba(8,13,22,.66),rgba(8,13,22,0));
+}
+.alt{font-family:var(--display);font-weight:900;font-size:46px;line-height:.86;letter-spacing:.01em;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.alt .unit{font-size:22px;font-weight:800;margin-left:3px;color:var(--rope)}
+.zone{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.85;margin-top:6px}
+.clock{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.meters{flex:1;min-width:0;max-width:240px;display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.mlabel{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.mlabel span:last-child{letter-spacing:.02em}
+.track{display:block;height:9px;border-radius:5px;background:rgba(244,239,228,.18);overflow:hidden;margin-top:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.track i{display:block;height:100%;background:var(--chalk);transform-origin:left center;transition:background .2s}
+#stBar.low{background:var(--danger);animation:pulse .6s ease-in-out infinite alternate}
+.o2 span:last-child{color:var(--ice)}
+.lvrow span:last-child{color:var(--gold)}
+#ropeTxt.over{color:var(--danger)}
+@keyframes pulse{to{opacity:.45}}
+
+#profile{
+  position:fixed;z-index:4;pointer-events:none;width:30px;
+  right:calc(env(safe-area-inset-right,0px) + 10px);
+  top:calc(env(safe-area-inset-top,0px) + 140px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 80px);
+}
+#profile .ptrack{position:absolute;right:6px;top:0;bottom:0;width:2px;background:rgba(244,239,228,.35);border-radius:2px}
+#profile .pm{position:absolute;right:0;transform:translateY(50%);display:flex;align-items:center;gap:3px;font-family:var(--display);font-weight:800;font-size:10px;color:rgba(244,239,228,.75);font-variant-numeric:tabular-nums;white-space:nowrap}
+#profile .pm::after{content:"";width:14px;height:2px;background:rgba(244,239,228,.7)}
+#profile .pm.top{color:var(--chalk)}
+#pdot{position:absolute;right:1px;width:12px;height:12px;border-radius:50%;background:var(--rope);transform:translateY(50%);box-shadow:0 0 0 3px rgba(255,122,47,.3)}
+
+#toast{
+  position:fixed;z-index:12;left:50%;top:calc(env(safe-area-inset-top,0px) + 136px);
+  transform:translate(-50%,-6px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+  font-size:13px;font-weight:500;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.gold{border-color:var(--gold);color:var(--gold)}
+#toast.bad{border-color:var(--danger)}
+#hint{
+  position:fixed;z-index:4;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 74px);
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;pointer-events:none;white-space:nowrap
+}
+
+#controls{
+  position:fixed;z-index:5;left:0;right:0;bottom:0;pointer-events:none;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:8px;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#controls .grp{display:flex;gap:8px}
+.cbtn{
+  pointer-events:auto;appearance:none;display:flex;align-items:center;gap:7px;height:46px;padding:0 15px 0 11px;
+  border-radius:23px;background:var(--panel);border:1px solid var(--line);color:var(--chalk);
+  font:inherit;font-weight:600;font-size:13px;cursor:pointer;touch-action:manipulation
+}
+.cbtn svg{width:20px;height:20px;flex:none}
+.cbtn b{font-family:var(--display);font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.cbtn:disabled{opacity:.4;cursor:not-allowed}
+.cbtn:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+
+.sheet,.campbar{
+  position:fixed;z-index:10;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;
+  overflow-y:auto;overscroll-behavior:contain;
+  background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;
+  padding-top:20px;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
+  padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:11px;
+}
+.sheet{max-height:calc(100% - env(safe-area-inset-top,0px) - 16px);animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.campbar{max-height:52%;padding-top:14px;gap:8px}
+@keyframes rise{from{transform:translateY(24px);opacity:.4}}
+.eyebrow{margin:0;font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--rope);font-variant-numeric:tabular-nums}
+.sheet h1,.sheet h2,.campbar h2{margin:0;font-family:var(--display);font-weight:900;line-height:.9;letter-spacing:.005em;text-wrap:balance}
+.sheet h1{font-size:50px}
+.sheet h2{font-size:44px}
+.campbar h2{font-size:32px}
+.sheet h3{margin:6px 0 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lede,.msg{margin:0;font-size:15px;line-height:1.45;max-width:46ch}
+.tip{margin:0;font-size:13px;line-height:1.4;color:var(--ice)}
+.note{margin:0;font-size:12px;line-height:1.4;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  appearance:none;border:0;cursor:pointer;font:inherit;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.04em;
+  min-height:52px;padding:0 22px;border-radius:12px;flex:1 1 160px;transition:transform .12s,filter .12s;touch-action:manipulation
+}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.opt:focus-visible,.lvl:focus-visible,.tog:focus-visible,.step button:focus-visible,.back:focus-visible,.me:focus-visible,.cact:focus-visible,.sw:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.btn.primary{background:var(--rope);color:#1b0f06}
+.btn.ghost{background:transparent;color:var(--chalk);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:disabled{opacity:.38;cursor:not-allowed}
+.back{appearance:none;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:2px 0;cursor:pointer;align-self:flex-start}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.money{font-family:var(--display);font-weight:900;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.me{appearance:none;font:inherit;color:var(--chalk);background:rgba(242,194,48,.07);border:1.5px solid rgba(242,194,48,.35);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;touch-action:manipulation}
+.me .lv{font-family:var(--display);font-weight:900;font-size:38px;line-height:1;color:var(--gold);min-width:26px;text-align:center}
+.me .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.me .t b{font-size:15px;font-weight:600}
+.me .t small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.me .track{margin-top:2px;height:6px}
+.me .track i{background:var(--gold)}
+.badge{display:inline-block;background:var(--gold);color:#1b1406;border-radius:999px;font-size:11px;font-weight:600;padding:1px 7px;margin-left:6px;vertical-align:1px}
+
+.levels{display:flex;flex-direction:column;gap:8px}
+.lvl{appearance:none;font:inherit;color:var(--chalk);background:rgba(244,239,228,.04);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;touch-action:manipulation}
+.lvl:not(:disabled):hover{border-color:var(--rope)}
+.lvl .num{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;color:var(--rope);min-width:22px;text-align:center}
+.lvl .t{flex:1;min-width:0}
+.lvl .t b{display:block;font-size:15px;font-weight:600}
+.lvl .t small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.lvl .r{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lvl .r.ok{color:var(--ice)}
+.lvl .r.top{color:var(--gold)}
+.lvl:disabled .num{color:var(--muted)}
+.lvl.resume{border-color:var(--rope);background:rgba(255,122,47,.12)}
+.lvl.mode .num{color:var(--ice)}
+.data{margin:0;font-size:12px;color:var(--muted);line-height:1.45;border-top:1px solid var(--line);padding-top:10px}
+.data b{color:var(--chalk);font-weight:600;font-variant-numeric:tabular-nums}
+
+.loadbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.loadbox .mlabel{font-size:12px}
+.loadbox .mlabel span:last-child{font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:.02em}
+#gBar{background:var(--ice)}
+#gBar.warn{background:var(--rope)}
+#gBar.heavy{background:var(--danger)}
+#pXpBar{background:var(--gold)}
+.effect{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.missions{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.missions li::before{content:"◆";color:var(--gold);font-size:9px;margin-right:8px;vertical-align:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{appearance:none;font:inherit;color:var(--chalk);background:rgba(244,239,228,.04);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;touch-action:manipulation}
+.opt b{font-family:var(--display);font-weight:800;font-size:18px;line-height:1}
+.opt small{color:var(--muted);font-size:11.5px;line-height:1.3}
+.opt .kg{font-variant-numeric:tabular-nums}
+.opt .buy{color:var(--gold);font-weight:600;font-size:12px}
+.opt .lock{color:var(--muted);font-weight:600;font-size:12px}
+.opt[aria-pressed="true"]{border-color:var(--rope);background:rgba(255,122,47,.13)}
+.opt.shop{border-style:dashed}
+.items{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.item .txt{flex:1;min-width:0}
+.item .nm{font-size:14px;font-weight:600}
+.item .kg{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.item small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-top:2px}
+.step{display:flex;align-items:center;gap:2px}
+.step button,.tog{appearance:none;font:inherit;border:1.5px solid var(--line);background:transparent;color:var(--chalk);border-radius:10px;min-width:38px;height:38px;font-size:18px;cursor:pointer;touch-action:manipulation}
+.step output{min-width:24px;text-align:center;font-family:var(--display);font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.tog{font-size:13px;font-weight:600;padding:0 12px;min-width:76px;white-space:nowrap}
+.tog[aria-pressed="true"]{background:var(--rope);color:#1b0f06;border-color:var(--rope)}
+.tog.buy{border-color:var(--gold);color:var(--gold)}
+.pips{display:flex;gap:4px;margin-top:5px}
+.pips i{width:16px;height:6px;border-radius:3px;background:rgba(244,239,228,.18)}
+.pips i.on{background:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stats dt{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stats dd{margin:4px 0 0;font-family:var(--display);font-weight:900;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.rewards{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px}
+.rewards li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:13.5px;border-top:1px solid var(--line)}
+.rewards li:first-child{border-top:0}
+.rewards li b{color:var(--gold);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rewards li.miss{color:var(--muted)}
+.rewards li.miss b{color:var(--muted);font-weight:400}
+.rewards li.up{color:var(--gold)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.bdg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--muted);line-height:1.3;min-width:0}
+.bdg b{display:block;font-size:13px;color:var(--chalk);font-weight:600}
+.bdg.on{border-color:rgba(242,194,48,.5);background:rgba(242,194,48,.08)}
+.bdg.on b{color:var(--gold)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{appearance:none;font:inherit;color:var(--chalk);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px}
+.sw i{width:22px;height:22px;border-radius:7px;display:block}
+.sw small{color:var(--gold);font-size:11.5px}
+.sw[aria-pressed="true"]{border-color:var(--rope);background:rgba(255,122,47,.13)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.chip.on{border-color:var(--good);color:var(--good)}
+.cactions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cact{appearance:none;font:inherit;color:var(--chalk);background:rgba(244,239,228,.05);border:1.5px solid var(--line);border-radius:12px;min-height:46px;padding:6px 10px;font-weight:600;font-size:13.5px;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;touch-action:manipulation}
+.cact small{font-weight:400;color:var(--muted);font-size:11.5px}
+.cact.main{background:var(--rope);color:#1b0f06;border-color:var(--rope)}
+.cact.main small{color:#3a1d0c}
+.cbtn.icon{padding:0 13px}
+#cCancel{flex:none}
+#holdOv{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(8,13,22,.6);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.holdbox{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:320px}
+.holdtitle{margin:0;font-family:var(--display);font-weight:900;font-size:52px;line-height:.9}
+.holdbox .btn{flex:none;width:220px}
+.holdbox small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.warnTxt{color:var(--danger)}
+.key,.desk{display:none}
+.key{font:600 11px var(--body);color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;margin-left:2px;line-height:1.3}
+@media (hover:hover) and (pointer:fine){.key{display:inline-block}.desk{display:block}}
+.verline{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.verbtn{appearance:none;font:inherit;background:transparent;border:1.5px solid var(--line);color:var(--chalk);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.verbtn:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.verbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--rope)}
+.vtag{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.06em;color:var(--muted);font-variant-numeric:tabular-nums}
+.changelog{display:flex;flex-direction:column;gap:14px}
+.rel{border-left:2px solid var(--line);padding-left:12px;display:flex;flex-direction:column;gap:5px}
+.rel.cur{border-left-color:var(--rope)}
+.rel header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rel header b{font-family:var(--display);font-weight:900;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.rel.cur header b{color:var(--rope)}
+.rel header span{font-size:12px;color:var(--muted)}
+.rel header em{font-style:normal;font-size:13px;font-weight:600}
+.rel ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.4;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}#stBar.low{animation:none}#toast{transition:none}}
+@media (max-height:640px){.sheet h1{font-size:40px}}
+@media (max-width:360px){.seg{grid-template-columns:1fr}}
+</style>
+
+<canvas id="game" aria-label="Tırmanış duvarı. Tutamaklara dokunarak veya yön tuşlarıyla tırman."></canvas>
+
+<header id="hud">
+  <div>
+    <div class="alt"><span id="altNum">2.200</span><span class="unit">m</span></div>
+    <div class="zone" id="zone">Etap 1 · Moren yamaç</div>
+    <div class="clock" id="clock">07:00</div>
+  </div>
+  <div class="meters">
+    <div>
+      <div class="mlabel"><span>Güç</span><span id="stNum">100</span></div>
+      <div class="track"><i id="stBar"></i></div>
+    </div>
+    <div class="mlabel o2"><span>Oksijen</span><span id="o2">%76</span></div>
+    <div class="mlabel"><span>İp</span><span id="ropeTxt">0 / 40 m</span></div>
+    <div class="mlabel lvrow"><span>Seviye</span><span id="lvTxt">1</span></div>
+  </div>
+</header>
+
+<div id="profile" aria-hidden="true"><div class="ptrack"></div><span id="pdot"></span></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="hint" hidden>Turuncu halkalı tutamağa dokun</div>
+<div id="holdOv" hidden>
+  <div class="holdbox">
+    <p class="holdtitle">Duraklatıldı</p>
+    <button class="btn primary" id="holdGo">Devam et</button>
+    <small>Süre durdu, ilerlemen kaydedildi. Ekrana dokunarak da devam edebilirsin.</small>
+  </div>
+</div>
+
+<div id="controls" hidden>
+  <div class="grp">
+    <button class="cbtn" id="useWater" aria-label="Su iç, artı 30 güç">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3z" fill="#a8ddf0" opacity=".9"/><path d="M9 3h6" stroke="#f4efe4" stroke-width="2" stroke-linecap="round"/><path d="M8 13h8v7H8z" fill="#4a90b8"/></svg>
+      Su <b id="nWater">1</b><kbd class="key">1</kbd>
+    </button>
+    <button class="cbtn" id="useBar" aria-label="Enerji barı ye, artı 15 güç">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="8" rx="2" fill="#e0ba80"/><path d="M7 8v8M17 8v8" stroke="#7b4b2c" stroke-width="1.6"/></svg>
+      Bar <b id="nBar">2</b><kbd class="key">2</kbd>
+    </button>
+  </div>
+  <div class="grp">
+  <button class="cbtn icon" id="btnHold" aria-label="Duraklat">
+    <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#f4efe4"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#f4efe4"/></svg><kbd class="key">P</kbd>
+  </button>
+  <button class="cbtn" id="btnPause" aria-label="Menü">
+    <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="2.4" rx="1.2" fill="#f4efe4"/><rect x="4" y="11" width="16" height="2.4" rx="1.2" fill="#f4efe4"/><rect x="4" y="16" width="16" height="2.4" rx="1.2" fill="#f4efe4"/></svg>
+    Menü<kbd class="key">Esc</kbd>
+  </button>
+  </div>
+</div>
+
+<!-- Ana menü -->
+<section id="menu" class="sheet" aria-labelledby="t-menu">
+  <p class="eyebrow">ZİRVE YOLU</p>
+  <h1 id="t-menu">Ağrı Tırmanışı</h1>
+  <button class="me" id="meCard">
+    <span class="lv" id="mLv">1</span>
+    <span class="t"><b id="mTitle">Seviye 1 dağcı</b><span class="track"><i id="mXp"></i></span><small id="mXpTxt">0 / 120 XP</small></span>
+    <span class="money" id="mMoney">150 ₺</span>
+  </button>
+  <button class="lvl resume" id="resumeCard" hidden>
+    <span class="num">↑</span>
+    <span class="t"><b>Yarım kalan tırmanış</b><small id="resumeTxt"></small></span>
+    <span class="r ok">Devam et</span>
+  </button>
+  <h3>Dağlar</h3>
+  <div class="levels" id="mountains"></div>
+  <h3>Modlar</h3>
+  <div class="levels" id="modes"></div>
+  <p class="note">Turuncu halkalı tutamağa dokun. Gri halkalı plakalı tutamak istasyondur: ipin oraya bağlanır. Etap aralarında kampta çadır kurup yemek pişirirsin. Oyun sırasında sağ alttaki Menü ile buraya dönersin.</p>
+  <p class="note desk">Bilgisayarda: yön tuşları ya da W A S D ile tırman, 1 su iç, 2 bar ye, P ya da boşluk duraklat, Esc menü. Kampta boşluk tuşu dokunma yerine geçer.</p>
+  <p class="data" id="dataLine"></p>
+  <div class="verline">
+    <span class="vtag" id="verTag">SÜRÜM</span>
+    <button class="verbtn" id="newsBtn"><span class="dot" id="newsDot" hidden></span>Yenilikler</button>
+  </div>
+</section>
+
+<!-- Sürüm notları -->
+<section id="news" class="sheet" hidden aria-labelledby="t-news">
+  <button class="back" id="newsBack">‹ Menü</button>
+  <p class="eyebrow" id="newsEyebrow">SÜRÜM NOTLARI</p>
+  <h2 id="t-news">Yenilikler</h2>
+  <div class="changelog" id="changelog"></div>
+</section>
+
+<!-- Dağ: etaplar -->
+<section id="mtn" class="sheet" hidden aria-labelledby="t-mtn">
+  <button class="back" id="mtnBack">‹ Menü</button>
+  <p class="eyebrow" id="mtnEyebrow"></p>
+  <h2 id="t-mtn">Dağ</h2>
+  <p class="tip" id="mtnTip"></p>
+  <div class="levels" id="etaps"></div>
+</section>
+
+<!-- Dağcı / yetenekler -->
+<section id="prof" class="sheet" hidden aria-labelledby="t-prof">
+  <div class="topline"><button class="back" id="profBack">‹ Menü</button><span class="money" id="pMoney">150 ₺</span></div>
+  <p class="eyebrow">DAĞCI</p>
+  <h2 id="t-prof">Seviye 1</h2>
+  <div class="loadbox">
+    <div class="mlabel"><span>Deneyim</span><span id="pXp">0 / 120 XP</span></div>
+    <div class="track"><i id="pXpBar"></i></div>
+    <p class="effect" id="pSp"></p>
+  </div>
+  <h3>Yetenekler</h3>
+  <div class="items" id="pSkills"></div>
+  <p class="note">Her seviyede 1 yetenek puanı kazanırsın. Her yetenek en fazla 5 olur.</p>
+  <h3>Kıyafet rengi</h3>
+  <div class="swatches" id="pOutfits"></div>
+  <h3 id="pBadgeTitle">Başarımlar</h3>
+  <div class="badges" id="pBadges"></div>
+</section>
+
+<!-- Çanta + mağaza -->
+<section id="gear" class="sheet" hidden aria-labelledby="t-gear">
+  <div class="topline"><button class="back" id="gearBack">‹ Geri</button><span class="money" id="gMoney">150 ₺</span></div>
+  <p class="eyebrow" id="gEyebrow">ETAP 1</p>
+  <h2 id="t-gear">Çantanı hazırla</h2>
+  <p class="tip" id="gTip"></p>
+  <p class="note" id="gCarry" hidden></p>
+  <h3 id="gMisTitle">Görevler</h3>
+  <ul class="missions" id="gMissions"></ul>
+  <div class="loadbox">
+    <div class="mlabel"><span>Toplam yük</span><span id="gKg">0 kg</span></div>
+    <div class="track"><i id="gBar"></i></div>
+    <p class="effect" id="gEffect"></p>
+  </div>
+  <h3>Çanta</h3>
+  <div class="seg two" id="gBag"></div>
+  <h3>İp</h3>
+  <div class="seg" id="gRope"></div>
+  <p class="note">Dinamik ip metre başına 60 gram. Son istasyonun ip boyu kadar üstündeyken düşersen ip seni tutar.</p>
+  <h3>Ayakkabı</h3>
+  <div class="opts" id="gShoe"></div>
+  <h3>Su ve enerji</h3>
+  <div class="items" id="gSupply"></div>
+  <h3>Tırmanış ekipmanı</h3>
+  <div class="items" id="gClimb"></div>
+  <h3 id="gCampTitle">Kamp için</h3>
+  <p class="note" id="gCampNote"></p>
+  <div class="items" id="gCamp"></div>
+  <p class="note" id="gCost"></p>
+  <button class="btn ghost" id="gTrim" hidden>Paranın yettiği kadarını al</button>
+  <button class="btn primary" id="gGo">Başla</button>
+</section>
+
+<!-- Mola -->
+<section id="pause" class="sheet" hidden aria-labelledby="t-pause">
+  <p class="eyebrow" id="pEyebrow">ETAP 1</p>
+  <h2 id="t-pause">Mola</h2>
+  <p class="note">İlerlemen kaydedildi. Menüye dönsen de buradan devam edebilirsin.</p>
+  <div class="row">
+    <button id="pResume" class="btn primary">Devam et</button>
+    <button id="pRestart" class="btn ghost">Baştan al</button>
+    <button id="pMenu" class="btn ghost">Menü</button>
+  </div>
+</section>
+
+<!-- Düşüş -->
+<section id="down" class="sheet" hidden aria-labelledby="t-down">
+  <p class="eyebrow" id="downAlt">4.012 M</p>
+  <h2 id="t-down">Düştün</h2>
+  <p class="msg" id="downMsg"></p>
+  <p class="note" id="downGain"></p>
+  <div class="row">
+    <button id="dRetry" class="btn primary">Yeniden dene</button>
+    <button id="dGear" class="btn ghost">Çantayı değiştir</button>
+    <button id="dMenu" class="btn ghost">Menü</button>
+  </div>
+</section>
+
+<!-- Etap bitti / zirve -->
+<section id="done" class="sheet" hidden aria-labelledby="t-done">
+  <p class="eyebrow" id="doneEyebrow"></p>
+  <h2 id="t-done">Etap tamam</h2>
+  <dl class="stats">
+    <div><dt>Süre</dt><dd id="wTime">0:00</dd></div>
+    <div><dt>Hamle</dt><dd id="wMoves">0</dd></div>
+    <div><dt>Düşüş</dt><dd id="wFalls">0</dd></div>
+  </dl>
+  <ul class="rewards" id="wRewards"></ul>
+  <p class="note" id="wBest"></p>
+  <div class="row">
+    <button id="wNext" class="btn primary">Kampa gir</button>
+    <button id="wMenu" class="btn ghost">Menü</button>
+  </div>
+</section>
+
+<!-- Kamp -->
+<div id="campBar" class="campbar" hidden>
+  <div class="topline">
+    <div><p class="eyebrow" id="cEyebrow">KAMP I · 3.200 M</p><h2 id="cTitle">Kamp gecesi</h2></div>
+    <span class="money" id="cClock">18:40</span>
+  </div>
+  <p class="note" id="cMsg"></p>
+  <div class="chips" id="cChips"></div>
+  <div class="cactions" id="cActions"></div>
+  <button class="btn ghost" id="cCancel" hidden>Vazgeç</button>
+</div>
+
+<script>
+(() => {
+document.documentElement.lang = 'tr';
+const $ = id => document.getElementById(id);
+const cv = $('game'), ctx = cv.getContext('2d');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   VERSION + CHANGELOG (newest first; bump on every change)
+   ========================================================= */
+const VERSION = '2.0';
+const CHANGELOG = [
+  { v: '2.0', date: '25 Ekim 2026', title: 'Kamp ekranı düzeltmesi', notes: [
+    'Kamp sahnesi artık alttaki panelin üstünde: çadır, kazıklar, ateş ve dağcı görünüyor.',
+    'Bir iş yaparken panel küçülüyor, yalnızca talimat ve Vazgeç düğmesi kalıyor.',
+    'Kazıklara dokunmak daha kolay; en yakın kazık sayılıyor.',
+    'Kampta üstteki yükseklik ve güç göstergesi gizleniyor.',
+    'Vazgeç düğmesi: yarım kalan işten çık; odun ve yiyecek geri gelir.',
+  ] },
+  { v: '1.9', date: '23 Ekim 2026', title: 'Duraklatma ve para uyarısı', notes: [
+    'Oyun sırasında sağ altta Duraklat düğmesi; bilgisayarda P ya da boşluk tuşu.',
+    'Duraklatınca süre ve yorgunluk durur; ekrana dokununca devam eder.',
+    'Para yetmeyince Başla düğmesi neden basılmadığını söylüyor.',
+    '"Paranın yettiği kadarını al" düğmesi çantayı paranla uyumlu hale getiriyor.',
+  ] },
+  { v: '1.8', date: '23 Ekim 2026', title: 'Klavye kısayolları', notes: [
+    'Bilgisayarda 1 tuşu su içer, 2 tuşu enerji barı yer.',
+    'Su, Bar ve Menü düğmelerinde tuşları gösteren etiketler (yalnızca bilgisayarda).',
+    'Menüde bilgisayar kontrollerinin kısa listesi.',
+  ] },
+  { v: '1.7', date: '23 Ekim 2026', title: 'Sürüm notları', notes: [
+    'Menünün altına sürüm numarası ve bu Yenilikler sayfası eklendi.',
+    'Yeni sürüm çıktığında oyun açılışta haber veriyor.',
+  ] },
+  { v: '1.6', date: '21 Ekim 2026', title: 'Yedi dağ ve kamp hayatı', notes: [
+    'Yeni dağlar: Erciyes, Kaçkar, Kilimanjaro, Elbrus, Aconcagua, Everest.',
+    'Kampta çadır kurma, ateş yakma, kar eritme, yemek pişirme ve uyuma.',
+    'Gece-gündüz döngüsü, kafa lambası ve fırtına.',
+    'Sonsuz duvar ve günün rotası modları.',
+    'Eldiven, ekspres seti, çadır, tulum, ocak ve yiyecekler; 14 başarım; kıyafet renkleri.',
+  ] },
+  { v: '1.5', date: '21 Ekim 2026', title: 'Hesaba kayıt', notes: [
+    'İlerleme hesabına kaydediliyor; uygulamayı kapatsan da kaldığın yerden devam.',
+    'Menüde "Yarım kalan tırmanış" kartı.',
+  ] },
+  { v: '1.4', date: '21 Ekim 2026', title: 'Menü ve istasyonlar', notes: [
+    'Oyun sırasında sağ altta Menü düğmesi.',
+    'İstasyonların ne olduğunu anlatan ipucu.',
+  ] },
+  { v: '1.3', date: '21 Ekim 2026', title: 'Seviye, mağaza ve olaylar', notes: [
+    'Dağcı seviyesi, XP ve beş yetenek.',
+    'Para, ekipman mağazası ve etap görevleri.',
+    'Rüzgâr, sis, çığ, gevşek tutamak, obsidyen ve erzak çantası.',
+    'Her etapta yeni, rastgele rota.',
+  ] },
+  { v: '1.2', date: '21 Ekim 2026', title: 'Takılma düzeltmesi', notes: [
+    'Yukarı yolu olmayan tutamaklar kaldırıldı; her tutamaktan çıkış var.',
+  ] },
+  { v: '1.1', date: '21 Ekim 2026', title: 'Etaplar ve çanta', notes: [
+    'Üç etap: Kamp I, Kamp II, zirve.',
+    'İp boyu, ayakkabı ve çanta içeriği; ağırlık sistemi.',
+    'Tek dokunuş düzeltmesi: hareket sırasında dokunuş sıraya alınıyor.',
+  ] },
+  { v: '1.0', date: '21 Ekim 2026', title: 'İlk sürüm', notes: [
+    'Ağrı Dağı\'nda 2.200 m\'den 5.137 m\'ye tutamak tutamak tırmanış.',
+    'Güç, oksijen ve düşen taşlar.',
+  ] },
+];
+
+/* =========================================================
+   WORLD DATA
+   ========================================================= */
+const LW = 400, ETAP_PX = 4000, REACH = 150;
+const MIX = {
+  easy:  [['jug', .6], ['crimp', .25], ['sloper', .15]],
+  rock:  [['jug', .4], ['crimp', .4], ['sloper', .2]],
+  hard:  [['jug', .25], ['crimp', .45], ['sloper', .3]],
+  mixed: [['jug', .3], ['crimp', .35], ['ice', .35]],
+  ice:   [['jug', .15], ['crimp', .3], ['ice', .55]],
+};
+const MOUNTAINS = [
+  { id: 'agri', name: 'Ağrı Dağı', where: 'Ağrı · Türkiye', top: 5137, lvl: 1, rock: [118, 100, 78], rock2: [64, 58, 60], snow: 4200,
+    near: { name: 'Küçük Ağrı', alt: 3896 }, haz: { rock: 1, wind: 1, fog: 1, av: true, storm: false, loose: .1 },
+    tip: 'Türkiye\'nin en yüksek dağı. Volkanik kaya, üstte buzul.',
+    zones: [[2200, 'Moren yamaç', 'easy'], [3200, 'Volkanik kayalar', 'rock'], [4200, 'Kar hattı', 'mixed'], [4800, 'Zirve buzulu', 'ice']],
+    etaps: [
+      { from: 2200, to: 3200, start: 'Başlangıç', end: 'Kamp I', reward: 120, par: 240, tip: 'Kaya ağırlıklı, buz yok. Tırmanış ayakkabısı çok işe yarar. Ara sıra rüzgâr çıkar.' },
+      { from: 3200, to: 4200, start: 'Kamp I', end: 'Kamp II', reward: 180, par: 270, tip: 'Taş düşmesi sık, sis çökebilir. Kask al; istasyonlar arası uzun.' },
+      { from: 4200, to: 5137, start: 'Kamp II', end: 'Zirve', reward: 300, par: 300, tip: 'Buz, soğuk, ince hava ve çığ. Krampon, kazma ve mont öneririm.' },
+    ] },
+  { id: 'erciyes', name: 'Erciyes', where: 'Kayseri · Türkiye', top: 3917, lvl: 3, rock: [104, 88, 82], rock2: [78, 70, 72], snow: 3000,
+    near: null, haz: { rock: 1.1, wind: 1.6, fog: .5, av: true, storm: true, loose: .14 },
+    tip: 'Sönmüş volkan. Rüzgârı serttir, kışın her yer buz.',
+    zones: [[2150, 'Lav sırtları', 'easy'], [2800, 'Kar hattı', 'mixed'], [3400, 'Zirve kayalıkları', 'hard']],
+    etaps: [
+      { from: 2150, to: 3000, start: 'Tekir Yaylası', end: 'Yüksek kamp', reward: 160, par: 240, tip: 'Sert rüzgâr. Kulpları kolla, kask al.' },
+      { from: 3000, to: 3917, start: 'Yüksek kamp', end: 'Zirve', reward: 280, par: 270, tip: 'Buzlu ve gevşek kaya. Krampon ve eldiven.' },
+    ] },
+  { id: 'kackar', name: 'Kaçkar', where: 'Rize · Türkiye', top: 3937, lvl: 4, rock: [134, 134, 130], rock2: [108, 110, 114], snow: 3400,
+    near: { name: 'Verçenik', alt: 3711 }, haz: { rock: .9, wind: .9, fog: 2.2, av: false, storm: true, loose: .08 },
+    tip: 'Granit duvarlar ve Karadeniz sisi.',
+    zones: [[2950, 'Granit yamaç', 'rock'], [3400, 'Buzul kenarı', 'mixed'], [3700, 'Zirve sırtı', 'hard']],
+    etaps: [
+      { from: 2950, to: 3450, start: 'Dilberdüzü', end: 'Buzul kampı', reward: 180, par: 240, tip: 'Sis sık çöker. Granit sağlam ama ince tırnak çok.' },
+      { from: 3450, to: 3937, start: 'Buzul kampı', end: 'Zirve', reward: 300, par: 270, tip: 'Buzul geçişi ve keskin sırt. Fırtına çıkabilir.' },
+    ] },
+  { id: 'kilimanjaro', name: 'Kilimanjaro', where: 'Tanzanya', top: 5895, lvl: 5, rock: [96, 76, 66], rock2: [72, 62, 60], snow: 5300,
+    near: { name: 'Mawenzi', alt: 5149 }, haz: { rock: 1, wind: 1, fog: 1, av: false, storm: false, loose: .12 },
+    tip: 'Afrika\'nın çatısı. Zirveye gece yarısı çıkılır.',
+    zones: [[3960, 'Barranco duvarı', 'easy'], [4300, 'Alpin çöl', 'rock'], [5300, 'Buzul kenarı', 'mixed']],
+    etaps: [
+      { from: 3960, to: 4673, start: 'Barranco', end: 'Barafu', reward: 220, par: 240, tip: 'Barranco duvarı keyifli bir kaya geçidi.' },
+      { from: 4673, to: 5895, start: 'Barafu', end: 'Uhuru', startH: 23.5, reward: 360, par: 300, tip: 'Zirve gecesi: gece yarısı çıkarsın. Kafa lambası şart.' },
+    ] },
+  { id: 'elbrus', name: 'Elbrus', where: 'Kafkasya · Rusya', top: 5642, lvl: 6, rock: [86, 82, 86], rock2: [72, 72, 78], snow: 3800,
+    near: { name: 'Doğu zirvesi', alt: 5621 }, haz: { rock: .7, wind: 1.5, fog: 1, av: true, storm: true, loose: .06 },
+    tip: 'Avrupa\'nın en yüksek dağı. Baştan sona buzul.',
+    zones: [[3800, 'Buzul tarlası', 'mixed'], [4700, 'Pastukhov kayaları', 'mixed'], [5300, 'Zirve sırtı', 'ice']],
+    etaps: [
+      { from: 3800, to: 4700, start: 'Bochki kampı', end: 'Pastukhov', reward: 240, par: 270, tip: 'Krampon ve kazma olmadan zor.' },
+      { from: 4700, to: 5642, start: 'Pastukhov', end: 'Batı zirvesi', startH: 3, reward: 400, par: 300, tip: 'Gece başlarsın; soğuk ve fırtına sert. Mont ve eldiven.' },
+    ] },
+  { id: 'aconcagua', name: 'Aconcagua', where: 'And Dağları · Arjantin', top: 6961, lvl: 8, rock: [130, 94, 72], rock2: [112, 82, 68], snow: 6300,
+    near: null, haz: { rock: 1.3, wind: 2, fog: .4, av: false, storm: true, loose: .16 },
+    tip: 'Amerika\'nın en yükseği. Viento Blanco denen beyaz rüzgâr.',
+    zones: [[4300, 'Kayalık yamaç', 'rock'], [5500, 'Rüzgâr sırtı', 'rock'], [6400, 'Canaleta', 'hard']],
+    etaps: [
+      { from: 4300, to: 5560, start: 'Plaza de Mulas', end: 'Nido de Cóndores', reward: 300, par: 300, tip: 'Sert rüzgâr ve uzun etap. Ağır çanta seni yorar.' },
+      { from: 5560, to: 6961, start: 'Nido de Cóndores', end: 'Zirve', startH: 5, reward: 500, par: 330, tip: 'Canaleta gevşek taşla dolu. Hava çok ince.' },
+    ] },
+  { id: 'everest', name: 'Everest', where: 'Himalaya · Nepal', top: 8849, lvl: 10, rock: [92, 94, 104], rock2: [84, 86, 98], snow: 5300,
+    near: { name: 'Lhotse', alt: 8516 }, haz: { rock: 1.2, wind: 1.6, fog: 1, av: true, storm: true, loose: .1 },
+    tip: 'Dünyanın tepesi. Ölüm bölgesinde oksijen tüpü olmadan çok zor.',
+    zones: [[5364, 'Khumbu buz şelalesi', 'ice'], [6400, 'Lhotse yüzü', 'ice'], [7200, 'Sarı bant', 'hard'], [7950, 'Güney sırtı', 'mixed'], [8600, 'Zirve sırtı', 'ice']],
+    etaps: [
+      { from: 5364, to: 6400, start: 'Ana kamp', end: 'Kamp II', reward: 300, par: 300, tip: 'Khumbu buz şelalesi: buz tutamakları ve çığ.' },
+      { from: 6400, to: 7200, start: 'Kamp II', end: 'Kamp III', reward: 350, par: 300, tip: 'Lhotse yüzü dik buz. Krampon ve kazma.' },
+      { from: 7200, to: 7950, start: 'Kamp III', end: 'Kamp IV', reward: 400, par: 300, tip: 'Sarı bant kayası. Oksijen tüpünü düşün.' },
+      { from: 7950, to: 8849, start: 'Kamp IV', end: 'Zirve', startH: 22, reward: 800, par: 330, tip: 'Ölüm bölgesi. Gece çıkarsın; oksijen ve lamba şart.' },
+    ] },
+];
+MOUNTAINS.forEach(m => { m.base = m.etaps[0].from; });
+const ENDLESS = { id: 'endless', name: 'Sonsuz duvar', base: 2000, top: 9000, rock: [112, 96, 80], rock2: [70, 64, 66], snow: 4200, near: null,
+  haz: { rock: 1, wind: 1.2, fog: 1, av: true, storm: true, loose: .12 },
+  zones: [[2000, 'Moren', 'easy'], [3000, 'Kaya duvarı', 'rock'], [4200, 'Kar hattı', 'mixed'], [5200, 'Buzul', 'ice'], [6500, 'Rüzgâr sırtı', 'hard'], [7500, 'Ölüm bölgesi', 'ice']] };
+const DAILY = { id: 'daily', name: 'Günün rotası', base: 2200, top: 3200, rock: [118, 100, 78], rock2: [64, 58, 60], snow: 3000, near: null,
+  haz: { rock: 1.2, wind: 1.3, fog: 1.2, av: false, storm: true, loose: .14 },
+  zones: [[2200, 'Moren yamaç', 'easy'], [2600, 'Kaya duvarı', 'rock'], [3000, 'Kar hattı', 'mixed']] };
+
+const DRAIN = { jug: 1.6, sloper: 3.2, crimp: 4.8, ice: 6.2, bolt: 1.8, ledge: -22, camp: -60, summit: -60 };
+const ROCKY = { jug: 1, sloper: 1, crimp: 1, bolt: 1 };
+const MISSIONS = [
+  { id: 'nofall', text: () => 'Hiç düşmeden bitir', ok: r => r.falls === 0 },
+  { id: 'gems',   text: () => 'En az 3 obsidyen topla', ok: r => r.gems >= 3 },
+  { id: 'fast',   text: E => `${fmtTime(E.par)} altında bitir`, ok: (r, E) => r.time <= E.par },
+];
+const MISSION_MONEY = 40, MISSION_XP = 25, GEM_MONEY = 15, FINISH_XP = 60;
+
+/* ---------- gear + shop ---------- */
+const BAGS = [
+  { id: 'small', name: 'Günlük çanta', kg: 1.5, cap: 16, price: 0, lvl: 1 },
+  { id: 'big',   name: 'Sefer çantası', kg: 2.2, cap: 22, price: 200, lvl: 2 },
+];
+const ROPES = [{ m: 40, kg: 2.4, price: 0, lvl: 1 }, { m: 60, kg: 3.6, price: 150, lvl: 2 }, { m: 80, kg: 4.8, price: 300, lvl: 4 }];
+const SHOES = [
+  { id: 'approach', name: 'Yaklaşma botu',       kg: 1.2, rock: 1,    ice: 1.3, price: 0,   lvl: 1, note: 'Her yerde idare eder' },
+  { id: 'climb',    name: 'Tırmanış ayakkabısı', kg: .5,  rock: .75,  ice: 1.8, price: 120, lvl: 1, note: 'Kayada %25 daha az yorar, buzda kayar' },
+  { id: 'crampon',  name: 'Dağ botu + krampon',  kg: 2.6, rock: 1.15, ice: .55, price: 250, lvl: 3, note: 'Buzda sağlam, kayada biraz hantal' },
+];
+const ITEMS = [
+  { id: 'water',    cat: 'supply', name: 'Su (1 L)',      kg: 1,   max: 3, price: 5,  consumable: true, note: 'İçince +30 güç · tanesi 5 ₺' },
+  { id: 'bar',      cat: 'supply', name: 'Enerji barı',   kg: .1,  max: 6, price: 3,  consumable: true, note: 'Yiyince +15 güç · tanesi 3 ₺' },
+  { id: 'helmet',   cat: 'climb',  name: 'Kask',          kg: .4,  price: 80,  lvl: 1, note: 'Taş darbesi 22 yerine 7 güç götürür' },
+  { id: 'lamp',     cat: 'climb',  name: 'Kafa lambası',  kg: .1,  price: 60,  lvl: 2, note: 'Gece etrafını geniş görürsün' },
+  { id: 'qd',       cat: 'climb',  name: 'Ekspres seti',  kg: 1,   price: 120, lvl: 2, note: 'Her 5 hamlede bir ara emniyet takarsın' },
+  { id: 'axe',      cat: 'climb',  name: 'Buz kazması',   kg: .6,  price: 150, lvl: 3, note: 'Buz tutamaklarında %30 daha az yorulursun' },
+  { id: 'gloves',   cat: 'climb',  name: 'Eldiven',       kg: .2,  price: 70,  lvl: 3, note: 'Buzda ve gece soğuğunda daha az yorulursun' },
+  { id: 'jacket',   cat: 'climb',  name: 'Kaz tüyü mont', kg: 1.1, price: 180, lvl: 3, note: 'Soğuk ve gece seni ekstra yormaz' },
+  { id: 'oxygen',   cat: 'climb',  name: 'Oksijen tüpü',  kg: 3,   price: 300, lvl: 6, note: 'İnce havanın etkisini büyük ölçüde siler' },
+  { id: 'tent',     cat: 'camp',   name: 'Çadır',         kg: 2.5, price: 150, lvl: 1, note: 'Kampta çadırda uyursan ertesi gün +8 azami güç' },
+  { id: 'sleeping', cat: 'camp',   name: 'Uyku tulumu',   kg: 1.4, price: 100, lvl: 2, note: 'Çadırla birlikte +15 azami güç' },
+  { id: 'stove',    cat: 'camp',   name: 'Ocak seti',     kg: .9,  price: 90,  lvl: 1, note: 'Ocak, tencere, çakmak: yemek pişir, kar erit' },
+  { id: 'wood',     cat: 'camp',   name: 'Odun demeti',   kg: 2,   max: 2, price: 10, consumable: true, note: 'Kamp ateşi yakar: ısıtır, pişirir' },
+  { id: 'pasta',    cat: 'camp',   name: 'Makarna',       kg: .5,  max: 2, price: 8,  consumable: true, food: true, note: 'Kıvamında pişerse ertesi gün %12 daha az yorgunluk' },
+  { id: 'soup',     cat: 'camp',   name: 'Çorba paketi',  kg: .1,  max: 3, price: 4,  consumable: true, food: true, note: 'Isıtır: ertesi gün soğuk yormaz' },
+  { id: 'rice',     cat: 'camp',   name: 'Pilav',         kg: .4,  max: 2, price: 6,  consumable: true, food: true, note: 'Doyurucu: ertesi gün +10 azami güç' },
+];
+const FOODS = ITEMS.filter(i => i.food);
+const SKILLS = [
+  { id: 'guc',     name: 'Güç',     now: n => `Azami güç ${100 + 10 * n}`,                 next: '+10 azami güç' },
+  { id: 'kavrama', name: 'Kavrama', now: n => `Tutunurken %${7 * n} daha az yorulursun`,   next: '%7 daha az tutunma yorgunluğu' },
+  { id: 'erisim',  name: 'Erişim',  now: n => `Kol erişimi ${150 + 8 * n} (başlangıç 150)`, next: 'Daha uzaktaki tutamaklara uzanırsın' },
+  { id: 'akciger', name: 'Akciğer', now: n => `İnce havanın etkisi %${15 * n} az`,         next: 'Yükseklik seni daha az yorar' },
+  { id: 'sirt',    name: 'Sırt',    now: n => `Taşıma +${2 * n} kg, yük eşiği +${n} kg`,    next: 'Daha çok yük, daha az yorgunluk' },
+];
+const OUTFITS = [
+  { id: 'blue', name: 'Mavi', c: '#2f6f9f', price: 0 }, { id: 'red', name: 'Kırmızı', c: '#c8323a', price: 40 },
+  { id: 'yellow', name: 'Sarı', c: '#d9a21b', price: 40 }, { id: 'green', name: 'Yeşil', c: '#3f8a4e', price: 40 },
+  { id: 'purple', name: 'Mor', c: '#6b4fa0', price: 60 }, { id: 'black', name: 'Siyah', c: '#2c2d33', price: 60 },
+];
+const BADGES = [
+  { id: 'ilk',      name: 'İlk zirve',          desc: 'Herhangi bir dağın zirvesine çık', reward: 100 },
+  { id: 'agri',     name: 'Ağrı\'nın tepesi',    desc: 'Ağrı Dağı zirvesi', reward: 100 },
+  { id: 'tr3',      name: 'Türkiye üçlemesi',    desc: 'Ağrı, Erciyes ve Kaçkar zirveleri', reward: 200 },
+  { id: 'hepsi',    name: 'Yedi dağ',           desc: 'Bütün dağların zirvesi', reward: 1000 },
+  { id: 'temiz',    name: 'Temiz tırmanış',      desc: 'Bir etabı hiç düşmeden bitir', reward: 50 },
+  { id: 'obs',      name: 'Obsidyen avcısı',     desc: 'Toplam 25 obsidyen topla', reward: 80 },
+  { id: 'gece',     name: 'Gece kuşu',          desc: 'Bir etabı gece bitir', reward: 60 },
+  { id: 'firtina',  name: 'Fırtınayı atlattın',  desc: 'Fırtına boyunca düşme', reward: 80 },
+  { id: 'asci',     name: 'Dağ aşçısı',          desc: 'Kampta kıvamında bir yemek pişir', reward: 50 },
+  { id: 'kamp',     name: 'Tam kamp',            desc: 'Çadır, ateş, yemek ve uyku bir gecede', reward: 80 },
+  { id: 'bin',      name: 'Bin metre',           desc: 'Sonsuz duvarda tek seferde 1.000 m', reward: 80 },
+  { id: 'gok',      name: 'Gökyüzüne',           desc: 'Sonsuz duvarda tek seferde 3.000 m', reward: 250 },
+  { id: 'gunluk',   name: 'Günün dağcısı',       desc: 'Günün rotasını bitir', reward: 50 },
+  { id: 'usta',     name: 'Usta dağcı',          desc: 'Seviye 10\'a ulaş', reward: 200 },
+];
+const xpNeed = l => 80 + 40 * l;
+
+const SKY_TOP = [[2000, [96, 146, 200]], [4500, [52, 100, 168]], [6500, [30, 60, 116]], [8849, [12, 24, 60]]];
+const SKY_BOT = [[2000, [238, 206, 164]], [4500, [184, 208, 230]], [8849, [110, 150, 200]]];
+const COL = { pants: '#2a3140', helm: '#f2c230', beanie: '#c8323a', skin: '#e2b48c', pack: '#7b4b2c', boot: '#1d1f24', rope: '#ff7a2f' };
+const DISPLAY = "'Big Shoulders Display','Arial Narrow',Impact,sans-serif";
+
+/* ---------- helpers ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpC = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const o2 = a => Math.exp(-a / 7990);
+const fmt = n => Math.round(n).toLocaleString('tr-TR');
+const fmtKg = n => n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtTime = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtHour = h => { h = ((h % 24) + 24) % 24; const m = Math.floor((h % 1) * 60); return String(Math.floor(h)).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const shade = (c, f) => c.map(v => clamp(v * f, 0, 255));
+const SFX = { 1: "'de", 2: "'de", 3: "'te", 4: "'te", 5: "'te", 6: "'da", 7: "'de", 8: "'de", 9: "'da", 10: "'da" };
+const lockText = n => `Seviye ${n}${SFX[n] || "'de"} açılır`;
+const ETAP_SFX = { 1: "'e", 2: "'ye", 3: "'e", 4: "'e" };
+function lerpStops(st, a) {
+  if (a <= st[0][0]) return st[0][1];
+  for (let i = 1; i < st.length; i++) if (a <= st[i][0]) {
+    const t = (a - st[i - 1][0]) / (st[i][0] - st[i - 1][0]);
+    return lerpC(st[i - 1][1], st[i][1], t);
+  }
+  return st[st.length - 1][1];
+}
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(n) { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+/* =========================================================
+   SAVE (local + the viewer's private cloud document)
+   ========================================================= */
+const KEY = 'agri-tirmanisi-v3';
+const DEF = {
+  lvl: 1, xp: 0, sp: 0, money: 150,
+  skills: { guc: 0, kavrama: 0, erisim: 0, akciger: 0, sirt: 0 },
+  owned: { bag_small: 1, rope40: 1, shoe_approach: 1, outfit_blue: 1 },
+  gear: { bag: 'small', rope: 40, shoe: 'approach', items: {} },
+  mtn: {}, endless: { best: 0 }, daily: { date: '', best: 0, done: false },
+  badges: {}, stats: { gems: 0 }, outfit: 'blue',
+};
+ITEMS.forEach(it => { DEF.gear.items[it.id] = 0; });
+DEF.gear.items.water = 1; DEF.gear.items.bar = 2;
+MOUNTAINS.forEach(m => { DEF.mtn[m.id] = { unlocked: 1, times: m.etaps.map(() => 0), summit: false }; });
+function normalize(s) {
+  const o = Object.assign(JSON.parse(JSON.stringify(DEF)), s);
+  for (const k of ['skills', 'owned', 'endless', 'daily', 'badges', 'stats']) o[k] = Object.assign({}, DEF[k], s[k]);
+  o.gear = Object.assign({}, DEF.gear, s.gear);
+  o.gear.items = Object.assign({}, DEF.gear.items, (s.gear || {}).items);
+  o.mtn = {};
+  for (const m of MOUNTAINS) o.mtn[m.id] = Object.assign({}, DEF.mtn[m.id], (s.mtn || {})[m.id]);
+  // older saves kept Ağrı progress at the top level
+  if (s.unlocked && !(s.mtn && s.mtn.agri)) { o.mtn.agri.unlocked = s.unlocked; o.mtn.agri.times = s.times || o.mtn.agri.times; o.mtn.agri.summit = !!(s.times && s.times[2]); }
+  delete o.unlocked; delete o.times;
+  if (o.cur && !o.cur.ctx) delete o.cur;
+  return o;
+}
+let save = JSON.parse(JSON.stringify(DEF));
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (s) save = normalize(s);
+  else { const old = JSON.parse(localStorage.getItem('agri-tirmanisi-v2') || 'null'); if (old) save = normalize({ unlocked: old.unlocked, times: old.times }); }
+} catch (e) {}
+let gear = save.gear;
+
+let cloudRef = null, cloudBusy = false, cloudAgain = false, cloudTimer = 0;
+function persist() {
+  save.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+  if (cloudRef) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 1200); }
+}
+async function pushCloud() {
+  if (!cloudRef) return;
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true;
+  try { await cloudRef.set({ save: JSON.parse(JSON.stringify(save)) }); }
+  catch (e) { if (e && (e.code === 'invalid_argument' || e.code === 'revoked' || e.code === 'not_granted')) cloudRef = null; }
+  cloudBusy = false;
+  if (cloudAgain) { cloudAgain = false; pushCloud(); }
+}
+async function initCloud() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc('data/users/' + id + '/save');
+    const snap = await ref.get();
+    cloudRef = ref;
+    const remote = snap.exists && snap.data() && snap.data().save;
+    if (remote && (remote.updated || 0) > (save.updated || 0)) {
+      save = normalize(remote); gear = save.gear; sanitizeGear();
+      try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+    } else pushCloud();
+    if (state === 'menu' && !$('menu').hidden) renderMenu();
+  } catch (e) {}
+}
+
+const sk = id => save.skills[id] || 0;
+const owns = key => !!save.owned[key];
+const bagOf = g => BAGS.find(b => b.id === g.bag) || BAGS[0];
+const shoeOf = g => SHOES.find(s => s.id === g.shoe) || SHOES[0];
+const ropeOf = g => ROPES.find(r => r.m === g.rope) || ROPES[0];
+const outfitColor = () => (OUTFITS.find(o => o.id === save.outfit) || OUTFITS[0]).c;
+function sanitizeGear() {
+  if (!owns('bag_' + gear.bag)) gear.bag = 'small';
+  if (!owns('rope' + gear.rope)) gear.rope = 40;
+  if (!owns('shoe_' + gear.shoe)) gear.shoe = 'approach';
+  for (const it of ITEMS) if (!it.consumable && !owns('item_' + it.id)) gear.items[it.id] = 0;
+}
+sanitizeGear();
+function kgOf(g, items) {
+  let w = bagOf(g).kg + ropeOf(g).kg + shoeOf(g).kg;
+  for (const it of ITEMS) w += (items[it.id] || 0) * it.kg;
+  return Math.round(w * 10) / 10;
+}
+const capKg = () => bagOf(gear).cap + 2 * sk('sirt');
+const loadMultOf = kg => 1 + Math.max(0, kg - (5 + sk('sirt'))) * .04;
+const maxSt = () => 100 + 10 * sk('guc') + ((run && run.bonusMax) || 0);
+const reachNow = () => REACH + 8 * sk('erisim');
+
+/* =========================================================
+   CONTEXT: which mountain / etap / mode is loaded
+   ========================================================= */
+let pctx = { mode: 'mtn', mi: 0, ei: 0 }, M = MOUNTAINS[0], E = null, mpp = .25;
+function setCtx(c) {
+  pctx = c;
+  if (c.mode === 'mtn') {
+    M = MOUNTAINS[c.mi];
+    const e = M.etaps[c.ei];
+    E = Object.assign({}, e, { idx: c.ei, final: c.ei === M.etaps.length - 1, ground: c.ei === 0 });
+  } else if (c.mode === 'endless') {
+    M = ENDLESS; E = { from: 2000, to: Infinity, start: 'Sonsuz duvar', end: '', idx: 0, final: false, ground: true, startH: 7 };
+  } else {
+    M = DAILY; E = { from: 2200, to: 3200, start: 'Başlangıç', end: 'Bitiş', idx: 0, final: false, ground: true, startH: 8, reward: 60, par: 240, daily: true, tip: 'Bugün herkes aynı rotayı tırmanıyor. Bütün tehlikeler açık.' };
+  }
+  mpp = isFinite(E.to) ? (E.to - E.from) / ETAP_PX : .25;
+}
+const alt = y => E.from + y * mpp;
+const yOf = a => (a - E.from) / mpp;
+const campAfter = () => pctx.mode === 'mtn' && !E.final;
+function zoneAt(a) { let z = M.zones[0]; for (const Z of M.zones) if (a >= Z[0]) z = Z; return z; }
+function wallCol(a) {
+  if (a < M.snow) return lerpC(M.rock, M.rock2, clamp((a - M.base) / Math.max(300, M.snow - M.base), 0, 1));
+  return lerpC(M.rock2, [196, 210, 224], clamp((a - M.snow) / Math.max(700, M.top - M.snow), 0, 1) * .9);
+}
+function dailySeed() { const d = todayStr().replace(/-/g, ''); return Math.floor(hash(+d) * 1e9); }
+
+/* =========================================================
+   ROUTE GENERATION (seeded, incremental so the endless wall can grow)
+   ========================================================= */
+let ph = [0, 0, 0, 0, 0, 0], holds = [], routeNo = 0, curSeed = 0, gen = null;
+const edgeL = y => 62 + 16 * Math.sin(y * .0042 + ph[0]) + 9 * Math.sin(y * .013 + ph[1]) + 4 * Math.sin(y * .041 + ph[2]);
+const edgeR = y => LW - 62 - 16 * Math.sin(y * .0039 + ph[3]) - 9 * Math.sin(y * .012 + ph[4]) - 4 * Math.sin(y * .037 + ph[5]);
+const clampX = (x, y, m = 22) => clamp(x, edgeL(y) + m, edgeR(y) - m);
+const reachOK = (a, b) => { const gx = b.w ? clamp(a.x, b.x - b.w / 2 + 8, b.x + b.w / 2 - 8) : b.x; return Math.hypot(gx - a.x, b.y - a.y) <= REACH - 6; };
+
+function genInit(seed) {
+  curSeed = seed; routeNo = 1000 + seed % 9000;
+  const r = mulberry32(seed);
+  ph = ph.map(() => r() * 6.283);
+  holds = [];
+  gen = { r, id: 0, y: 0, row: 0, prev: null, done: false, endless: !isFinite(E.to) };
+  const s = addHold(LW / 2, 0, 'camp', { w: 200, label: E.start, ground: E.ground });
+  gen.prev = [s];
+  if (gen.endless) genExtend(3200);
+  else {
+    genExtend(Infinity);
+    const mid = ETAP_PX / 2; let sup = null, sd = 1e9;
+    for (const h of holds) if (!h.w && h.type !== 'bolt' && !h.gem && !h.loose && Math.abs(h.y - mid) < sd) { sd = Math.abs(h.y - mid); sup = h; }
+    if (sup) sup.supply = true;
+  }
+}
+function addHold(x, y, type, ex = {}) { const h = Object.assign({ id: gen.id++, x, y, type, deny: -9 }, ex); holds.push(h); return h; }
+function decorate(h) {
+  const r = gen.r;
+  if (h.w || h.type === 'bolt') return;
+  if (r() < .09) h.gem = true;
+  else if (ROCKY[h.type] && r() < M.haz.loose) h.loose = true;
+  else if (gen.endless && r() < .015) h.supply = true;
+}
+function pick(kind) { const mix = MIX[kind]; let v = gen.r(), acc = 0; for (const [t, p] of mix) { acc += p; if (v <= acc) return t; } return mix[0][0]; }
+function genExtend(untilY) {
+  const r = gen.r;
+  while (!gen.done && gen.y < untilY) {
+    const ny = gen.y + 58 + r() * 26;
+    if (!gen.endless && ny >= ETAP_PX) {
+      if (E.final) addHold(LW / 2, ETAP_PX, 'summit', { w: 150, goal: true });
+      else addHold(LW / 2, ETAP_PX, 'camp', { w: 200, label: E.end, goal: true });
+      gen.done = true; break;
+    }
+    const y = gen.y = ny; gen.row++;
+    const prev = gen.prev;
+    const anchor = prev[(r() * prev.length) | 0];
+    const kind = zoneAt(alt(y))[2];
+    if (gen.row % 10 === 0) {
+      const lr = [addHold(clampX(anchor.x + (r() * 2 - 1) * 55, y, 50), y, 'ledge', { w: 90 })];
+      for (const p of prev) if (!lr.some(h => reachOK(p, h))) lr.push(addHold(clampX(p.x + (r() * 2 - 1) * 40, y), y, 'jug'));
+      gen.prev = lr; continue;
+    }
+    const cur = [addHold(clampX(anchor.x + (r() * 2 - 1) * 85, y), y, gen.row % 4 === 0 ? 'bolt' : pick(kind))];
+    const n = 1 + (r() < .55 ? 1 : 0) + (r() < .18 ? 1 : 0);
+    for (let k = 1; k < n; k++) for (let t = 0; t < 8; t++) {
+      const x = clampX(edgeL(y) + 22 + r() * (edgeR(y) - edgeL(y) - 44), y);
+      const hy = y + (r() * 2 - 1) * 8;
+      if (cur.every(h => Math.abs(h.x - x) > 55) && prev.some(p => reachOK(p, { x, y: hy }))) { cur.push(addHold(x, hy, pick(kind))); break; }
+    }
+    for (const p of prev) if (!cur.some(h => reachOK(p, h))) cur.push(addHold(clampX(p.x + (r() * 2 - 1) * 55, y), y, pick(kind)));
+    cur.forEach(decorate);
+    gen.prev = cur;
+  }
+}
+
+/* =========================================================
+   RUN STATE
+   ========================================================= */
+let state = 'menu', C, belay, rocks = [], rockTimer = 5, visited = [], queued = null;
+let camY = 0, tNow = 0, timeEl = 0, moves = 0, falls = 0, shake = 0, flash = 0, lastHit = -9;
+let fallT = 0, fallAlt = 0, fallCause = 'tired', fallCaught = false, doneT = 0;
+let inv = {}, kgNow = 0, runShoe = SHOES[0], runRope = ROPES[0];
+let run = {};
+let ev = {}, camp = null;
+let dpr = 1, cssW = 400, cssH = 700, S = 1, OX = 0, viewH = 700, hudH = 120;
+const snow = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), s: .6 + Math.random() * 1.6, v: .04 + Math.random() * .08, p: Math.random() * 6 }));
+const streaks = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), l: 20 + Math.random() * 40, v: .6 + Math.random() * .8 }));
+const stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i * 3 + 1), y: hash(i * 7 + 2) * .6, s: .5 + hash(i * 11) * 1.3 }));
+const sy = wy => viewH - (wy - camY);
+const isRest = h => h && (h.type === 'ledge' || h.type === 'camp' || h.type === 'summit');
+const isBelay = h => h && (h.type === 'bolt' || h.clipped || isRest(h));
+
+/* time of day: 1 game hour every 15 seconds of climbing */
+const hourNow = () => (E.startH != null ? E.startH : 7) + (run.clock || 0) / 60;
+function darkness(h = hourNow()) {
+  h = ((h % 24) + 24) % 24;
+  if (h >= 6.5 && h <= 18.5) return 0;
+  if (h > 18.5 && h < 20) return (h - 18.5) / 1.5;
+  if (h >= 5 && h < 6.5) return 1 - (h - 5) / 1.5;
+  return 1;
+}
+
+function envMult(y) {
+  const a = alt(y);
+  let m = Math.max(1, o2(2200) / o2(a));
+  m = 1 + (m - 1) * (1 - .15 * sk('akciger'));
+  if (inv.oxygen) m = 1 + (m - 1) * .25;
+  const dk = darkness();
+  if ((a > 4000 || dk > .3) && !inv.jacket && !run.coldImmune) m *= 1.2;
+  if (dk > 0) m *= 1 + .12 * dk * (inv.gloves ? .4 : 1);
+  if (ev.storm > 0) m *= 1.25;
+  return m * loadMultOf(kgNow);
+}
+function holdMult(type) {
+  let m = Math.max(.4, 1 - .07 * sk('kavrama') - (run.fed || 0));
+  if (type === 'ice') m *= runShoe.ice * (inv.axe ? .7 : 1) * (inv.gloves ? .9 : 1);
+  else if (ROCKY[type]) m *= runShoe.rock;
+  if (ev.wind > 0) m *= (type === 'jug' || type === 'bolt') ? 1.4 : 2.6;
+  return m;
+}
+function reachFrom(px, py, cur, h) {
+  const R = reachNow();
+  if (h === cur || Math.abs(h.y - py) > R) return false;
+  const gx = h.w ? clamp(px, h.x - h.w / 2 + 8, h.x + h.w / 2 - 8) : h.x;
+  return Math.hypot(gx - px, h.y - py) <= R;
+}
+const reachable = h => state === 'play' && !C.mv && reachFrom(C.x, C.y, C.hold, h);
+
+function setupBackground(c, seed) {
+  setCtx(c);
+  genInit(seed != null ? seed : (c.mode === 'daily' ? dailySeed() : (Math.random() * 1e9) | 0));
+  const s = holds[0];
+  run = { clock: 0 };
+  C = { x: s.x, y: s.y, hold: s, mv: null, st: maxSt(), vy: 0, holdT: 0 };
+  belay = s; visited = [s]; rocks = []; ev = {};
+  camY = C.y - viewH * .36;
+  buildProfileMarks();
+}
+const carryFor = c => (c.mode === 'mtn' && save.carry && save.carry.mtn === MOUNTAINS[c.mi].id && save.carry.ei === c.ei) ? save.carry.items : null;
+function packItems() {
+  const it = Object.assign({}, gear.items);
+  if (!campAfter()) for (const x of ITEMS) if (x.cat === 'camp') it[x.id] = 0;
+  const carry = carryFor(pctx);
+  if (carry) for (const k in carry) it[k] = (it[k] || 0) + carry[k];
+  return it;
+}
+const packCost = () => ITEMS.filter(i => i.consumable && (campAfter() || i.cat !== 'camp')).reduce((s, i) => s + (gear.items[i.id] || 0) * i.price, 0);
+
+function startLevel(c, resume) {
+  const R = Math.random;
+  if (resume) {
+    setupBackground(resume.ctx, resume.seed);
+    if (gen.endless) genExtend(resume.y + 3200);
+    const byId = id => holds.find(h => h.id === id);
+    const h = byId(resume.hold) || holds[0];
+    belay = byId(resume.belay) || holds[0];
+    for (const id of resume.clips || []) { const g = byId(id); if (g) g.clipped = true; }
+    for (const id of resume.gems || []) { const g = byId(id); if (g) g.gemTaken = true; }
+    for (const id of resume.sups || []) { const g = byId(id); if (g) g.supTaken = true; }
+    inv = Object.assign({}, resume.inv);
+    runShoe = SHOES.find(s => s.id === resume.shoe) || SHOES[0];
+    runRope = ROPES.find(r => r.m === resume.rope) || ROPES[0];
+    timeEl = resume.time || 0; moves = resume.moves || 0; falls = resume.falls || 0;
+    run = Object.assign({ gems: 0, meters: 0, xp: 0, money: 0, lvlStart: save.lvl, clock: 0, clip: 0 }, resume.run);
+    C.x = h.x; C.y = h.y; C.hold = h; C.st = clamp(resume.st, 1, maxSt());
+    visited = h === belay ? [h] : [h, belay];
+    camY = C.y - viewH * .36;
+  } else {
+    setCtx(c);
+    const cost = packCost();
+    if (save.money < cost) { openGear(c); toast('Paran yetmiyor, çantadan biraz çıkar', 'bad'); return; }
+    save.money -= cost;
+    const items = packItems();
+    setupBackground(c);
+    inv = items;
+    if (carryFor(c)) delete save.carry;
+    runShoe = shoeOf(gear); runRope = ropeOf(gear);
+    timeEl = 0; moves = 0; falls = 0;
+    run = { gems: 0, meters: 0, xp: 0, money: 0, lvlStart: save.lvl, clock: 0, clip: 0 };
+    const b = save.buff;
+    if (b && c.mode === 'mtn' && b.mtn === M.id && b.ei === c.ei) {
+      run.bonusMax = b.extra || 0; run.fed = b.fed || 0; run.coldImmune = !!b.cold;
+      C.st = maxSt() * (b.startPct || 1);
+      delete save.buff;
+      setTimeout(() => toast(b.txt, 'gold'), 1600);
+    } else C.st = maxSt();
+  }
+  kgNow = kgOf({ bag: gear.bag, rope: runRope.m, shoe: runShoe.id }, inv);
+  rockTimer = 5; queued = null;
+  ev = { windT: 9 + R() * 8, wind: 0, windWarn: 0, windDir: 1, windA: 0, fogT: 14 + R() * 10, fog: 0, fogA: 0, avT: 12 + R() * 8, av: null,
+         stormT: (M.haz.storm && (E.idx >= 1 || pctx.mode !== 'mtn')) ? 35 + R() * 50 : Infinity, storm: 0, stormFall: false };
+  state = 'play'; show(null); $('campBar').hidden = true; $('holdOv').hidden = true; $('controls').hidden = false; hudKey = '';
+  $('hint').hidden = !!resume || !(pctx.mode === 'mtn' && pctx.mi === 0 && pctx.ei === 0 && !save.mtn.agri.times[0]);
+  updateConsumables();
+  snapshotRun();
+  toast(resume ? `Kaldığın yerden devam · ${fmt(alt(C.y))} m` : pctx.mode === 'endless' ? 'Sonsuz duvar · ne kadar yükseğe?' : pctx.mode === 'daily' ? `Günün rotası #${routeNo}` : `${M.name} · Etap ${E.idx + 1} · rota #${routeNo}`);
+}
+function snapshotRun() {
+  if (state !== 'play' || !C.hold) return;
+  const ids = f => holds.filter(f).map(h => h.id).slice(-300);
+  save.cur = {
+    ctx: pctx, seed: curSeed, hold: C.hold.id, belay: belay.id, y: Math.round(C.y), st: Math.round(C.st), inv: Object.assign({}, inv),
+    shoe: runShoe.id, rope: runRope.m, time: Math.round(timeEl), moves, falls, run: Object.assign({}, run),
+    gems: ids(h => h.gemTaken), sups: ids(h => h.supTaken), clips: ids(h => h.clipped), alt: Math.round(alt(C.y)),
+  };
+  persist();
+}
+function clearRun() { delete save.cur; persist(); }
+
+/* =========================================================
+   PROGRESSION
+   ========================================================= */
+function gainXP(n, quiet) {
+  if (n <= 0) return;
+  save.xp += n; run.xp = (run.xp || 0) + n;
+  let up = false;
+  while (save.xp >= xpNeed(save.lvl)) { save.xp -= xpNeed(save.lvl); save.lvl++; save.sp++; up = true; }
+  if (up && !quiet) toast(`Seviye ${save.lvl}! Yetenek puanı kazandın`, 'gold');
+  if (save.lvl >= 10) award('usta');
+  persist();
+}
+function gainMoney(n) { save.money += n; run.money = (run.money || 0) + n; persist(); }
+function award(id) {
+  if (save.badges[id]) return;
+  const b = BADGES.find(x => x.id === id); if (!b) return;
+  save.badges[id] = Date.now(); save.money += b.reward;
+  toast(`Başarım: ${b.name} · +${b.reward} ₺`, 'gold');
+  persist();
+}
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function startMove(h) {
+  const px = C.x, py = C.y;
+  const gx = h.w ? clamp(px, h.x - h.w / 2 + 8, h.x + h.w / 2 - 8) : h.x;
+  const d = Math.hypot(gx - px, h.y - py);
+  C.st = Math.max(0, C.st - (2 + d * .02) * envMult(C.y) * (ev.wind > 0 ? 1.4 : 1));
+  C.mv = { fx: px, fy: py, h, t: 0, dur: .15 + d / 1200 };
+  C.hold = null; queued = null;
+  $('hint').hidden = true;
+}
+function arrive(h) {
+  C.mv = null; C.hold = h; C.x = h.x; C.y = h.y; C.holdT = 0; moves++;
+  visited.unshift(h); if (visited.length > 16) visited.pop();
+  if (isBelay(h)) { belay = h; run.clip = 0; }
+  else if (inv.qd) {
+    run.clip = (run.clip || 0) + 1;
+    if (run.clip >= 5) { h.clipped = true; belay = h; run.clip = 0; if (!run.qdTip) { run.qdTip = true; toast('Ekspres taktın: ara emniyet'); } }
+  }
+  if (h.type === 'bolt' && !run.boltTip) { run.boltTip = true; toast('İstasyon: ipini buraya bağladın'); }
+  const m = Math.floor((alt(h.y) - E.from) / 10);
+  if (m > (run.meters || 0)) {
+    gainXP(m - (run.meters || 0)); run.meters = m;
+    if (pctx.mode === 'endless') {
+      const ms = Math.floor(m / 50);
+      if (ms > (run.ms || 0)) { run.ms = ms; gainMoney(40); toast(`${fmt(alt(h.y))} m · +40 ₺`, 'gold'); }
+      if (m >= 100) award('bin');
+      if (m >= 300) award('gok');
+    }
+  }
+  if (h.gem && !h.gemTaken) {
+    h.gemTaken = true; run.gems = (run.gems || 0) + 1; save.stats.gems++;
+    gainMoney(GEM_MONEY); toast(`Obsidyen buldun · +${GEM_MONEY} ₺`, 'gold');
+    if (save.stats.gems >= 25) award('obs');
+  }
+  if (h.supply && !h.supTaken) { h.supTaken = true; inv.water = (inv.water || 0) + 1; inv.bar = (inv.bar || 0) + 1; kgNow = kgOf({ bag: gear.bag, rope: runRope.m, shoe: runShoe.id }, inv); updateConsumables(); toast('Erzak çantası buldun · +1 su, +1 bar', 'gold'); }
+  if (h.goal) { finishLevel(); return; }
+  snapshotRun();
+  if (queued) { const q = queued; queued = null; if (reachable(q)) startMove(q); }
+}
+function startFall(cause) {
+  fallAlt = alt(C.y);
+  fallCaught = fallAlt - alt(belay.y) <= runRope.m;
+  state = 'fall'; fallT = 0; C.vy = 0; C.hold = null; C.mv = null; queued = null; falls++;
+  fallCause = cause || ((tNow - lastHit < 1.6) ? 'rock' : 'tired');
+  if (ev.storm > 0) ev.stormFall = true;
+  ev.av = null;
+}
+function caughtByRope() {
+  const lost = Math.max(0, fallAlt - alt(belay.y));
+  C.x = belay.x; C.y = belay.y; C.hold = belay; C.holdT = 0; C.st = Math.max(C.st, 35); C.vy = 0;
+  visited = [belay]; rocks = []; rockTimer = 3;
+  state = 'play'; flash = .4;
+  toast(`İp seni tuttu · ${fmt(lost)} m aşağıdaki emniyetteyim`);
+  snapshotRun();
+}
+function finishLevel() {
+  state = 'done'; doneT = 0; rocks = []; queued = null; ev.av = null; ev.wind = 0; ev.fog = 0; ev.storm = 0;
+  $('controls').hidden = true;
+  run.finishDark = darkness();
+  clearRun();
+  if (campAfter()) {
+    const items = {};
+    for (const it of ITEMS) if (it.consumable && inv[it.id]) items[it.id] = inv[it.id];
+    save.carry = { mtn: M.id, ei: E.idx + 1, items };
+    persist();
+  }
+}
+function useItem(kind) {
+  if (state !== 'play' || !inv[kind]) return;
+  inv[kind]--; kgNow = kgOf({ bag: gear.bag, rope: runRope.m, shoe: runShoe.id }, inv);
+  const plus = kind === 'water' ? 30 : 15;
+  C.st = Math.min(maxSt(), C.st + plus);
+  toast(kind === 'water' ? `Su içtin · +${plus} güç` : `Bar yedin · +${plus} güç`);
+  updateConsumables();
+}
+function updateConsumables() {
+  $('nWater').textContent = inv.water || 0; $('useWater').disabled = !inv.water;
+  $('nBar').textContent = inv.bar || 0; $('useBar').disabled = !inv.bar;
+}
+
+/* =========================================================
+   HAZARDS
+   ========================================================= */
+function spawnRock() {
+  const near = Math.random() < .5;
+  const x = clamp(C.x + (Math.random() * 2 - 1) * (near ? 14 : 70), edgeL(C.y) + 10, edgeR(C.y) - 10);
+  rocks.push({ x, warn: 1.05, y: 0, vy: 0, vx: 0, r: 8 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() * 2 - 1) * 6, ice: zoneAt(alt(C.y))[2] === 'ice', hit: false, seed: (Math.random() * 1e6) | 0 });
+}
+function rockInterval(a) {
+  if (a < M.base + 300) return Infinity;
+  const k = zoneAt(a)[2];
+  let base = k === 'easy' ? 6 + Math.random() * 3 : (k === 'rock' || k === 'hard') ? 3.4 + Math.random() * 2.4 : 4.5 + Math.random() * 2.5;
+  let f = M.haz.rock;
+  if (pctx.mode === 'endless') f *= 1 + (a - 2000) / 5000;
+  return base / f;
+}
+const bodyY = () => (C.hold && C.hold.w && !C.mv) ? C.y + 30 : C.y - 34;
+function updateHazards(dt) {
+  const a = alt(C.y);
+  const safe = C.hold && (C.hold.type === 'camp' || C.hold.type === 'summit');
+  const R = Math.random;
+  if (!safe) { rockTimer -= dt; if (rockTimer <= 0) { if (isFinite(rockInterval(a))) spawnRock(); rockTimer = Math.min(9, rockInterval(a)); } }
+  const bx = C.x, by = bodyY();
+  for (const k of rocks) {
+    if (k.warn > 0) { k.warn -= dt; if (k.warn <= 0) { k.y = camY + viewH + 30; k.vy = 60; } continue; }
+    k.vy = Math.min(k.vy + 1300 * dt, 720); k.y -= k.vy * dt; k.x += k.vx * dt; k.rot += k.vr * dt;
+    if (!k.hit && Math.hypot(k.x - bx, k.y - by) < k.r + 12) {
+      k.hit = true; C.st = Math.max(0, C.st - (inv.helmet ? 7 : 22)); lastHit = tNow;
+      if (!reduceMotion) shake = inv.helmet ? .2 : .4; flash = inv.helmet ? .3 : .6;
+      k.vx = (k.x < bx ? -1 : 1) * 170; k.vr *= 2;
+      if (inv.helmet) toast('Kask taşı karşıladı');
+    }
+  }
+  rocks = rocks.filter(k => k.warn > 0 || k.y > camY - 140);
+  // wind gusts
+  if ((a > M.base + 400 || E.idx > 0) && !safe && M.haz.wind > 0) {
+    if (ev.wind > 0 && !(ev.storm > 0)) ev.wind -= dt;
+    else if (ev.windWarn > 0) { ev.windWarn -= dt; if (ev.windWarn <= 0) ev.wind = 3.5; }
+    else if (!(ev.storm > 0)) { ev.windT -= dt; if (ev.windT <= 0) { ev.windWarn = 1.3; ev.windDir = R() < .5 ? -1 : 1; ev.windT = (13 + R() * 10) / M.haz.wind; toast(`Rüzgâr geliyor ${ev.windDir > 0 ? '→' : '←'} kulpa ya da çıkıntıya geç`, 'bad'); } }
+  } else if (!(ev.storm > 0)) ev.wind = Math.max(0, ev.wind - dt);
+  ev.windA = clamp(ev.windA + (ev.wind > 0 ? 3 : -2) * dt, 0, 1);
+  // fog
+  if (M.haz.fog > 0 && (E.idx >= 1 || M.haz.fog > 1.5 || pctx.mode !== 'mtn')) {
+    if (ev.fog > 0) ev.fog -= dt;
+    else { ev.fogT -= dt; if (ev.fogT <= 0) { ev.fog = 8; ev.fogT = (18 + R() * 12) / M.haz.fog; toast('Sis çöktü, uzağı göremiyorsun'); } }
+  }
+  ev.fogA = clamp(ev.fogA + (ev.fog > 0 ? 1.2 : -1) * dt, 0, 1);
+  // storm
+  if (ev.storm > 0) {
+    ev.storm -= dt; ev.wind = Math.max(ev.wind, .5);
+    if (R() < dt * .5) { flash = Math.max(flash, .25); ev.bolt = .15; }
+    if (ev.storm <= 0) { ev.wind = 0; toast(ev.stormFall ? 'Fırtına dindi' : 'Fırtınayı atlattın', ev.stormFall ? '' : 'gold'); if (!ev.stormFall) award('firtina'); }
+  } else if (!safe) {
+    ev.stormT -= dt;
+    if (ev.stormT <= 0) { ev.storm = 14; ev.stormFall = false; ev.windDir = R() < .5 ? -1 : 1; ev.stormT = pctx.mode === 'endless' ? 70 + R() * 50 : Infinity; toast('Fırtına! Sağlam tutamakta bekle', 'bad'); }
+  }
+  ev.bolt = Math.max(0, (ev.bolt || 0) - dt);
+  // avalanche on snowy slopes
+  const kind = zoneAt(a)[2];
+  if (M.haz.av && (kind === 'ice' || kind === 'mixed') && !safe) {
+    if (!ev.av) {
+      ev.avT -= dt;
+      if (ev.avT <= 0) {
+        const mid = (edgeL(C.y) + edgeR(C.y)) / 2, mySide = C.x < mid ? -1 : 1;
+        const side = R() < .7 ? mySide : -mySide;
+        ev.av = { side, x0: side < 0 ? edgeL(C.y) - 30 : mid - 14, x1: side < 0 ? mid + 14 : edgeR(C.y) + 30, warn: 1.8, t: 0, hit: false, front: 0 };
+        ev.avT = 15 + R() * 9;
+        toast(`Çığ! ${side < 0 ? 'Sağa' : 'Sola'} kaç`, 'bad');
+      }
+    } else {
+      const v = ev.av;
+      if (v.warn > 0) v.warn -= dt;
+      else {
+        v.t += dt; v.front = camY + viewH + 40 - v.t * (viewH + 200) / 1.1;
+        if (!v.hit && v.front <= bodyY() && C.x >= v.x0 && C.x <= v.x1) {
+          v.hit = true; C.st = Math.max(0, C.st - 35); if (!reduceMotion) shake = .5; flash = .5; lastHit = tNow;
+          toast('Çığ çarptı · −35 güç', 'bad');
+        }
+        if (v.t > 1.8) ev.av = null;
+      }
+    }
+  }
+}
+
+/* =========================================================
+   UPDATE
+   ========================================================= */
+function update(dt) {
+  shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt * 1.6);
+  for (const p of snow) { p.y += p.v * dt * (ev.storm > 0 ? 3 : 1); p.x += Math.sin(tNow * .8 + p.p) * .01 * dt; if (p.y > 1) { p.y = 0; p.x = Math.random(); } }
+  for (const s of streaks) { s.x += s.v * dt * (ev.windDir || 1); if (s.x > 1.2) s.x = -.2; if (s.x < -.2) s.x = 1.2; }
+  if (state === 'camp') { updateCamp(dt); return; }
+  if (state === 'play') {
+    timeEl += dt; run.clock = (run.clock || 0) + dt * 4;
+    if (C.mv) {
+      const m = C.mv; m.t += dt / m.dur;
+      const k = Math.min(1, m.t), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      C.x = lerp(m.fx, m.h.x, e); C.y = lerp(m.fy, m.h.y, e) + Math.sin(Math.PI * k) * 12;
+      if (k >= 1) arrive(m.h);
+    } else if (C.hold) {
+      C.holdT += dt;
+      let d = DRAIN[C.hold.type];
+      if (d > 0) d *= envMult(C.y) * holdMult(C.hold.type);
+      C.st = clamp(C.st - d * dt, 0, maxSt());
+      if (C.hold.loose && C.holdT > 1.5) { C.hold.deny = tNow; startFall('loose'); }
+    }
+    if (state === 'play') {
+      updateHazards(dt);
+      if (C.st <= 0 && !C.mv && !isRest(C.hold)) startFall();
+      if (gen.endless) {
+        if (gen.y < C.y + 2600) genExtend(C.y + 4200);
+        if (holds.length > 900) holds = holds.filter(h => h.y > C.y - 1600 || h === belay || visited.includes(h));
+      }
+    }
+  } else if (state === 'fall') {
+    fallT += dt; C.vy += 1100 * dt; C.y -= C.vy * dt;
+    if (fallCaught && fallT > .45) caughtByRope();
+    else if (!fallCaught && fallT > 1.2) { state = 'down'; showDown(); }
+  } else if (state === 'done') {
+    doneT += dt;
+    if (doneT > 1.2 && $('done').hidden) showDone();
+  }
+  if (state !== 'play') { ev.windA = Math.max(0, (ev.windA || 0) - dt * 2); ev.fogA = Math.max(0, (ev.fogA || 0) - dt); }
+  if (state !== 'fall' && state !== 'down') {
+    const target = C.y - viewH * .36;
+    camY += (target - camY) * Math.min(1, dt * 4.5);
+  }
+}
+
+/* =========================================================
+   RENDER: climb
+   ========================================================= */
+function render() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (state === 'camp') { renderCamp(); return; }
+  const ca = alt(camY + viewH * .6);
+  const dk = state === 'menu' ? 0 : darkness();
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, rgb(lerpC(lerpStops(SKY_TOP, ca), [6, 10, 26], dk * .9))); g.addColorStop(1, rgb(lerpC(lerpStops(SKY_BOT, ca), [20, 28, 52], dk * .9)));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  const sx = shake > 0 ? (Math.random() * 2 - 1) * shake * 12 : 0, syy = shake > 0 ? (Math.random() * 2 - 1) * shake * 8 : 0;
+  ctx.setTransform(S * dpr, 0, 0, S * dpr, (OX + sx * S) * dpr, syy * S * dpr);
+  const xl = -OX / S, xr = (cssW - OX) / S;
+  if (dk > .2) { ctx.fillStyle = `rgba(255,255,255,${(dk - .2) * .9})`; for (const s of stars) { ctx.beginPath(); ctx.arc(lerp(xl, xr, s.x), s.y * viewH, s.s, 0, 7); ctx.fill(); } }
+  drawDistant(ca, xl, xr, dk);
+  drawWall(xl, xr);
+  drawHolds();
+  if (state !== 'fall' && state !== 'down') drawRope();
+  drawRocks();
+  drawClimber();
+  drawAvalanche();
+  drawSnow(xl, xr, ca);
+  drawFog(xl, xr);
+  drawNight(xl, xr, dk);
+  drawWind(xl, xr);
+  drawWarnings();
+  if (ev.bolt > 0) { ctx.fillStyle = `rgba(230,240,255,${ev.bolt * 3})`; ctx.fillRect(xl, -20, xr - xl, viewH + 40); }
+  if (flash > 0) { ctx.fillStyle = `rgba(255,70,50,${flash * .3})`; ctx.fillRect(xl, -20, xr - xl, viewH + 40); }
+}
+
+function drawDistant(ca, xl, xr, dk) {
+  const hor = viewH * .58;
+  const skyB = lerpC(lerpStops(SKY_BOT, ca), [20, 28, 52], dk * .9);
+  const ridgeY = hor + 70 + clamp((ca - M.base) * .035 * (M.top - M.base > 2000 ? .5 : 1), 0, 160);
+  const nearC = lerpC(skyB, [64, 74, 96], .5);
+  const px = Math.max(372, 345 + (xr - 345) * .5);
+  const na = M.near ? M.near.alt : M.top - 700;
+  const peak = hor - clamp((na - ca) * .075, -150, 180), base = ridgeY + 40;
+  ctx.fillStyle = rgb(nearC);
+  ctx.beginPath(); ctx.moveTo(px - 270, base); ctx.lineTo(px - 28, peak + 7); ctx.lineTo(px, peak); ctx.lineTo(px + 24, peak + 6); ctx.lineTo(px + 260, base); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = `rgba(245,249,252,${.85 - dk * .5})`;
+  ctx.beginPath(); ctx.moveTo(px - 28, peak + 7); ctx.lineTo(px, peak); ctx.lineTo(px + 24, peak + 6); ctx.lineTo(px + 40, peak + 18); ctx.lineTo(px + 14, peak + 13); ctx.lineTo(px - 6, peak + 20); ctx.lineTo(px - 44, peak + 19); ctx.closePath(); ctx.fill();
+  if (xr > 520 && M.near) {
+    ctx.font = `700 11px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.fillText(`${M.near.name.toLocaleUpperCase('tr-TR')} · ${fmt(M.near.alt)} M`, px, peak - 8);
+  }
+  const far = lerpC(skyB, [78, 92, 116], .35);
+  ctx.fillStyle = rgb(far);
+  ctx.beginPath(); ctx.moveTo(xl - 10, viewH + 20);
+  for (let x = Math.floor((xl - 20) / 20) * 20; x <= xr + 20; x += 20) ctx.lineTo(x, ridgeY - 18 * Math.sin(x * .012) - 10 * Math.sin(x * .031 + 1));
+  ctx.lineTo(xr + 10, viewH + 20); ctx.closePath(); ctx.fill();
+  const ca2 = clamp((ca - 3500) / 900, 0, .85) * (1 - dk * .5);
+  if (ca2 > 0) {
+    ctx.fillStyle = `rgba(250,252,255,${ca2})`;
+    for (let i = -6; i < 30; i++) {
+      const cx = i * 40 + 20 * Math.sin(i * 1.7) + (tNow * 2) % 40;
+      if (cx < xl - 60 || cx > xr + 60) continue;
+      ctx.beginPath(); ctx.ellipse(cx, ridgeY - 4 + 8 * hash(i + 40), 36 + 18 * hash(i), 12 + 6 * hash(i + 9), 0, 0, 7); ctx.fill();
+    }
+    ctx.fillRect(xl - 10, ridgeY + 4, xr - xl + 20, viewH);
+  }
+}
+
+function drawWall(xl, xr) {
+  const y0 = camY - 40, y1 = E.final ? Math.min(camY + viewH + 40, ETAP_PX + 4) : camY + viewH + 40;
+  if (y1 > y0) {
+    ctx.beginPath();
+    ctx.moveTo(edgeL(y1), sy(y1));
+    for (let y = y1; y >= y0; y -= 14) ctx.lineTo(edgeL(y), sy(y));
+    ctx.lineTo(edgeL(y0), sy(y0));
+    for (let y = y0; y <= y1; y += 14) ctx.lineTo(edgeR(y), sy(y));
+    ctx.lineTo(edgeR(y1), sy(y1));
+    ctx.closePath();
+    const vg = ctx.createLinearGradient(0, sy(y1), 0, sy(y0));
+    vg.addColorStop(0, rgb(wallCol(alt(y1))));
+    vg.addColorStop(.5, rgb(wallCol(alt((y0 + y1) / 2))));
+    vg.addColorStop(1, rgb(wallCol(alt(y0))));
+    ctx.fillStyle = vg; ctx.fill();
+    ctx.save(); ctx.clip();
+    const hg = ctx.createLinearGradient(40, 0, 360, 0);
+    hg.addColorStop(0, 'rgba(255,240,220,.13)'); hg.addColorStop(.55, 'rgba(0,0,0,0)'); hg.addColorStop(1, 'rgba(0,0,0,.28)');
+    ctx.fillStyle = hg; ctx.fillRect(0, sy(y1) - 20, LW, sy(y0) - sy(y1) + 40);
+    for (let k = Math.floor(y0 / 42); k <= Math.ceil(y1 / 42); k++) {
+      const wy = k * 42 + hash(k) * 20, Y = sy(wy);
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) { const x = lerp(edgeL(wy) - 6, edgeR(wy) + 6, i / 8); ctx.lineTo(x, Y + (hash(k * 31 + i) * 2 - 1) * 5 + (i - 4) * (hash(k + 99) - .5) * 3); }
+      ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.translate(0, 1.6); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1; ctx.stroke(); ctx.translate(0, -1.6);
+    }
+    for (let k = Math.floor(y0 / 64); k <= Math.ceil(y1 / 64); k++) {
+      const wy = k * 64 + hash(k * 5) * 30, a = alt(wy);
+      const amt = clamp((a - (M.snow - 500)) / 1100, 0, 1);
+      if (amt <= 0 || hash(k * 7 + 3) > .25 + amt * .7) continue;
+      const X = lerp(edgeL(wy) + 20, edgeR(wy) - 20, hash(k * 13));
+      ctx.fillStyle = `rgba(242,247,252,${.45 + amt * .45})`;
+      ctx.beginPath(); ctx.ellipse(X, sy(wy), 18 + 34 * hash(k * 17), 4 + 6 * hash(k * 19), (hash(k * 23) - .5) * .3, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.font = `700 10px ${DISPLAY}`; ctx.textAlign = 'right';
+    const step = mpp > .2 ? 100 : 50;
+    for (let m = Math.ceil(alt(y0) / step) * step; m <= alt(y1); m += step) {
+      const wy = yOf(m), L = edgeL(wy), Y = sy(wy), big = m % 500 === 0;
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = big ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(L - 4, Y); ctx.lineTo(L + (big ? 10 : 5), Y); ctx.stroke();
+      if (L > 34) { ctx.fillStyle = `rgba(255,255,255,${big ? .85 : .55})`; ctx.fillText(fmt(m), L - 7, Y + 3.5); }
+    }
+  }
+  if (E.ground && y0 < 0) {
+    const gy = sy(0), gc = shade(M.rock, .85);
+    ctx.fillStyle = rgb(gc);
+    ctx.beginPath(); ctx.moveTo(xl - 20, viewH + 80);
+    for (let x = Math.floor((xl - 20) / 18) * 18; x <= xr + 20; x += 18) {
+      const off = Math.abs(x - LW / 2);
+      ctx.lineTo(x, off < 112 ? gy : gy + 4 + 8 * hash(x * 7 + 5) + (off - 112) * .06);
+    }
+    ctx.lineTo(xr + 20, viewH + 80); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb(shade(gc, 1.35)); ctx.fillRect(LW / 2 - 112, gy, 224, 3);
+    for (let i = 0; i < 14; i++) {
+      const bx = lerp(xl, xr, hash(i * 3 + 1)), by = gy + 18 + 70 * hash(i * 5 + 2);
+      ctx.fillStyle = rgb(shade(gc, .7 + hash(i) * .5));
+      ctx.beginPath(); ctx.ellipse(bx, by, 6 + 10 * hash(i + 7), 4 + 5 * hash(i + 8), 0, 0, 7); ctx.fill();
+    }
+  }
+}
+
+function label(text, x, y, align = 'left') {
+  ctx.save(); ctx.font = `800 12px ${DISPLAY}`; ctx.textAlign = align;
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 4;
+  ctx.fillStyle = '#f4efe4'; ctx.fillText(text, x, y); ctx.restore();
+}
+function tentShape(x, Y, s = 1) {
+  ctx.fillStyle = COL.rope;
+  ctx.beginPath(); ctx.moveTo(x - 22 * s, Y); ctx.lineTo(x, Y - 26 * s); ctx.lineTo(x + 22 * s, Y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#9c3f10';
+  ctx.beginPath(); ctx.moveTo(x - 6 * s, Y); ctx.lineTo(x, Y - 14 * s); ctx.lineTo(x + 6 * s, Y); ctx.closePath(); ctx.fill();
+}
+function turkFlag(fx, fy) {
+  const wv = Math.sin(tNow * 4) * 2;
+  ctx.fillStyle = '#e30a17';
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + 15, fy + wv, fx + 32, fy); ctx.lineTo(fx + 32, fy + 21); ctx.quadraticCurveTo(fx + 15, fy + 21 + wv, fx, fy + 21); ctx.closePath(); ctx.fill();
+  const cx = fx + 11, cy = fy + 10.5;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 6.2, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e30a17'; ctx.beginPath(); ctx.arc(cx + 1.7, cy, 5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.2 : 2.9, a = -Math.PI + i * Math.PI / 5; ctx.lineTo(cx + 9 + Math.cos(a) * r, cy + Math.sin(a) * r); }
+  ctx.closePath(); ctx.fill();
+}
+function gem(X, Y) {
+  const tw = .6 + .4 * Math.sin(tNow * 4 + X);
+  ctx.fillStyle = '#17121e'; ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(X, Y - 9); ctx.lineTo(X + 6, Y - 1); ctx.lineTo(X + 2, Y + 7); ctx.lineTo(X - 5, Y + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = `rgba(214,190,255,${tw})`; ctx.beginPath(); ctx.moveTo(X - 1, Y - 5); ctx.lineTo(X + 3, Y - 1); ctx.stroke();
+  ctx.fillStyle = `rgba(255,255,255,${tw})`; ctx.beginPath(); ctx.arc(X + 5, Y - 7, 1.3, 0, 7); ctx.fill();
+}
+
+function drawHolds() {
+  const y0 = camY - 80, y1 = camY + viewH + 80;
+  const pulse = .55 + .45 * Math.sin(tNow * 5);
+  for (const h of holds) {
+    if (h.y < y0 || h.y > y1) continue;
+    let X = h.x; const Y = sy(h.y), reach = reachable(h);
+    const held = h === C.hold && state === 'play';
+    if (h.loose && held && C.holdT > .4) X += Math.sin(tNow * 70) * clamp(C.holdT / 1.5, 0, 1) * 2.2;
+    const wc = wallCol(alt(h.y));
+    switch (h.type) {
+      case 'jug':
+        ctx.fillStyle = 'rgba(0,0,0,.34)'; ctx.beginPath(); ctx.ellipse(X + 1.5, Y + 6, 12, 7, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#e0ba80'; ctx.beginPath(); ctx.ellipse(X, Y + 2.5, 12, 8, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(X - 3, Y, 5, 2.4, 0, 0, 7); ctx.fill();
+        break;
+      case 'sloper':
+        ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X + 1.5, Y + 5, 15, 6, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#c8b092'; ctx.beginPath(); ctx.ellipse(X, Y + 2, 15, 7, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(X - 3, Y, 8, 2.4, 0, 0, 7); ctx.fill();
+        break;
+      case 'crimp':
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(X - 9, Y + 1.5, 19, 4.5, 2); ctx.fill();
+        ctx.fillStyle = '#eee0c4'; rr(X - 9.5, Y - 1.5, 19, 4.5, 2); ctx.fill();
+        break;
+      case 'ice':
+        ctx.fillStyle = 'rgba(20,50,70,.35)'; ctx.beginPath(); ctx.moveTo(X + 1, Y - 6); ctx.lineTo(X + 11, Y + 4); ctx.lineTo(X + 4, Y + 11); ctx.lineTo(X - 7, Y + 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#c4eafa'; ctx.strokeStyle = '#3c7896'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(X, Y - 8); ctx.lineTo(X + 9, Y + 1); ctx.lineTo(X + 3, Y + 8); ctx.lineTo(X - 8, Y + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(X - 3, Y - 2); ctx.lineTo(X + 2, Y - 5); ctx.stroke();
+        break;
+      case 'bolt':
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(X + 1.5, Y + 5, 11, 7, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#e0ba80'; ctx.beginPath(); ctx.ellipse(X, Y + 2.5, 11, 7.5, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#b9c0ca'; ctx.strokeStyle = '#4c535e'; ctx.lineWidth = 1.2;
+        rr(X + 9, Y - 6, 9, 13, 2.5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(X + 13.5, Y + 3, 2.4, 0, 7); ctx.stroke();
+        ctx.fillStyle = h === belay ? COL.rope : '#4c535e'; ctx.beginPath(); ctx.arc(X + 13.5, Y - 2, 1.6, 0, 7); ctx.fill();
+        break;
+      case 'ledge':
+        ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(X - 44, Y + 4, 90, 8, 3); ctx.fill();
+        ctx.fillStyle = rgb(shade(wc, .9)); rr(X - 45, Y - 1, 90, 10, 3); ctx.fill();
+        ctx.fillStyle = rgb(shade(wc, 1.55)); ctx.fillRect(X - 43, Y - 1, 86, 2.5);
+        if (alt(h.y) > M.snow - 200) { ctx.fillStyle = 'rgba(245,249,252,.9)'; rr(X - 40, Y - 3, 80, 3.5, 2); ctx.fill(); }
+        break;
+      case 'camp':
+        if (!h.ground) {
+          ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(X - 99, Y + 6, 200, 10, 4); ctx.fill();
+          ctx.fillStyle = rgb(shade(wc, .85)); rr(X - 100, Y - 1, 200, 14, 4); ctx.fill();
+          ctx.fillStyle = rgb(shade(wc, 1.5)); ctx.fillRect(X - 97, Y - 1, 194, 3);
+          if (alt(h.y) > M.snow - 200) { ctx.fillStyle = 'rgba(245,249,252,.92)'; rr(X - 94, Y - 3, 188, 4, 2); ctx.fill(); }
+        }
+        tentShape(X - 58, Y);
+        ctx.strokeStyle = '#d9d4c8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X + 86, Y); ctx.lineTo(X + 86, Y - 30); ctx.stroke();
+        ctx.fillStyle = h.goal ? '#8fd68a' : COL.rope; ctx.beginPath(); ctx.moveTo(X + 86, Y - 30); ctx.lineTo(X + 98, Y - 26); ctx.lineTo(X + 86, Y - 22); ctx.fill();
+        if (h.label) label(`${h.label.toLocaleUpperCase('tr-TR')} · ${fmt(alt(h.y))} M`, X + 24, Y - 10);
+        break;
+      case 'summit':
+        ctx.fillStyle = '#f5f9fc'; ctx.strokeStyle = 'rgba(80,120,160,.5)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(X - 78, Y + 12); ctx.quadraticCurveTo(X, Y - 10, X + 78, Y + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#d9d4c8'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(X + 40, Y + 4); ctx.lineTo(X + 40, Y - 46); ctx.stroke();
+        turkFlag(X + 41, Y - 46);
+        label(`ZİRVE · ${fmt(M.top)} M`, X + 40, Y - 54, 'center');
+        break;
+    }
+    if (h.clipped) { ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X + 10, Y + 6, 2.4, 4, .3, 0, 7); ctx.stroke(); }
+    if (h.loose) {
+      const heat = held ? clamp(C.holdT / 1.5, 0, 1) : 0;
+      ctx.strokeStyle = heat > .3 ? `rgba(255,${120 - heat * 80},60,.95)` : 'rgba(40,24,14,.85)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(X - 7, Y - 2); ctx.lineTo(X - 2, Y + 3); ctx.lineTo(X + 1, Y - 1); ctx.lineTo(X + 7, Y + 5); ctx.moveTo(X - 2, Y + 3); ctx.lineTo(X - 3, Y + 8); ctx.stroke();
+    }
+    if (h.gem && !h.gemTaken) gem(X + 15, Y - 9);
+    if (h.supply && !h.supTaken) {
+      ctx.fillStyle = '#c8323a'; rr(X - 26, Y - 12, 12, 13, 3); ctx.fill();
+      ctx.fillStyle = '#f4efe4'; ctx.fillRect(X - 21.5, Y - 9, 3, 8); ctx.fillRect(X - 24, Y - 6.5, 8, 3);
+    }
+    if (reach || h === queued) {
+      ctx.strokeStyle = h === queued ? '#ffffff' : `rgba(255,122,47,${.55 + .45 * pulse})`; ctx.lineWidth = 2.6;
+      if (h.w) { rr(X - h.w / 2 - 4, Y - 7, h.w + 8, 22, 7); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(X, Y + 2, 17 + pulse * 2, 0, 7); ctx.stroke(); }
+    }
+    const dn = tNow - h.deny;
+    if (dn < .6) {
+      ctx.strokeStyle = `rgba(255,83,64,${1 - dn / .6})`; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(X, Y + 2, 16 + dn * 20, 0, 7); ctx.stroke();
+    }
+  }
+}
+
+function hipPoint() {
+  const standing = C.hold && C.hold.w && !C.mv, Y = sy(C.y);
+  return standing ? [C.x + 3, Y - 25] : [C.x + 2, Y + 42];
+}
+function drawRope() {
+  const pts = [hipPoint()];
+  for (const h of visited) {
+    if (h === C.hold && h !== belay) continue;
+    if (h === C.hold && h === belay) break;
+    const Y = sy(h.y);
+    pts.push(h.type === 'bolt' ? [h.x + 13.5, Y + 3] : h.w ? [h.x + 30, Y + 1] : [h.x + 9, Y + 7]);
+    if (h === belay || Y > viewH + 60) break;
+  }
+  if (pts.length < 2) return;
+  const over = state === 'play' && alt(C.y) - alt(belay.y) > runRope.m;
+  ctx.strokeStyle = over ? 'rgba(255,122,47,.45)' : COL.rope; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  ctx.setLineDash(over ? [4, 4] : []);
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+    ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 8, bx, by);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1.6;
+  for (let i = 1; i < pts.length; i++) { ctx.beginPath(); ctx.ellipse(pts[i][0], pts[i][1] - 2, 2.4, 4, .3, 0, 7); ctx.stroke(); }
+}
+
+function limb(pts, w, c) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
+function dot(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+const its = () => (state === 'menu' ? gear.items : inv);
+function headgear(x, y) {
+  if (its().helmet) {
+    dot(x, y, 6.8, COL.helm); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y - 6.5); ctx.lineTo(x, y + 4); ctx.stroke();
+  } else {
+    dot(x, y, 6.4, COL.beanie); ctx.fillStyle = '#e8e2d4'; ctx.fillRect(x - 6.4, y + 1.5, 12.8, 3); dot(x, y - 7, 2.2, '#e8e2d4');
+  }
+  if (its().lamp && darkness() > 0 && state !== 'menu') dot(x, y - 3, 2.2, '#fff6c8');
+}
+function boots(x1, y1, x2, y2) {
+  ctx.fillStyle = COL.boot; rr(x1, y1, 7, 4, 1.5); ctx.fill(); rr(x2, y2, 7, 4, 1.5); ctx.fill();
+  const shoe = state === 'menu' ? shoeOf(gear) : runShoe;
+  if (shoe.id === 'crampon') {
+    ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1;
+    for (const [bx, by] of [[x1, y1], [x2, y2]]) { ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(bx + 1 + i * 1.8, by + 4); ctx.lineTo(bx + 1.6 + i * 1.8, by + 6.5); } ctx.stroke(); }
+  }
+}
+function packAt(x, y) {
+  const kg = state === 'menu' ? kgOf(gear, gear.items) : kgNow;
+  const h = 14 + clamp(kg - 5, 0, 15) * .6;
+  ctx.fillStyle = COL.pack; rr(x - 7.5, y, 15, h, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x - 7.5, y + 4, 15, 2);
+  if (its().tent) { ctx.fillStyle = COL.rope; rr(x - 9, y - 4, 18, 5, 2.5); ctx.fill(); }
+  if (its().axe) { ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x - 6, y + h - 1); ctx.lineTo(x + 6, y - 6); ctx.moveTo(x + 2, y - 7); ctx.lineTo(x + 10, y - 4); ctx.stroke(); }
+  if (its().oxygen) { ctx.fillStyle = '#d14a3a'; rr(x + 6, y + 2, 5, h - 4, 2); ctx.fill(); }
+}
+
+function drawClimber() {
+  if (state === 'down') return;
+  const X = C.x, Y = sy(C.y), JK = outfitColor();
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const standing = C.hold && C.hold.w && !C.mv && state !== 'fall';
+  if (state === 'fall') { ctx.translate(X, Y + 34); ctx.rotate(fallT * 5); ctx.translate(-X, -(Y + 34)); }
+  if (standing) {
+    const b = Math.sin(tNow * 2) * .8, hipY = Y - 25, sh = Y - 45 + b, hd = Y - 54 + b;
+    limb([X - 2, hipY, X - 5, Y - 12, X - 6, Y - 2], 5, COL.pants);
+    limb([X + 2, hipY, X + 5, Y - 12, X + 6, Y - 2], 5, COL.pants);
+    boots(X - 10, Y - 4, X + 3, Y - 4);
+    limb([X, sh + 2, X, hipY], 10, JK);
+    packAt(X, sh + 1);
+    if (state === 'done' && C.hold && C.hold.goal) {
+      const w = Math.sin(tNow * 8) * 2;
+      limb([X - 6, sh + 3, X - 11, sh - 8, X - 13 + w, sh - 20], 4, JK);
+      limb([X + 6, sh + 3, X + 11, sh - 8, X + 13 - w, sh - 20], 4, JK);
+      dot(X - 13 + w, sh - 21, 2.6, COL.skin); dot(X + 13 - w, sh - 21, 2.6, COL.skin);
+    } else {
+      limb([X - 6, sh + 3, X - 9, sh + 13, X - 9, sh + 21], 4, JK);
+      limb([X + 6, sh + 3, X + 9, sh + 13, X + 9, sh + 21], 4, JK);
+      dot(X - 9, sh + 22, 2.4, COL.skin); dot(X + 9, sh + 22, 2.4, COL.skin);
+    }
+    headgear(X, hd);
+  } else {
+    const wind = (ev.windA || 0) * (ev.windDir || 1);
+    const sw = C.mv || state === 'fall' ? 0 : Math.sin(tNow * (2.2 + Math.abs(wind) * 6)) * (2.5 + Math.abs(wind) * 2) + wind * 7;
+    const sh = Y + 20, hx = X + sw * .4, hy = Y + 43;
+    limb([hx - 3, hy, X - 8 + sw, Y + 55, X - 5 + sw * 1.4, Y + 66], 5, COL.pants);
+    limb([hx + 3, hy, X + 9 + sw, Y + 53, X + 11 + sw * 1.4, Y + 62], 5, COL.pants);
+    boots(X - 9 + sw * 1.4, Y + 65, X + 8 + sw * 1.4, Y + 61);
+    limb([X, sh, hx, hy], 10, JK);
+    packAt(X + sw * .2, sh + 3);
+    limb([X - 6, sh + 2, X - 5, Y + 1], 4, JK);
+    limb([X + 6, sh + 2, X + 5, Y + 1], 4, JK);
+    dot(X - 5, Y, 2.6, its().gloves ? '#30343c' : COL.skin); dot(X + 5, Y, 2.6, its().gloves ? '#30343c' : COL.skin);
+    headgear(X, Y + 11);
+  }
+  ctx.restore();
+}
+
+function drawRocks() {
+  for (const k of rocks) {
+    if (k.warn > 0) continue;
+    const X = k.x, Y = sy(k.y);
+    ctx.strokeStyle = k.ice ? 'rgba(220,240,250,.35)' : 'rgba(40,30,25,.25)'; ctx.lineWidth = k.r * 1.2;
+    ctx.beginPath(); ctx.moveTo(X, Y - k.r - 4); ctx.lineTo(X - k.vx * .03, Y - k.r - 4 - k.vy * .05); ctx.stroke();
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(k.rot);
+    ctx.fillStyle = k.ice ? '#cfe9f6' : '#4a4140'; ctx.strokeStyle = k.ice ? '#4a86a6' : '#221c1b'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, r = k.r * (.75 + .35 * hash(k.seed + i)); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawAvalanche() {
+  const v = ev.av; if (!v) return;
+  const T = hudH + 4;
+  if (v.warn > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fillRect(v.x0, T, v.x1 - v.x0, viewH - T);
+    ctx.strokeStyle = 'rgba(255,83,64,.7)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
+    ctx.strokeRect(v.x0, T, v.x1 - v.x0, viewH - T); ctx.setLineDash([]);
+    if (Math.sin(tNow * 16) > -.2) { ctx.font = `900 22px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ff5340'; ctx.fillText('ÇIĞ', (v.x0 + v.x1) / 2, T + 30); }
+    return;
+  }
+  const bot = sy(v.front), top = sy(v.front + 320);
+  ctx.fillStyle = 'rgba(248,251,253,.95)';
+  ctx.beginPath(); ctx.moveTo(v.x0, top); ctx.lineTo(v.x1, top);
+  for (let i = 0; i <= 10; i++) { const x = lerp(v.x1, v.x0, i / 10); ctx.lineTo(x, bot + 14 * Math.sin(i * 1.9 + tNow * 9)); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(248,251,253,.6)';
+  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(lerp(v.x0, v.x1, hash(i * 7)), bot + 6 + 14 * hash(i + 3), 8 + 10 * hash(i + 5), 0, 7); ctx.fill(); }
+}
+function drawWind(xl, xr) {
+  const a = ev.windA || 0; if (a <= 0 && !(ev.windWarn > 0)) return;
+  ctx.strokeStyle = `rgba(255,255,255,${.35 * a})`; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  for (const s of streaks) {
+    const x = lerp(xl, xr, s.x), y = hudH + s.y * (viewH - hudH);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s.l * (ev.windDir || 1), y); ctx.stroke();
+  }
+  if (ev.windWarn > 0 && Math.sin(tNow * 16) > -.2) {
+    ctx.font = `900 20px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+    ctx.fillText(ev.windDir > 0 ? 'RÜZGÂR →' : '← RÜZGÂR', LW / 2, hudH + 28);
+  }
+  if (ev.storm > 0) { ctx.font = `900 18px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(`FIRTINA · ${Math.ceil(ev.storm)}`, LW / 2, hudH + 28); }
+}
+function drawFog(xl, xr) {
+  const a = ev.fogA || 0; if (a <= 0) return;
+  const X = C.x, Y = sy(C.y) + 20;
+  const g = ctx.createRadialGradient(X, Y, 60, X, Y, 230);
+  g.addColorStop(0, 'rgba(214,222,230,0)'); g.addColorStop(1, `rgba(214,222,230,${.94 * a})`);
+  ctx.fillStyle = g; ctx.fillRect(xl - 10, -20, xr - xl + 20, viewH + 40);
+}
+function drawNight(xl, xr, dk) {
+  if (dk <= 0 || state === 'menu') return;
+  const X = C.x, Y = sy(C.y) + 10, R = inv.lamp ? 240 : 125;
+  const g = ctx.createRadialGradient(X, Y, R * .35, X, Y, R);
+  g.addColorStop(0, 'rgba(4,8,22,0)'); g.addColorStop(1, `rgba(4,8,22,${.9 * dk})`);
+  ctx.fillStyle = g; ctx.fillRect(xl - 10, -20, xr - xl + 20, viewH + 40);
+}
+function drawWarnings() {
+  for (const k of rocks) {
+    if (k.warn <= 0) continue;
+    const X = k.x, T = hudH + 6;
+    const g = ctx.createLinearGradient(0, T, 0, viewH * .75);
+    g.addColorStop(0, 'rgba(255,83,64,.22)'); g.addColorStop(1, 'rgba(255,83,64,0)');
+    ctx.fillStyle = g; ctx.fillRect(X - k.r - 5, T, (k.r + 5) * 2, viewH * .75 - T);
+    if (Math.sin(tNow * 22) > -.3) {
+      ctx.fillStyle = '#ff5340'; ctx.beginPath(); ctx.moveTo(X, T); ctx.lineTo(X + 12, T + 20); ctx.lineTo(X - 12, T + 20); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = `900 14px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillText('!', X, T + 18);
+    }
+  }
+}
+function drawSnow(xl, xr, ca) {
+  const amt = ev.storm > 0 ? 1 : clamp((ca - (M.snow - 300)) / 800, 0, 1);
+  if (amt <= 0) return;
+  const n = Math.floor(snow.length * amt), wd = (ev.windA || 0) * (ev.windDir || 1) * (ev.storm > 0 ? 140 : 60);
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  for (let i = 0; i < n; i++) { const p = snow[i]; ctx.beginPath(); ctx.arc(lerp(xl, xr, p.x) + wd * p.y, p.y * viewH, p.s, 0, 7); ctx.fill(); }
+}
+
+/* =========================================================
+   CAMP: pitch the tent, light a fire, melt snow, cook, sleep
+   ========================================================= */
+function openCamp() {
+  state = 'camp';
+  const a = E.to;
+  camp = { alt: a, name: E.end, hour: Math.max(17.5, Math.min(20.5, hourNow() % 24 < 12 ? 18.5 : hourNow() % 24)), tent: false, heat: null, meals: [], melted: 0, mini: null, sleep: 0, show: null, snowy: a > M.snow - 600 };
+  show(null); $('controls').hidden = true; $('campBar').hidden = false;
+  $('hud').hidden = true; $('profile').hidden = true;
+  renderCampBar();
+}
+/* ground line of the camp scene: always just above the camp panel, so nothing hides behind it */
+function campG() {
+  const bar = $('campBar');
+  const top = bar.hidden ? cssH : bar.getBoundingClientRect().top;
+  return clamp(top / S - 46, viewH * .38, viewH * .8);
+}
+const STAKES = [[38, 8], [86, 8], [134, 8], [182, 8]];
+function campAction(id) {
+  if (!camp || camp.mini || camp.sleep) return;
+  if (id === 'tent') camp.mini = { type: 'tent', taps: [0, 0, 0, 0] };
+  else if (id === 'stove' || id === 'fire') { if (id === 'fire') inv.wood--; camp.mini = { type: 'light', fuel: id, meter: 0, sparks: [] }; }
+  else if (id === 'melt') camp.mini = { type: 'melt', scoops: 0, t: 0, phase: 'scoop' };
+  else if (id.startsWith('cook_')) { const f = id.slice(5); inv[f]--; camp.mini = { type: 'cook', food: f, phase: 'boil', t: 0, needle: 0, dir: 1, speed: .9 + Math.random() * .5 }; }
+  else if (id === 'sleep') { camp.sleep = .001; }
+  renderCampBar();
+}
+function campTap(lx, ly) {
+  const m = camp && camp.mini; if (!m) return;
+  const G = campG();
+  if (m.type === 'tent') {
+    let best = -1, bd = 85;
+    for (let i = 0; i < 4; i++) {
+      const [sx, so] = STAKES[i], d = Math.hypot(lx - sx, ly - (G + so));
+      if (m.taps[i] < 3 && d < bd) { bd = d; best = i; }
+    }
+    if (best >= 0) { m.taps[best]++; m.hit = { i: best, t: .15 }; }
+    if (m.taps.every(t => t >= 3)) { camp.tent = true; camp.mini = null; camp.hour += .7; toast('Çadır kuruldu', 'gold'); renderCampBar(); }
+  } else if (m.type === 'light') {
+    m.sparks.push({ x: 230 + (Math.random() * 2 - 1) * 10, y: G - 8, t: .4 });
+    if (Math.random() < (m.fuel === 'fire' ? .55 : .7)) m.meter += m.fuel === 'fire' ? .1 : .16;
+  } else if (m.type === 'melt' && m.phase === 'scoop') {
+    if (Math.hypot(lx - 352, ly - (G - 6)) < 80) { m.scoops++; m.fly = .3; if (m.scoops >= 5) { m.phase = 'melt'; m.t = 0; } }
+  } else if (m.type === 'cook' && m.phase === 'time') {
+    const n = m.needle;
+    const q = (n > .42 && n < .58) ? 'perfect' : (n > .28 && n < .72) ? 'good' : n <= .28 ? 'raw' : 'mush';
+    camp.meals.push({ food: m.food, q }); m.phase = 'done'; m.t = 0; m.q = q;
+    camp.hour += .75;
+    const fname = ITEMS.find(i => i.id === m.food).name;
+    const word = { perfect: 'kıvamında', good: 'güzel oldu', raw: 'biraz çiğ kaldı', mush: 'lapa oldu' }[q];
+    toast(`${fname} ${word}`, q === 'perfect' ? 'gold' : '');
+    if (q === 'perfect') award('asci');
+  }
+}
+function updateCamp(dt) {
+  const m = camp.mini;
+  if (m) {
+    if (m.hit) { m.hit.t -= dt; if (m.hit.t <= 0) m.hit = null; }
+    if (m.type === 'light') {
+      const gust = Math.sin(tNow * 1.3) > .7 ? .5 : .12;
+      m.meter = Math.max(0, m.meter - gust * dt * (m.fuel === 'stove' ? .6 : 1));
+      m.sparks.forEach(s => { s.t -= dt; s.y -= 30 * dt; }); m.sparks = m.sparks.filter(s => s.t > 0);
+      if (m.meter >= 1) { camp.heat = m.fuel; camp.mini = null; camp.hour += .2; toast(m.fuel === 'fire' ? 'Ateş yandı' : 'Ocak yandı', 'gold'); renderCampBar(); }
+    } else if (m.type === 'melt') {
+      if (m.fly) m.fly = Math.max(0, m.fly - dt);
+      if (m.phase === 'melt') { m.t += dt; if (m.t > 2.2) { inv.water = (inv.water || 0) + 1; camp.melted++; camp.mini = null; camp.hour += .5; toast('Kardan 1 litre su elde ettin', 'gold'); renderCampBar(); } }
+    } else if (m.type === 'cook') {
+      m.t += dt;
+      if (m.phase === 'boil' && m.t > 2.4) { m.phase = 'time'; m.t = 0; }
+      else if (m.phase === 'time') {
+        m.needle += m.dir * m.speed * dt;
+        if (m.needle > 1) { m.needle = 1; m.dir = -1; } if (m.needle < 0) { m.needle = 0; m.dir = 1; }
+        if (m.t > 9) { camp.meals.push({ food: m.food, q: 'mush' }); m.phase = 'done'; m.q = 'mush'; m.t = 0; toast('Yemek lapa oldu'); }
+      } else if (m.phase === 'done' && m.t > 1.4) { camp.mini = null; renderCampBar(); }
+    }
+  }
+  if (camp.sleep) {
+    camp.sleep += dt;
+    if (camp.sleep > 2.6) finishCamp();
+  }
+}
+function finishCamp() {
+  let extra = 0, startPct = 1, fed = 0, cold = false; const parts = [];
+  if (camp.tent) { extra += inv.sleeping ? 15 : 8; parts.push(inv.sleeping ? 'çadır ve tulum' : 'çadır'); }
+  else { startPct = inv.sleeping ? .85 : .7; parts.push('bivak, soğuk gece'); }
+  if (camp.heat) extra += 5;
+  for (const meal of camp.meals) {
+    const k = { perfect: 1, good: .66, raw: .25, mush: .25 }[meal.q];
+    if (meal.food === 'pasta') fed = Math.max(fed, .12 * k);
+    if (meal.food === 'rice') { extra += Math.round(10 * k); fed = Math.max(fed, .03); }
+    if (meal.food === 'soup') { cold = true; fed = Math.max(fed, .04 * k); }
+  }
+  if (camp.tent && camp.heat && camp.meals.length) award('kamp');
+  const bits = [];
+  if (extra) bits.push(`+${extra} azami güç`);
+  if (startPct < 1) bits.push(`güç %${Math.round(startPct * 100)} başlar`);
+  if (fed) bits.push(`%${Math.round(fed * 100)} az yorgunluk`);
+  if (cold) bits.push('soğuk yormaz');
+  const next = pctx.ei + 1;
+  save.buff = { mtn: M.id, ei: next, extra, startPct, fed, cold, txt: `Kamp etkisi: ${bits.join(', ') || 'yok'}` };
+  const items = {};
+  for (const it of ITEMS) if (it.consumable && inv[it.id]) items[it.id] = inv[it.id];
+  save.carry = { mtn: M.id, ei: next, items };
+  persist();
+  $('campBar').hidden = true; camp = null;
+  openGear({ mode: 'mtn', mi: pctx.mi, ei: next });
+  toast(`Günaydın! ${bits.join(', ') || 'Kamp etkisi yok'}`, 'gold');
+}
+function renderCampBar() {
+  if (!camp) return;
+  $('cEyebrow').textContent = `${M.name.toLocaleUpperCase('tr-TR')} · ${camp.name.toLocaleUpperCase('tr-TR')} · ${fmt(camp.alt)} M`;
+  $('cClock').textContent = fmtHour(camp.hour);
+  const m = camp.mini;
+  const msgs = {
+    tent: 'Yukarıdaki turuncu halkalı dört kazığa üçer kez dokun. Altlarındaki noktalar yeşile dönünce çadır kurulur.',
+    light: camp.mini && camp.mini.fuel === 'fire' ? 'Çakmağı çak: ekrana hızlı hızlı dokun. Rüzgâr alevi söndürmeye çalışır.' : 'Ocağı yak: ekrana hızlı hızlı dokun.',
+    melt: 'Sağdaki kar yığınına beş kez dokunup tencereyi doldur.',
+    cook: 'Su kaynayınca ibre yeşile gelince dokun: kıvamında olsun.',
+  };
+  $('cMsg').textContent = m ? msgs[m.type] : camp.sleep ? 'İyi geceler…' : 'Kampta neler yapacaksın? Çantandakilerle çadır kur, ateş yak, yemek pişir; bitince uyu.';
+  const chips = [
+    [camp.tent, camp.tent ? 'Çadır kuruldu' : 'Çadır yok'],
+    [!!camp.heat, camp.heat === 'fire' ? 'Ateş yanıyor' : camp.heat === 'stove' ? 'Ocak yanıyor' : 'Ateş yok'],
+    [camp.meals.length > 0, camp.meals.length ? camp.meals.map(x => ITEMS.find(i => i.id === x.food).name + ' · ' + { perfect: 'kıvamında', good: 'iyi', raw: 'çiğ', mush: 'lapa' }[x.q]).join(', ') : 'Yemek yok'],
+    [camp.melted > 0, `Su ${inv.water || 0}`],
+  ];
+  $('cChips').innerHTML = chips.map(([on, t]) => `<span class="chip ${on ? 'on' : ''}">${t}</span>`).join('');
+  const acts = [];
+  if (!camp.tent) acts.push(['tent', 'Çadırı kur', inv.tent ? '4 kazık çak' : 'Çantanda çadır yok', !inv.tent]);
+  if (!camp.heat) {
+    acts.push(['stove', 'Ocağı yak', inv.stove ? 'Gaz ocağı' : 'Çantanda ocak seti yok', !inv.stove]);
+    acts.push(['fire', 'Ateş yak', inv.wood ? `Odun: ${inv.wood}` : 'Çantanda odun yok', !inv.wood]);
+  }
+  if (camp.heat) {
+    if (camp.snowy) acts.push(['melt', 'Kar erit', `Su yap · ${inv.water || 0} su var`, camp.melted >= 3]);
+    for (const f of FOODS) acts.push(['cook_' + f.id, `${f.name} pişir`, inv[f.id] ? `Çantada ${inv[f.id]}` : 'Çantada yok', !inv[f.id] || camp.meals.length >= 2]);
+  }
+  acts.push(['sleep', 'Uyu', 'Sabaha geç, sonraki etaba hazırlan', false, true]);
+  const busy = !!m || !!camp.sleep;
+  $('cChips').hidden = busy; $('cActions').hidden = busy; $('cCancel').hidden = !m;
+  const box = $('cActions'); box.innerHTML = '';
+  for (const [id, name, sub, dis, main] of acts) {
+    const b = document.createElement('button'); b.className = 'cact' + (main ? ' main' : '');
+    b.innerHTML = `${name}<small>${sub}</small>`; b.disabled = !!dis || !!m || !!camp.sleep;
+    b.onclick = () => campAction(id); box.appendChild(b);
+  }
+}
+function renderCamp() {
+  const G = campG();
+  const night = clamp((camp.hour - 18.6) / 1.6, 0, 1) * (camp.sleep ? 1 : 1);
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, rgb(lerpC([70, 100, 160], [8, 14, 34], night))); g.addColorStop(.62, rgb(lerpC([238, 160, 110], [34, 40, 72], night))); g.addColorStop(1, rgb(lerpC([238, 160, 110], [34, 40, 72], night)));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(S * dpr, 0, 0, S * dpr, OX * dpr, 0);
+  const xl = -OX / S, xr = (cssW - OX) / S;
+  if (night > .2) { ctx.fillStyle = `rgba(255,255,255,${(night - .2) * .9})`; for (const s of stars) { ctx.beginPath(); ctx.arc(lerp(xl, xr, s.x), s.y * viewH * .9, s.s, 0, 7); ctx.fill(); } }
+  // distant peaks
+  ctx.fillStyle = rgb(lerpC([96, 104, 130], [20, 26, 46], night));
+  ctx.beginPath(); ctx.moveTo(xl - 10, G);
+  for (let x = Math.floor(xl / 20) * 20 - 20; x <= xr + 20; x += 20) ctx.lineTo(x, G - 90 - 60 * Math.abs(Math.sin(x * .011 + 1)) - 26 * Math.sin(x * .037));
+  ctx.lineTo(xr + 10, G); ctx.closePath(); ctx.fill();
+  if (M.near) { ctx.fillStyle = 'rgba(245,249,252,.35)'; }
+  // ground
+  const gc = camp.snowy ? [226, 234, 242] : wallCol(camp.alt);
+  ctx.fillStyle = rgb(lerpC(gc, [30, 36, 54], night * .7));
+  ctx.fillRect(xl - 10, G, xr - xl + 20, viewH - G + 40);
+  ctx.fillStyle = rgb(lerpC(shade(gc, 1.08), [40, 46, 64], night * .7)); ctx.fillRect(xl - 10, G, xr - xl + 20, 4);
+  // tent
+  const m = camp.mini;
+  if (camp.tent) {
+    ctx.fillStyle = '#e36a2c'; ctx.beginPath(); ctx.moveTo(40, G + 6); ctx.lineTo(110, G - 78); ctx.lineTo(180, G + 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b84a17'; ctx.beginPath(); ctx.moveTo(110, G - 78); ctx.lineTo(180, G + 6); ctx.lineTo(150, G + 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5a2208'; ctx.beginPath(); ctx.moveTo(96, G + 6); ctx.lineTo(110, G - 30); ctx.lineTo(124, G + 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(110, G - 78); ctx.lineTo(30, G + 10); ctx.moveTo(110, G - 78); ctx.lineTo(196, G + 10); ctx.stroke();
+  } else {
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+    ctx.strokeRect(52, G - 6, 116, 18); ctx.setLineDash([]);
+    if (m && m.type === 'tent') {
+      const pulse = .5 + .5 * Math.sin(tNow * 6);
+      STAKES.forEach(([sx, so], i) => {
+        const done = m.taps[i] >= 3, Y = G + so;
+        ctx.strokeStyle = '#d9d4c8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, Y - 10 + m.taps[i] * 3); ctx.lineTo(sx, Y + 4); ctx.stroke();
+        if (!done) { ctx.strokeStyle = `rgba(255,122,47,${.5 + .5 * pulse})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, Y, 16 + pulse * 3, 0, 7); ctx.stroke(); }
+        for (let k = 0; k < 3; k++) dot(sx - 6 + k * 6, Y + 22, 2.4, k < m.taps[i] ? '#3fa34d' : 'rgba(20,30,50,.35)');
+        if (m.hit && m.hit.i === i) { ctx.fillStyle = '#fff6c8'; ctx.font = `900 14px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillText('TAK!', sx, Y - 22); }
+      });
+    }
+  }
+  // heat source
+  const HX = 230;
+  if (camp.heat === 'fire' || (m && m.type === 'light' && m.fuel === 'fire')) {
+    ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(HX - 18, G + 4); ctx.lineTo(HX + 16, G - 6); ctx.moveTo(HX + 18, G + 4); ctx.lineTo(HX - 16, G - 6); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#4c535e'; rr(HX - 12, G - 10, 24, 12, 3); ctx.fill();
+    ctx.fillStyle = '#9aa3ad'; rr(HX - 5, G - 3, 10, 8, 2); ctx.fill();
+  }
+  const lvl = camp.heat ? 1 : m && m.type === 'light' ? clamp(m.meter, 0, 1) : 0;
+  if (lvl > 0) {
+    const fire = camp.heat === 'fire' || (m && m.fuel === 'fire');
+    const glow = ctx.createRadialGradient(HX, G - 12, 4, HX, G - 12, 120 * lvl);
+    glow.addColorStop(0, fire ? 'rgba(255,160,60,.45)' : 'rgba(120,170,255,.35)'); glow.addColorStop(1, 'rgba(255,160,60,0)');
+    ctx.fillStyle = glow; ctx.fillRect(HX - 130, G - 140, 260, 200);
+    for (let i = 0; i < 5; i++) {
+      const fl = Math.sin(tNow * 12 + i * 1.7) * 3, h = (fire ? 26 : 12) * lvl * (.7 + .3 * hash(i + Math.floor(tNow * 8)));
+      ctx.fillStyle = fire ? (i % 2 ? '#ffb347' : '#ff6a2a') : (i % 2 ? '#7fb2ff' : '#3c78e8');
+      ctx.beginPath(); ctx.moveTo(HX - 8 + i * 4, G - 8); ctx.quadraticCurveTo(HX - 8 + i * 4 + fl, G - 8 - h, HX - 6 + i * 4, G - 8 - h * 1.2); ctx.quadraticCurveTo(HX - 4 + i * 4, G - 8 - h * .5, HX - 4 + i * 4, G - 8); ctx.fill();
+    }
+  }
+  if (m && m.type === 'light') m.sparks.forEach(s => dot(s.x, s.y, 2, `rgba(255,220,120,${s.t * 2})`));
+  // pot
+  const potOn = m && (m.type === 'cook' || (m.type === 'melt' && m.phase === 'melt'));
+  if (potOn || (m && m.type === 'melt')) {
+    ctx.fillStyle = '#7c848f'; rr(HX - 15, G - 34, 30, 22, 4); ctx.fill();
+    ctx.fillStyle = '#5c636d'; ctx.fillRect(HX - 17, G - 36, 34, 4);
+    if (potOn && (m.type === 'melt' || m.phase !== 'boil' || m.t > 1)) for (let i = 0; i < 4; i++) { const t = (tNow * 1.5 + i * .25) % 1; dot(HX - 8 + i * 5, G - 38 - t * 18, 2 + t * 2, `rgba(255,255,255,${.6 - t * .6})`); }
+  }
+  // snow pile
+  if (camp.snowy) {
+    ctx.fillStyle = 'rgba(250,252,255,.95)'; ctx.beginPath(); ctx.ellipse(352, G - 2, 40, 18, 0, Math.PI, 0); ctx.fill();
+    if (m && m.type === 'melt' && m.phase === 'scoop') {
+      ctx.strokeStyle = `rgba(255,122,47,${.6 + .4 * Math.sin(tNow * 6)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(352, G - 8, 48, 26, 0, 0, 7); ctx.stroke();
+      for (let k = 0; k < 5; k++) dot(332 + k * 10, G + 22, 2.4, k < m.scoops ? '#8fd68a' : 'rgba(255,255,255,.4)');
+    }
+  }
+  // climber sitting
+  const CX = 290, JK = outfitColor();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  limb([CX - 2, G - 14, CX - 16, G - 10, CX - 22, G], 5, COL.pants);
+  limb([CX + 2, G - 14, CX - 12, G - 8, CX - 14, G], 5, COL.pants);
+  limb([CX, G - 36, CX, G - 14], 10, JK);
+  const stir = m && m.type === 'cook' ? Math.sin(tNow * 8) * 3 : 0;
+  limb([CX - 4, G - 32, CX - 18 + stir, G - 24], 4, JK);
+  dot(CX - 19 + stir, G - 24, 2.4, COL.skin);
+  limb([CX + 4, G - 32, CX + 10, G - 20], 4, JK);
+  dot(CX, G - 45, 6.4, COL.beanie); ctx.fillStyle = '#e8e2d4'; ctx.fillRect(CX - 6.4, G - 43.5, 12.8, 3); dot(CX, G - 52, 2.2, '#e8e2d4');
+  ctx.fillStyle = COL.pack; rr(CX + 14, G - 22, 16, 22, 4); ctx.fill();
+  // cook timing bar
+  if (m && m.type === 'cook') {
+    const bx = 70, by = G - 150, bw = 260;
+    ctx.fillStyle = 'rgba(13,20,31,.85)'; rr(bx - 10, by - 30, bw + 20, 64, 10); ctx.fill();
+    ctx.fillStyle = '#f4efe4'; ctx.font = `800 13px ${DISPLAY}`; ctx.textAlign = 'center';
+    ctx.fillText(m.phase === 'boil' ? 'SU KAYNIYOR…' : m.phase === 'time' ? 'YEŞİLDE DOKUN' : { perfect: 'KIVAMINDA!', good: 'GÜZEL', raw: 'ÇİĞ', mush: 'LAPA' }[m.q], LW / 2, by - 12);
+    ctx.fillStyle = 'rgba(255,83,64,.55)'; ctx.fillRect(bx, by, bw, 14);
+    ctx.fillStyle = 'rgba(242,194,48,.7)'; ctx.fillRect(bx + bw * .28, by, bw * .44, 14);
+    ctx.fillStyle = '#8fd68a'; ctx.fillRect(bx + bw * .42, by, bw * .16, 14);
+    ctx.font = `700 10px ${DISPLAY}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'left'; ctx.fillText('ÇİĞ', bx, by + 28); ctx.textAlign = 'right'; ctx.fillText('LAPA', bx + bw, by + 28);
+    if (m.phase !== 'boil') { const nx = bx + bw * m.needle; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(nx, by - 4); ctx.lineTo(nx + 6, by - 12); ctx.lineTo(nx - 6, by - 12); ctx.closePath(); ctx.fill(); ctx.fillRect(nx - 1.5, by - 4, 3, 22); }
+  }
+  if (m && m.type === 'light') {
+    const bx = 120, by = G - 130, bw = 160;
+    ctx.fillStyle = 'rgba(13,20,31,.85)'; rr(bx - 10, by - 26, bw + 20, 46, 10); ctx.fill();
+    ctx.fillStyle = '#f4efe4'; ctx.font = `800 13px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillText('ALEV', LW / 2, by - 8);
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(bx, by, bw, 10);
+    ctx.fillStyle = '#ffb347'; ctx.fillRect(bx, by, bw * clamp(m.meter, 0, 1), 10);
+  }
+  // night + sleep fade
+  if (night > 0) {
+    const gl = ctx.createRadialGradient(HX, G - 20, 20, HX, G - 20, camp.heat ? 260 : 150);
+    gl.addColorStop(0, 'rgba(4,8,22,0)'); gl.addColorStop(1, `rgba(4,8,22,${.75 * night})`);
+    ctx.fillStyle = gl; ctx.fillRect(xl - 10, -20, xr - xl + 20, viewH + 40);
+  }
+  if (camp.sleep) {
+    const a = clamp(camp.sleep / 1.6, 0, 1);
+    ctx.fillStyle = `rgba(4,8,22,${a})`; ctx.fillRect(xl - 10, -20, xr - xl + 20, viewH + 40);
+    ctx.fillStyle = `rgba(244,239,228,${a})`; ctx.font = `900 34px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillText('Z z z', LW / 2, viewH * .4);
+  }
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+const altNum = $('altNum'), zoneEl = $('zone'), clockEl = $('clock'), stBar = $('stBar'), stNum = $('stNum'), o2El = $('o2'), pdot = $('pdot'), ropeTxt = $('ropeTxt'), lvTxt = $('lvTxt');
+let hudKey = '';
+function buildProfileMarks() {
+  $('hud').hidden = false;
+  const prof = $('profile');
+  prof.querySelectorAll('.pm').forEach(n => n.remove());
+  prof.hidden = pctx.mode === 'endless';
+  if (pctx.mode === 'endless') return;
+  const marks = pctx.mode === 'mtn' ? M.etaps.map(e => [e.from, fmt(e.from)]).concat([[M.top, 'ZİRVE']]) : [[E.from, fmt(E.from)], [E.to, 'BİTİŞ']];
+  for (const [a, txt] of marks) {
+    const m = document.createElement('span'); m.className = 'pm' + (a === marks[marks.length - 1][0] ? ' top' : '');
+    m.style.bottom = profPct(a); m.textContent = txt; prof.appendChild(m);
+  }
+}
+const profPct = a => pctx.mode === 'mtn' ? ((a - M.base) / (M.top - M.base) * 100) + '%' : ((a - E.from) / (E.to - E.from) * 100) + '%';
+function hud() {
+  if (state === 'camp') return;
+  const a = Math.round(alt(C.y));
+  const s = Math.round(C.st), mx = maxSt();
+  const out = Math.max(0, Math.round(a - alt(belay.y)));
+  const rm = state === 'menu' ? ropeOf(gear).m : runRope.m;
+  const hr = state === 'menu' ? (E.startH != null ? E.startH : 7) : hourNow();
+  const key = [a, s, mx, out, rm, pctx.mode, pctx.mi, pctx.ei, save.lvl, Math.floor(hr * 4)].join('|');
+  if (key === hudKey) return;
+  hudKey = key;
+  altNum.textContent = fmt(a); o2El.textContent = '%' + Math.round(o2(a) * 100);
+  if (pctx.mode !== 'endless') pdot.style.bottom = profPct(a);
+  const zn = zoneAt(a)[1];
+  zoneEl.textContent = pctx.mode === 'mtn' ? `Etap ${E.idx + 1} · ${zn}` : pctx.mode === 'endless' ? `Sonsuz · ${zn}` : `Günün rotası · ${zn}`;
+  const dk = darkness(hr);
+  clockEl.textContent = `${fmtHour(hr)} · ${dk > .6 ? 'gece' : dk > 0 ? 'alacakaranlık' : 'gündüz'}${pctx.mode === 'endless' ? ' · rekor ' + fmt(save.endless.best || 2000) + ' m' : ''}`;
+  stNum.textContent = s; stBar.style.transform = `scaleX(${clamp(C.st / mx, 0, 1)})`; stBar.classList.toggle('low', C.st < mx * .25);
+  ropeTxt.textContent = `${fmt(out)} / ${rm} m`; ropeTxt.classList.toggle('over', out > rm);
+  lvTxt.textContent = save.lvl;
+}
+
+/* =========================================================
+   SHEETS
+   ========================================================= */
+let toastQ = [], toastBusy = false;
+function toast(msg, kind) {
+  if (toastQ.length > 3) toastQ.shift();
+  toastQ.push([msg, kind]);
+  if (!toastBusy) nextToast();
+}
+function nextToast() {
+  const t = $('toast'), n = toastQ.shift();
+  if (!n) { toastBusy = false; t.classList.remove('show'); return; }
+  toastBusy = true; t.textContent = n[0]; t.className = 'show' + (n[1] ? ' ' + n[1] : '');
+  setTimeout(nextToast, toastQ.length ? 1500 : 2300);
+}
+const SHEETS = ['menu', 'mtn', 'prof', 'gear', 'pause', 'down', 'done', 'news'];
+function openNews() {
+  $('newsEyebrow').textContent = `SÜRÜM NOTLARI · ŞU AN ${VERSION}`;
+  $('changelog').innerHTML = CHANGELOG.map(r =>
+    `<article class="rel ${r.v === VERSION ? 'cur' : ''}"><header><b>${r.v}</b><em>${r.title}</em><span>${r.date}</span></header><ul>${r.notes.map(n => `<li>${n}</li>`).join('')}</ul></article>`).join('');
+  if (save.seenVer !== VERSION) { save.seenVer = VERSION; persist(); }
+  $('newsDot').hidden = true;
+  show('news'); $('news').scrollTop = 0;
+}
+function show(id) { for (const s of SHEETS) $(s).hidden = s !== id; }
+const moneyTxt = () => `${fmt(save.money)} ₺`;
+function dataUsedKB() {
+  let b = 0;
+  try { for (const e of performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource'))) b += e.transferSize || e.encodedBodySize || 0; } catch (e) {}
+  return Math.round(b / 1024);
+}
+const mtnOpen = i => i === 0 || (save.mtn[MOUNTAINS[i - 1].id].summit && save.lvl >= MOUNTAINS[i].lvl);
+function renderMe() {
+  const need = xpNeed(save.lvl);
+  $('mLv').textContent = save.lvl;
+  $('mTitle').innerHTML = `Seviye ${save.lvl} dağcı${save.sp ? `<span class="badge">${save.sp} puan</span>` : ''}`;
+  $('mXp').style.transform = `scaleX(${save.xp / need})`;
+  $('mXpTxt').textContent = `${fmt(save.xp)} / ${fmt(need)} XP · yetenek, kıyafet, başarımlar`;
+  $('mMoney').textContent = moneyTxt();
+}
+function cardBtn(box, { num, title, sub, right, rcls = '', disabled = false, cls = '', onClick }) {
+  const b = document.createElement('button');
+  b.className = 'lvl ' + cls; b.disabled = disabled;
+  b.innerHTML = `<span class="num">${num}</span><span class="t"><b>${title}</b><small>${sub}</small></span><span class="r ${rcls}">${right}</span>`;
+  b.onclick = onClick; box.appendChild(b); return b;
+}
+function renderMenu() {
+  renderMe();
+  const rc = $('resumeCard'), cur = save.cur;
+  rc.hidden = !cur;
+  if (cur) {
+    const c = cur.ctx;
+    const where = c.mode === 'mtn' ? `${MOUNTAINS[c.mi].name} · Etap ${c.ei + 1}` : c.mode === 'endless' ? 'Sonsuz duvar' : 'Günün rotası';
+    $('resumeTxt').textContent = `${where} · ${fmt(cur.alt)} m · güç ${cur.st}`;
+  }
+  const box = $('mountains'); box.innerHTML = '';
+  MOUNTAINS.forEach((m, i) => {
+    const st = save.mtn[m.id], open = mtnOpen(i);
+    const done = st.summit ? 'Zirve ✓' : `${st.times.filter(Boolean).length}/${m.etaps.length} etap`;
+    const need = !open ? (i > 0 && !save.mtn[MOUNTAINS[i - 1].id].summit ? `${MOUNTAINS[i - 1].name} zirvesi gerekli` : lockText(m.lvl)) : '';
+    cardBtn(box, { num: fmt(m.top), title: m.name, sub: open ? `${m.where} · ${m.etaps.length} etap` : need, right: open ? done : 'Kilitli', rcls: st.summit ? 'top' : '', disabled: !open, onClick: () => openMountain(i) })
+      .querySelector('.num').style.fontSize = '18px';
+  });
+  const mb = $('modes'); mb.innerHTML = '';
+  cardBtn(mb, { num: '∞', title: 'Sonsuz duvar', sub: 'Bitmeyen duvar, gittikçe zorlaşır. Her 500 m +40 ₺', right: save.endless.best ? `Rekor ${fmt(save.endless.best)} m` : 'Oyna', rcls: save.endless.best ? 'ok' : '', cls: 'mode', onClick: () => openGear({ mode: 'endless' }) });
+  const d = save.daily, today = d.date === todayStr();
+  cardBtn(mb, { num: '☼', title: 'Günün rotası', sub: `Bugün herkes aynı rota · ilk bitirişe ${60} ₺`, right: today && d.best ? `Bugün ${fmtTime(d.best)}` : 'Oyna', rcls: today && d.best ? 'ok' : '', cls: 'mode', onClick: () => openGear({ mode: 'daily' }) });
+  $('verTag').textContent = `SÜRÜM ${VERSION}`;
+  $('newsDot').hidden = save.seenVer === VERSION;
+  const kb = dataUsedKB();
+  $('dataLine').innerHTML = (cloudRef ? 'İlerlemen hesabına kaydediliyor; uygulamayı kapatsan da kaldığın yerden devam edersin. ' : 'İlerlemen bu cihazda kaydediliyor. ') +
+    (kb > 0 ? `Açılırken yaklaşık <b>${fmt(kb)} KB</b> veri indirdi; ` : '') + 'oynarken internet neredeyse hiç kullanmaz.';
+}
+function openMenu() {
+  state = 'menu'; $('controls').hidden = true; $('hint').hidden = true; $('campBar').hidden = true; $('holdOv').hidden = true; camp = null;
+  $('hud').hidden = false; $('profile').hidden = pctx.mode === 'endless';
+  inv = {}; ev = {}; run = { clock: 0 }; hudKey = ''; renderMenu(); show('menu'); $('menu').scrollTop = 0;
+}
+function openMountain(i) {
+  const m = MOUNTAINS[i];
+  if (pctx.mode !== 'mtn' || pctx.mi !== i) setupBackground({ mode: 'mtn', mi: i, ei: Math.min(save.mtn[m.id].unlocked, m.etaps.length) - 1 });
+  state = 'menu';
+  $('mtnEyebrow').textContent = `${m.where.toLocaleUpperCase('tr-TR')} · ${fmt(m.top)} M`;
+  $('t-mtn').textContent = m.name; $('mtnTip').textContent = m.tip;
+  const box = $('etaps'); box.innerHTML = '';
+  const st = save.mtn[m.id];
+  m.etaps.forEach((e, k) => {
+    const open = k + 1 <= st.unlocked, t = st.times[k];
+    cardBtn(box, { num: k + 1, title: `${e.start} → ${e.end}`, sub: `${fmt(e.from)} → ${fmt(e.to)} m · ödül ${e.reward} ₺${k < m.etaps.length - 1 ? ' · sonunda kamp' : ''}`, right: !open ? 'Kilitli' : t ? 'En iyi ' + fmtTime(t) : 'Oyna', rcls: t ? 'ok' : '', disabled: !open, onClick: () => openGear({ mode: 'mtn', mi: i, ei: k }) });
+  });
+  show('mtn'); $('mtn').scrollTop = 0;
+}
+function openProfile() { renderProfile(); show('prof'); $('prof').scrollTop = 0; }
+function renderProfile() {
+  const need = xpNeed(save.lvl);
+  $('pMoney').textContent = moneyTxt();
+  $('t-prof').textContent = `Seviye ${save.lvl}`;
+  $('pXp').textContent = `${fmt(save.xp)} / ${fmt(need)} XP`;
+  $('pXpBar').style.transform = `scaleX(${save.xp / need})`;
+  $('pSp').textContent = save.sp ? `Dağıtılacak ${save.sp} yetenek puanın var.` : 'Yetenek puanın yok. Tırmanarak XP kazan.';
+  const box = $('pSkills'); box.innerHTML = '';
+  for (const s of SKILLS) {
+    const n = sk(s.id);
+    const row = document.createElement('div'); row.className = 'item';
+    row.innerHTML = `<div class="txt"><span class="nm">${s.name}</span><span class="kg">${n}/5</span><small>${s.now(n)}${n < 5 ? ' · sonraki: ' + s.next : ''}</small><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>` +
+      `<div class="step"><button id="sk_${s.id}" aria-label="${s.name} geliştir">+</button></div>`;
+    const b = row.querySelector('button');
+    b.disabled = !save.sp || n >= 5;
+    b.onclick = () => { save.skills[s.id] = n + 1; save.sp--; persist(); renderProfile(); const el = $('sk_' + s.id); if (el && !el.disabled) el.focus({ preventScroll: true }); };
+    box.appendChild(row);
+  }
+  const ob = $('pOutfits'); ob.innerHTML = '';
+  for (const o of OUTFITS) {
+    const have = owns('outfit_' + o.id);
+    const b = document.createElement('button'); b.className = 'sw'; b.id = 'of_' + o.id;
+    b.setAttribute('aria-pressed', save.outfit === o.id);
+    b.innerHTML = `<i style="background:${o.c}"></i>${o.name}${have ? '' : ` <small>${o.price} ₺</small>`}`;
+    b.disabled = !have && save.money < o.price;
+    b.onclick = () => { if (!have) { save.money -= o.price; save.owned['outfit_' + o.id] = 1; } save.outfit = o.id; persist(); renderProfile(); const el = $('of_' + o.id); if (el) el.focus({ preventScroll: true }); };
+    ob.appendChild(b);
+  }
+  const got = BADGES.filter(b => save.badges[b.id]).length;
+  $('pBadgeTitle').textContent = `Başarımlar · ${got}/${BADGES.length}`;
+  $('pBadges').innerHTML = BADGES.map(b => `<div class="bdg ${save.badges[b.id] ? 'on' : ''}"><b>${b.name}</b>${b.desc} · ${b.reward} ₺</div>`).join('');
+}
+function openGear(c) {
+  setupBackground(c); state = 'menu'; inv = {}; ev = {}; run = { clock: 0 };
+  renderGear(); show('gear'); $('gear').scrollTop = 0;
+}
+function buy(key, price) {
+  if (save.money < price) return false;
+  save.money -= price; save.owned[key] = 1; persist(); toast(`Satın aldın · −${price} ₺`, 'gold'); return true;
+}
+function shopOpt(container, { key, selected, title, sub, price, lvl, kgDelta, onSelect, id }) {
+  const b = document.createElement('button'); b.className = 'opt'; b.id = id;
+  const have = owns(key);
+  const fits = kgOf(gear, packItems()) + kgDelta <= capKg() + 1e-6;
+  if (have) {
+    b.setAttribute('aria-pressed', selected);
+    b.innerHTML = `<b>${title}</b><small>${sub}</small>`;
+    b.disabled = !selected && !fits;
+    b.onclick = () => { onSelect(); changed(id); };
+  } else {
+    b.classList.add('shop');
+    const locked = save.lvl < lvl;
+    b.innerHTML = `<b>${title}</b><small>${sub}</small>` + (locked ? `<span class="lock">${lockText(lvl)}</span>` : `<span class="buy">Satın al · ${price} ₺</span>`);
+    b.disabled = locked || save.money < price;
+    b.onclick = () => { if (buy(key, price)) { if (fits) onSelect(); changed(id); } };
+  }
+  container.appendChild(b);
+}
+function itemRow(box, it, kg, cap) {
+  const n = gear.items[it.id] || 0;
+  const row = document.createElement('div'); row.className = 'item';
+  const txt = `<div class="txt"><span class="nm">${it.name}</span><span class="kg">${fmtKg(it.kg)} kg</span><small>${it.note}</small></div>`;
+  const fits = kg + it.kg <= cap + 1e-6;
+  if (it.consumable) {
+    row.innerHTML = txt + `<div class="step"><button id="m_${it.id}" aria-label="${it.name} azalt">−</button><output>${n}</output><button id="p_${it.id}" aria-label="${it.name} artır">+</button></div>`;
+    const m = row.querySelector('#m_' + it.id), p = row.querySelector('#p_' + it.id);
+    m.disabled = n <= 0; p.disabled = n >= it.max || !fits;
+    m.onclick = () => { gear.items[it.id] = n - 1; changed(m.id); };
+    p.onclick = () => { gear.items[it.id] = n + 1; changed(p.id); };
+  } else if (owns('item_' + it.id)) {
+    row.innerHTML = txt + `<button class="tog" id="t_${it.id}" aria-pressed="${!!n}">${n ? 'Çantada' : 'Ekle'}</button>`;
+    const t = row.querySelector('.tog'); t.disabled = !n && !fits;
+    t.onclick = () => { gear.items[it.id] = n ? 0 : 1; changed(t.id); };
+  } else {
+    const locked = save.lvl < it.lvl;
+    row.innerHTML = txt + `<button class="tog buy" id="t_${it.id}">${locked ? 'Sv ' + it.lvl : it.price + ' ₺'}</button>`;
+    const t = row.querySelector('.tog'); t.disabled = locked || save.money < it.price;
+    if (locked) t.setAttribute('aria-label', `${it.name}: ${lockText(it.lvl)}`);
+    t.onclick = () => { if (buy('item_' + it.id, it.price)) { if (fits) gear.items[it.id] = 1; changed(t.id); } };
+  }
+  box.appendChild(row);
+}
+function renderGear() {
+  sanitizeGear();
+  const mode = pctx.mode;
+  $('gMoney').textContent = moneyTxt();
+  $('gearBack').textContent = mode === 'mtn' ? `‹ ${M.name}` : '‹ Menü';
+  $('gEyebrow').textContent = mode === 'mtn' ? `${M.name.toLocaleUpperCase('tr-TR')} · ETAP ${E.idx + 1} · ${fmt(E.from)} → ${fmt(E.to)} M` : mode === 'endless' ? 'SONSUZ DUVAR · 2.000 M → ?' : `GÜNÜN ROTASI · ${todayStr()}`;
+  $('gTip').textContent = mode === 'endless' ? 'Duvar bitmez; yükseldikçe taş, rüzgâr, sis, çığ ve fırtına artar. Her 500 metrede +40 ₺.' : E.tip;
+  const carry = carryFor(pctx);
+  $('gCarry').hidden = !carry || !Object.keys(carry).length;
+  const SHORT = { water: 'su', bar: 'bar', pasta: 'makarna', soup: 'çorba', rice: 'pilav', wood: 'odun' };
+  if (carry) $('gCarry').textContent = 'Kamptan çantanda kalan: ' + Object.entries(carry).map(([k, v]) => `${v} ${SHORT[k] || k}`).join(', ') + '. Bunlar bedava ve aşağıdakilere eklenir; ağırlığı sayılıyor.';
+  const hasMis = mode !== 'endless';
+  $('gMisTitle').hidden = !hasMis; $('gMissions').hidden = !hasMis;
+  if (hasMis) $('gMissions').innerHTML = MISSIONS.map(m => `<li>${m.text(E)} · +${MISSION_MONEY} ₺, +${MISSION_XP} XP</li>`).join('');
+  const items = packItems(), kg = kgOf(gear, items), cap = capKg(), mult = loadMultOf(kg);
+  $('gKg').textContent = `${fmtKg(kg)} / ${cap} kg`;
+  const bar = $('gBar'); bar.style.transform = `scaleX(${Math.min(1, kg / cap)})`;
+  bar.className = kg > cap * .75 ? 'heavy' : kg > cap * .5 ? 'warn' : '';
+  $('gEffect').textContent = mult <= 1.001 ? `Yük hafif (${5 + sk('sirt')} kg altı), ekstra yorulma yok.` : `Her hamle ve tutunuş %${Math.round((mult - 1) * 100)} daha yorucu.`;
+  const bagBox = $('gBag'); bagBox.innerHTML = '';
+  for (const bg of BAGS) shopOpt(bagBox, { id: 'bag_' + bg.id, key: 'bag_' + bg.id, selected: gear.bag === bg.id, title: bg.name, sub: `<span class="kg">${fmtKg(bg.kg)} kg · ${bg.cap + 2 * sk('sirt')} kg taşır</span>`, price: bg.price, lvl: bg.lvl, kgDelta: bg.kg - bagOf(gear).kg, onSelect: () => { gear.bag = bg.id; } });
+  const ropeBox = $('gRope'); ropeBox.innerHTML = '';
+  for (const r of ROPES) shopOpt(ropeBox, { id: 'rope' + r.m, key: 'rope' + r.m, selected: gear.rope === r.m, title: `${r.m} m`, sub: `<span class="kg">${fmtKg(r.kg)} kg</span>`, price: r.price, lvl: r.lvl, kgDelta: r.kg - ropeOf(gear).kg, onSelect: () => { gear.rope = r.m; } });
+  const shoeBox = $('gShoe'); shoeBox.innerHTML = '';
+  for (const s of SHOES) shopOpt(shoeBox, { id: 'shoe_' + s.id, key: 'shoe_' + s.id, selected: gear.shoe === s.id, title: s.name, sub: `<span class="kg">${fmtKg(s.kg)} kg</span> · ${s.note}`, price: s.price, lvl: s.lvl, kgDelta: s.kg - shoeOf(gear).kg, onSelect: () => { gear.shoe = s.id; } });
+  for (const [boxId, cat] of [['gSupply', 'supply'], ['gClimb', 'climb'], ['gCamp', 'camp']]) {
+    const box = $(boxId); box.innerHTML = '';
+    if (cat === 'camp' && !campAfter()) continue;
+    for (const it of ITEMS.filter(i => i.cat === cat)) itemRow(box, it, kg, cap);
+  }
+  const ca = campAfter();
+  $('gCampTitle').hidden = !ca; $('gCamp').hidden = !ca;
+  $('gCampNote').textContent = ca ? `Etap sonunda ${E.end} kampında geceyi geçireceksin. Çadır, ocak ve yemek ertesi güne güç katar ama tırmanırken ağırlık yapar.` : '';
+  $('gCampNote').hidden = !ca;
+  const cost = packCost(), broke = save.money < cost, heavy = kg > cap + 1e-6;
+  $('gCost').textContent = broke
+    ? `Paran ${fmt(save.money)} ₺ ama su, yiyecek ve odun ${cost} ₺ tutuyor. Birkaçını azalt ya da aşağıdaki düğmeye bas.`
+    : heavy ? `Çanta ${fmtKg(kg)} kg, taşıma sınırın ${cap} kg. Biraz eşya çıkar.`
+    : cost ? `Su, yiyecek ve odun ${cost} ₺ tutuyor, başlarken parandan düşülür.` : '';
+  $('gCost').classList.toggle('warnTxt', broke || heavy);
+  $('gTrim').hidden = !broke;
+  const go = $('gGo');
+  go.textContent = broke ? `Paran yetmiyor · ${cost} ₺ gerekli` : heavy ? 'Çanta çok ağır'
+    : (mode === 'mtn' ? `Etap ${E.idx + 1}${ETAP_SFX[E.idx + 1] || "'e"} başla` : mode === 'endless' ? 'Sonsuz duvara başla' : 'Günün rotasına başla') + (cost ? ' · ' + cost + ' ₺' : '');
+  go.disabled = broke || heavy;
+}
+function changed(focusId) {
+  persist();
+  const sc = $('gear').scrollTop;
+  renderGear();
+  $('gear').scrollTop = sc;
+  const el = $(focusId); if (el && !el.disabled) el.focus({ preventScroll: true });
+}
+function showDown() {
+  clearRun();
+  $('controls').hidden = true;
+  const lv = save.lvl > run.lvlStart ? ` · Seviye ${save.lvl} oldun` : '';
+  if (pctx.mode === 'endless') {
+    const a = Math.round(fallAlt), rec = a > (save.endless.best || 0);
+    if (rec) { save.endless.best = a; persist(); }
+    $('downAlt').textContent = fmt(a) + ' M';
+    $('t-down').textContent = rec ? 'Yeni rekor!' : 'Sonsuz duvar bitti';
+    $('downMsg').textContent = `${fmt(a - 2000)} m tırmandın. Rekorun: ${fmt(save.endless.best)} m.`;
+    $('dGear').hidden = false;
+  } else {
+    const out = Math.round(fallAlt - alt(belay.y));
+    const why = fallCause === 'rock' ? 'Düşen bir taş seni duvardan kopardı.' : fallCause === 'loose' ? 'Gevşek tutamak elinde koptu.' : 'Gücün tükendi, tutamak elinden kaydı.';
+    $('downAlt').textContent = fmt(fallAlt) + ' M';
+    $('t-down').textContent = 'Düştün';
+    $('downMsg').textContent = `${why} Son emniyetin ${fmt(out)} m altındaydı, ${runRope.m} m ipin yetmedi.`;
+  }
+  $('downGain').textContent = `Bu denemeden kalan: +${run.xp || 0} XP, +${run.money || 0} ₺${lv}`;
+  show('down'); $('dRetry').focus({ preventScroll: true });
+}
+function showDone() {
+  const c = pctx, lines = [];
+  $('wTime').textContent = fmtTime(timeEl); $('wMoves').textContent = moves; $('wFalls').textContent = falls;
+  const r = { falls, gems: run.gems || 0, time: timeEl };
+  let reward = E.reward || 60;
+  if (c.mode === 'daily') { const d = save.daily; if (d.date !== todayStr()) { d.date = todayStr(); d.best = 0; d.done = false; } if (d.done) reward = 0; d.done = true; award('gunluk'); }
+  lines.push(['', c.mode === 'daily' ? 'Günün rotası' : `${E.end} ödülü`, reward ? `+${reward} ₺ · +${FINISH_XP} XP` : `+${FINISH_XP} XP`]);
+  if (reward) gainMoney(reward);
+  gainXP(FINISH_XP, true);
+  for (const m of MISSIONS) {
+    if (m.ok(r, E)) { gainMoney(MISSION_MONEY); gainXP(MISSION_XP, true); lines.push(['', '✓ ' + m.text(E), `+${MISSION_MONEY} ₺ · +${MISSION_XP} XP`]); }
+    else lines.push(['miss', '– ' + m.text(E), 'olmadı']);
+  }
+  if (run.gems) lines.push(['', `Obsidyen ×${run.gems}`, `+${run.gems * GEM_MONEY} ₺`]);
+  lines.push(['', 'Tırmanış', `+${run.meters || 0} XP`]);
+  if (save.lvl > run.lvlStart) lines.push(['up', `Seviye ${save.lvl} oldun`, `+${save.lvl - run.lvlStart} yetenek puanı`]);
+  if (falls === 0) award('temiz');
+  if (run.finishDark > .5) award('gece');
+  let best = '', prev;
+  if (c.mode === 'mtn') {
+    const st = save.mtn[M.id]; prev = st.times[E.idx];
+    if (!prev || timeEl < prev) st.times[E.idx] = Math.round(timeEl);
+    st.unlocked = Math.max(st.unlocked, Math.min(M.etaps.length, E.idx + 2));
+    if (E.final) {
+      const first = !st.summit; st.summit = true;
+      award('ilk'); if (M.id === 'agri') award('agri');
+      if (['agri', 'erciyes', 'kackar'].every(id => save.mtn[id].summit)) award('tr3');
+      if (MOUNTAINS.every(m => save.mtn[m.id].summit)) award('hepsi');
+      const nxt = MOUNTAINS[c.mi + 1];
+      if (first && nxt) lines.push(['up', `Yeni dağ: ${nxt.name}`, save.lvl >= nxt.lvl ? 'açıldı' : lockText(nxt.lvl)]);
+    }
+  } else { prev = save.daily.best; if (!prev || timeEl < prev) save.daily.best = Math.round(timeEl); }
+  best = !prev || timeEl < prev ? (prev ? `Yeni rekor. Önceki en iyi: ${fmtTime(prev)}` : 'İlk kez bitirdin, süren kaydedildi.') : `En iyi süren: ${fmtTime(prev)}`;
+  persist();
+  $('wRewards').innerHTML = lines.map(([cl, a, b]) => `<li class="${cl}"><span>${a}</span><b>${b}</b></li>`).join('');
+  $('wBest').textContent = `${best} · Paran: ${moneyTxt()}`;
+  $('doneEyebrow').textContent = c.mode === 'mtn' ? `${M.name.toLocaleUpperCase('tr-TR')} · ${E.final ? 'ZİRVE' : 'ETAP ' + (E.idx + 1)} · ${fmt(E.to)} M` : `GÜNÜN ROTASI · ${todayStr()}`;
+  $('t-done').textContent = c.mode === 'daily' ? 'Rota tamam' : E.final ? 'Zirvedesin' : 'Etap tamam';
+  if (c.mode === 'mtn' && !E.final) $('doneEyebrow').textContent = `${M.name.toLocaleUpperCase('tr-TR')} · ${E.end.toLocaleUpperCase('tr-TR')} · ${fmt(E.to)} M`;
+  const nb = $('wNext');
+  if (c.mode === 'mtn' && !E.final) { nb.hidden = false; nb.textContent = 'Kampa gir'; nb.onclick = openCamp; }
+  else if (c.mode === 'mtn' && E.final) { nb.hidden = false; nb.textContent = 'Dağlara dön'; nb.onclick = openMenu; }
+  else nb.hidden = true;
+  show('done'); (nb.hidden ? $('wMenu') : nb).focus({ preventScroll: true });
+}
+function pauseGame() {
+  if (state === 'hold') { $('holdOv').hidden = true; state = 'play'; }
+  if (state !== 'play') return;
+  snapshotRun();
+  state = 'pause';
+  $('pEyebrow').textContent = `${pctx.mode === 'mtn' ? M.name.toLocaleUpperCase('tr-TR') + ' · ETAP ' + (E.idx + 1) : M.name.toLocaleUpperCase('tr-TR')} · ${fmt(alt(C.y))} M`;
+  show('pause'); $('pResume').focus({ preventScroll: true });
+}
+
+$('meCard').onclick = openProfile;
+$('newsBtn').onclick = openNews;
+$('newsBack').onclick = openMenu;
+$('resumeCard').onclick = () => { if (save.cur) startLevel(save.cur.ctx, save.cur); };
+$('profBack').onclick = openMenu;
+$('mtnBack').onclick = openMenu;
+$('gearBack').onclick = () => (pctx.mode === 'mtn' ? openMountain(pctx.mi) : openMenu());
+$('gGo').onclick = () => startLevel(pctx);
+$('gTrim').onclick = () => {
+  const order = ['wood', 'rice', 'pasta', 'water', 'soup', 'bar'];
+  let guard = 50;
+  while (packCost() > save.money && guard--) {
+    const id = order.find(k => (gear.items[k] || 0) > 0 && (campAfter() || ITEMS.find(i => i.id === k).cat !== 'camp'));
+    if (!id) break;
+    gear.items[id]--;
+  }
+  changed('gGo');
+  toast(packCost() ? `Çanta ${packCost()} ₺'ye indi` : 'Sadece bedava olanlarla başlıyorsun');
+};
+function holdGame() {
+  if (state !== 'play') return;
+  snapshotRun();
+  state = 'hold'; $('holdOv').hidden = false;
+  $('holdGo').focus({ preventScroll: true });
+}
+function resumeHold() {
+  if (state !== 'hold') return;
+  state = 'play'; $('holdOv').hidden = true;
+  last = performance.now();
+}
+$('cCancel').onclick = () => {
+  const m = camp && camp.mini; if (!m) return;
+  if (m.type === 'light' && m.fuel === 'fire') inv.wood = (inv.wood || 0) + 1;
+  if (m.type === 'cook' && m.phase !== 'done') inv[m.food] = (inv[m.food] || 0) + 1;
+  camp.mini = null; renderCampBar();
+};
+$('btnHold').onclick = () => (state === 'hold' ? resumeHold() : holdGame());
+$('holdGo').onclick = resumeHold;
+$('holdOv').addEventListener('pointerdown', e => { if (e.target === $('holdOv')) resumeHold(); });
+document.querySelectorAll('.cbtn').forEach(b => b.addEventListener('click', () => b.blur()));
+$('btnPause').onclick = pauseGame;
+$('pResume').onclick = () => { show(null); state = 'play'; };
+$('pRestart').onclick = () => startLevel(pctx);
+$('pMenu').onclick = openMenu;
+$('dRetry').onclick = () => startLevel(pctx);
+$('dGear').onclick = () => openGear(pctx);
+$('dMenu').onclick = openMenu;
+$('wMenu').onclick = openMenu;
+$('useWater').onclick = () => useItem('water');
+$('useBar').onclick = () => useItem('bar');
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+function handleTap(clientX, clientY) {
+  const r = cv.getBoundingClientRect();
+  const lx = (clientX - r.left - OX) / S, ly = (clientY - r.top) / S;
+  if (state === 'camp') { campTap(lx, ly); return; }
+  if (state === 'hold') { resumeHold(); return; }
+  if (state !== 'play') return;
+  const wx = lx, wy = camY + viewH - ly;
+  const fromH = C.mv ? C.mv.h : C.hold;
+  const px = fromH ? fromH.x : C.x, py = fromH ? fromH.y : C.y;
+  let pick = null, bd = 1e9, far = null, fd = 1e9;
+  for (const h of holds) {
+    if (h === fromH || Math.abs(h.y - wy) > 90) continue;
+    const gx = h.w ? clamp(wx, h.x - h.w / 2, h.x + h.w / 2) : h.x;
+    const d = Math.hypot(gx - wx, (h.y - wy) * (h.w ? 1.3 : 1));
+    if (reachFrom(px, py, fromH, h)) { if (d < 58 && d < bd) { bd = d; pick = h; } }
+    else if (d < 30 && d < fd) { fd = d; far = h; }
+  }
+  if (pick) { if (C.mv) queued = pick; else startMove(pick); }
+  else if (far) { far.deny = tNow; toast('Çok uzak, önce yaklaş'); }
+}
+cv.addEventListener('pointerdown', e => { e.preventDefault(); handleTap(e.clientX, e.clientY); });
+addEventListener('keydown', e => {
+  if (state === 'camp' && (e.key === ' ' || e.key === 'Enter') && camp && camp.mini && e.target === document.body) {
+    e.preventDefault();
+    const G = campG(), m = camp.mini;
+    if (m.type === 'tent') { const i = m.taps.findIndex(t => t < 3); if (i >= 0) campTap(STAKES[i][0], G + STAKES[i][1]); }
+    else if (m.type === 'melt') campTap(352, G - 6);
+    else campTap(LW / 2, G);
+    return;
+  }
+  if (state === 'hold') {
+    if (e.key === 'Escape') { e.preventDefault(); pauseGame(); }
+    else if (e.key === 'p' || e.key === 'P' || e.key === ' ') { e.preventDefault(); resumeHold(); }
+    return;
+  }
+  if (state !== 'play') return;
+  if (e.key === 'p' || e.key === 'P' || (e.key === ' ' && e.target === document.body)) { e.preventDefault(); holdGame(); return; }
+  if (e.key === '1' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); useItem('water'); return; }
+  if (e.key === '2' || e.key === 'e' || e.key === 'E') { e.preventDefault(); useItem('bar'); return; }
+  if (e.key === 'Escape') { pauseGame(); return; }
+  const dir = { ArrowUp: 'u', w: 'u', W: 'u', ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowDown: 'd', s: 'd', S: 'd' }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  const fromH = C.mv ? C.mv.h : C.hold;
+  const px = fromH ? fromH.x : C.x, py = fromH ? fromH.y : C.y;
+  let bh = null, bs = -1e9;
+  for (const h of holds) {
+    if (!reachFrom(px, py, fromH, h)) continue;
+    const dx = h.x - px, dy = h.y - py; let sc;
+    if (dir === 'u') { if (dy < 10) continue; sc = dy - Math.abs(dx) * .6; }
+    else if (dir === 'l') { if (dx > -15) continue; sc = -dx * .5 + dy * .8; }
+    else if (dir === 'r') { if (dx < 15) continue; sc = dx * .5 + dy * .8; }
+    else { if (dy > -10) continue; sc = -dy - Math.abs(dx) * .6; }
+    if (sc > bs) { bs = sc; bh = h; }
+  }
+  if (bh) { if (C.mv) queued = bh; else startMove(bh); }
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+function resize() {
+  const r = cv.getBoundingClientRect();
+  cssW = r.width || innerWidth; cssH = r.height || innerHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+  S = cssW < LW ? cssW / LW : Math.min(cssW / LW, cssH / 620);
+  OX = (cssW - LW * S) / 2; viewH = cssH / S;
+  hudH = $('hud').getBoundingClientRect().bottom / S;
+}
+addEventListener('resize', resize);
+resize();
+if (save.cur) setupBackground(save.cur.ctx, save.cur.seed);
+else setupBackground({ mode: 'mtn', mi: 0, ei: Math.min(save.mtn.agri.unlocked, 3) - 1 });
+openMenu();
+initCloud();
+if (save.seenVer !== VERSION) setTimeout(() => toast(`Yeni sürüm ${VERSION} · Yenilikler'e bak`, 'gold'), 900);
+setTimeout(() => { if (!$('menu').hidden) renderMenu(); }, 2500);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tNow += dt;
+  if (state !== 'pause' && state !== 'hold') update(dt);
+  render(); hud();
+  if (camp && state === 'camp') { const h = fmtHour(camp.hour); if ($('cClock').textContent !== h) $('cClock').textContent = h; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

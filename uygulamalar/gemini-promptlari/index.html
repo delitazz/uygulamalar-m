@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemini promptları</title>
+<meta name="claude:search" content="Gemini'ye yapıştırılacak hazır promptlar: Ev Sporu Defteri için egzersiz çizimleri, Beyin Oyunları için yeni soru ve kelime paketleri, Akşam Ne Yapcam için yeni tarifler. Her prompt tek dokunuşla kopyalanıyor; yanında Gemini model ayarı, adım adım kullanım notları ve bitti işaretleri var. Kopyala-yapıştır prompt kartları.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#fff,#1f2428);--ink:light-dark(#0b0c0d,#eef1f3);--mut:light-dark(#4a535b,#a3adb6);--line:light-dark(#b8c1c9,#333a41);--red:#e8251a;--ok:light-dark(#0b7a3b,#62d394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+ol,ul{margin:10px 0 0;padding-inline-start:22px}li{margin:4px 0}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../../shared/app-shell.js" data-app="gemini-promptlari"></script></head>
+<body>
+<main>
+
+<style>
+header{padding:8px 4px 2px}header h1{font-size:clamp(32px,6vw,50px)}
+header p{margin:10px 0 0;font-size:17px;max-width:62ch}
+#err{background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin:0}
+</style>
+<header>
+  <h1>Gemini promptları</h1>
+  <p>Kopyala, Gemini'ye yapıştır, çıkanları Claude'a geri getir. Hepsi kendi uygulamalarının listelerinden hazırlandı: hareket adları, soru biçimleri ve malzeme listesi birebir aynı.</p>
+</header>
+<p id="err" hidden>Promptlar yüklenemedi. Sayfayı yenile.</p>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}
+.set div{border-inline-start:4px solid var(--red);padding:2px 0 2px 12px}
+.set b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:15px}
+.set span{font-size:15px;color:var(--mut)}
+</style>
+<section aria-labelledby="h-set">
+  <h2 id="h-set" style="font-size:22px">Gemini'de önce bunu ayarla</h2>
+  <div class="set">
+    <div><b>Nerede</b><span>Gemini uygulaması ya da gemini.google.com. Antigravity değil, o kod yazmak için.</span></div>
+    <div><b>Model</b><span>Menüdeki en güçlüsü. 119 TL'lik pakette büyük ihtimalle "4 Hydrogen"; "4 Neon" görürsen onu seç.</span></div>
+    <div><b>Düşünme</b><span>Model menüsünün altında "Thinking level" varsa "Extended thinking" seç.</span></div>
+    <div><b>Görsel aracı</b><span>Sadece Ev Sporu için araçlardan muz simgeli "Görsel oluştur"u aç. Yazı promptlarında kapalı kalsın.</span></div>
+  </div>
+</section>
+
+<style>
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.copy{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;min-height:64px;padding:12px 16px;border-radius:14px;background:var(--red);color:#fff}
+.copy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.copy b{font-family:"Inter Tight",Inter,sans-serif;font-size:19px;line-height:1.15}
+.copy span{grid-column:1;font-size:14px;opacity:.92}
+.copy em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:600;font-size:15px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:10px;white-space:nowrap}
+.copy[disabled]{opacity:.5;cursor:wait}
+.row.ok .copy{background:var(--ok)}
+.done{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer}
+.done input{width:22px;height:22px;accent-color:var(--red);margin:0}
+.row details{grid-column:1/-1;font-size:14px}
+.row summary{cursor:pointer;color:var(--mut);min-height:32px}
+.row textarea{width:100%;height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.n{white-space:nowrap}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.done{justify-self:end;min-height:36px}}
+</style>
+<section aria-labelledby="h-ev">
+  <h2 id="h-ev" style="font-size:28px">Ev Sporu görselleri</h2>
+  <p class="mut" style="margin:6px 0 0">4 parça, 200 hareket. Her hareket tek resim: solda başlangıç, sağda bitiş, aynı karakter.</p>
+  <ol>
+    <li>Her parça yeni bir sohbet. Görsel aracı açık.</li>
+    <li>Parça 1'i yapıştır. İlk cevapta karakter kartı (#000) gelir: beğenirsen "devam" yaz, beğenmezsen neyin değişeceğini söyle.</li>
+    <li>Her "devam"da 4 resim gelir. Tam boyut seçeneğiyle indir (Download full size).</li>
+    <li>Kötü çıkanı tek tek düzelttir: "tekrar 012: dizler içe kaçmış".</li>
+    <li>Çizim tarzı birden değişirse en iyi çizim hakkın o gün bitmiştir. Dur, ertesi gün aynı sohbette "devam" yaz.</li>
+    <li>Parça 2, 3 ve 4: yeni sohbet aç, önce #000 resmini ekle, sonra promptu yapıştır.</li>
+  </ol>
+  <div class="rows">
+    <div class="row" data-k="ev1"><button class="copy" disabled><b>Parça 1</b><span>#000–050 · karakter kartı + 50 hareket · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+    <div class="row" data-k="ev2"><button class="copy" disabled><b>Parça 2</b><span>#051–100 · #000 resmini ekle · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+    <div class="row" data-k="ev3"><button class="copy" disabled><b>Parça 3</b><span>#101–150 · #000 resmini ekle · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+    <div class="row" data-k="ev4"><button class="copy" disabled><b>Parça 4</b><span>#151–200 · #170'ten sonrası salon aletleri · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-by">
+  <h2 id="h-by" style="font-size:28px">Beyin Oyunları soruları</h2>
+  <p class="mut" style="margin:6px 0 0">2 bölüm, 490 yeni öğe. Her cevapta tek paket, tek kod bloğu.</p>
+  <ol>
+    <li>Yeni sohbet, görsel aracı kapalı. Yapıştır.</li>
+    <li>Her paketten sonra "devam" yaz.</li>
+    <li>Kod bloklarını kopyalayıp Claude'a yapıştır.</li>
+  </ol>
+  <div class="rows">
+    <div class="row" data-k="b1"><button class="copy" disabled><b>Bölüm 1 · düşünme</b><span>önyargı, varsayım, sayılar, bilgi-yorum, tuzak, mantık, ortak kelime · 280 öğe · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+    <div class="row" data-k="b2"><button class="copy" disabled><b>Bölüm 2 · kelime</b><span>doğru yazım, zıt, eş anlamlı, alternatif kullanım, hikâye, hafıza · 210 öğe · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-ak">
+  <h2 id="h-ak" style="font-size:28px">Akşam Ne Yapcam tarifleri</h2>
+  <p class="mut" style="margin:6px 0 0">100 yeni tarif, uygulamadaki 155 tarifin hiçbirini tekrar etmeden.</p>
+  <ol>
+    <li>Yeni sohbet, görsel aracı kapalı. Yapıştır.</li>
+    <li>Her cevapta 10 tarif gelir; "devam" yaz.</li>
+    <li>Kod bloklarını getir. "YENİ MALZEMELER" bloğu çıkarsa onu da.</li>
+  </ol>
+  <div class="rows">
+    <div class="row" data-k="aksam"><button class="copy" disabled><b>Tarifler</b><span>10 paket × 10 tarif · <i class="n"></i></span><em>Kopyala</em></button><label class="done"><input type="checkbox">bitti</label><details><summary>Metni göster</summary><textarea readonly></textarea></details></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-geri">
+  <h2 id="h-geri" style="font-size:22px">Claude'a geri getirirken</h2>
+  <ul>
+    <li><b>Resimler:</b> indirdiğin sırayla sohbete at ya da Claude'dan İndirilenler klasörüne erişim iste. Numaraları o eşleştirir.</li>
+    <li><b>Kod blokları:</b> olduğu gibi yapıştır. Claude kontrol eder; yanlış cevaplı, tekrar eden ya da biçimi bozuk olanları ayıklayıp uygulamaya ekler.</li>
+  </ul>
+</section>
+
+</main>
+<script>
+{
+  const rows = [...document.querySelectorAll('.row[data-k]')];
+  const KEY = 'gp-bitti';
+  let P = {};
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+
+  fetch('prompts.json').then(r => r.json()).then(j => {
+    P = j;
+    rows.forEach(r => {
+      const t = P[r.dataset.k] || '';
+      r.querySelector('textarea').value = t;
+      r.querySelector('.n').textContent = t.length.toLocaleString('tr-TR') + ' karakter';
+      r.querySelector('.copy').disabled = !t;
+    });
+  }).catch(() => { document.getElementById('err').hidden = false; });
+
+  function show(row, ok) {
+    const em = row.querySelector('.copy em');
+    row.classList.toggle('ok', ok);
+    em.textContent = ok ? 'Kopyalandı ✓' : 'Metni seçip kopyala';
+    if (!ok) {
+      const d = row.querySelector('details'), ta = row.querySelector('textarea');
+      d.open = true; ta.focus(); ta.select();
+    }
+    clearTimeout(row._t);
+    row._t = setTimeout(() => { em.textContent = 'Kopyala'; row.classList.remove('ok'); }, 2600);
+  }
+
+  function copy(row) {
+    const t = P[row.dataset.k];
+    if (!t) return;
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, t.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (ok) return show(row, true);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(() => show(row, true), () => show(row, false));
+    } else show(row, false);
+  }
+
+  const saved = read();
+  rows.forEach(r => {
+    r.querySelector('.copy').addEventListener('click', () => copy(r));
+    const c = r.querySelector('.done input');
+    c.checked = !!saved[r.dataset.k];
+    c.addEventListener('change', () => {
+      const s = read(); s[r.dataset.k] = c.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    });
+  });
+}
+</script>
+</body>
+</html>
