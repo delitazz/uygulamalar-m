@@ -8,14 +8,15 @@
 - `index.html` — 247 KB · uygulamanın tamamı: HTML, CSS ve JavaScript tek dosyada
 
 ## Nasıl çalışır
-- Yemek: evdeki malzemeleri seçersin (67 malzeme). 155 tarif arasından yapabileceklerin, eksik malzemeler, süre ve adım adım yapılış çıkar. “Kararsızım, sen seç” ve “Son yaptıkların” da var.
+- Yemek: evdeki malzemeleri seçersin (67 malzeme, Türkçe harfsiz arama destekli). 155 tarif arasından yapabileceklerin, eksik malzemeler, süre, favoriler (♥) ve adım adım yapılış çıkar. “Kararsızım, sen seç” ve “Son yaptıkların” da var.
 - Ölçüler bardak, kaşık ve adetten grama çevrilir; besin değerleri ve kişiye göre kalori hesaplanır.
-- Kahve: kahve gramına göre su miktarı, 7 öğütücü için ayar, şampiyon tarifleri (Kasuya, Wang, Medina, Wölfl), demleme sayacı.
-- Profil: boy, kilo, yaş, hedef ve günlük kalori.
+- Kahve: kahve gramına göre su miktarı, 7 öğütücü için ayar, çekirdek defteri (Çekirdeklerim), şampiyon tarifleri (Kasuya, Wang, Medina, Wölfl), gerçek zamanlı demleme sayacı, 3-2-1 döküş zili ve Türkçe sesli yönlendirme.
+- Profil: üst çubuktan tek dokunuşla açılan pencerede boy, kilo, yaş, hedef ve günlük kalori.
 
 ## Veriler nerede tutuluyor
 **Tarayıcı (localStorage):**
 - `aksam-ne-yapcam:kahve`
+- `aksam-ne-yapcam:profil`
 - `aksam-ne-yapcam:sayac`
 - `aksam-ne-yapcam:v1`
 - `aksam-ne-yapcam:yemek`

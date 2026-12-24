@@ -2,7 +2,7 @@
 
 46 oyunluk beyin antrenmanı: hafıza, dikkat, hız, mantık, kelime ve yaratıcılık oyunları.
 
-**Sürüm:** v.33 (26 Kasım 2026)  
+**Sürüm:** v.34 (22 Aralık 2026)  
 **Claude'daki asıl sürüm:** https://claude.ai/artifact/1uxfPmMqRSUkHGxic1MSzX (yalnızca senin hesabınla açılır)
 
 ## Dosyalar

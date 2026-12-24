@@ -50,10 +50,16 @@ p{margin:0}
 
 /* Header */
 .top{background:var(--surface);border-bottom:1px solid var(--line)}
-.top .wrap{padding-block:18px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.logo{font-family:var(--f-display);font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1;color:var(--cobalt);letter-spacing:.2px}
+.top .wrap{padding-block:18px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px 16px;flex-wrap:wrap}
+.top-brand{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%}
+@media (min-width:920px){.top-brand{width:auto;flex:1}}
+.logo{font-family:var(--f-display);font-weight:400;font-size:clamp(25px,6vw,40px);line-height:1;color:var(--cobalt);letter-spacing:.2px}
 .logo span{color:var(--pepper)}
 .when{color:var(--muted);font-weight:600;font-size:14px;margin-top:6px}
+.prof-pill{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--sunken);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap;transition:border-color .15s,background .15s}
+.prof-pill:hover{border-color:var(--cobalt)}
+.prof-pill.set{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}
+.prof-pill svg{width:15px;height:15px;flex:none}
 .tiles{height:14px;background:var(--cobalt);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M14 1 20 7 14 13 8 7Z M0 7 3 4 6 7 3 10Z M22 7 25 4 28 7 25 10Z' fill='black'/%3E%3C/svg%3E") repeat-x 0 0/28px 14px;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M14 1 20 7 14 13 8 7Z M0 7 3 4 6 7 3 10Z M22 7 25 4 28 7 25 10Z' fill='black'/%3E%3C/svg%3E") repeat-x 0 0/28px 14px;
@@ -238,7 +244,8 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 .plan li.p{box-shadow:inset 3px 0 0 var(--cobalt)}
 .plan .pt{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:13px}
 .plan .pg{font-weight:800;font-variant-numeric:tabular-nums;color:var(--coffee)}
-.cf-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent);pointer-events:none}
+.cf-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(64px,calc(56px + env(safe-area-inset-left,0px)));background:linear-gradient(to top,var(--bg) 70%,transparent);pointer-events:none}
+@media (min-width:640px){.cf-cta{padding-left:16px;padding-right:16px}}
 .cf-cta .btn{pointer-events:auto;display:block;width:100%;max-width:440px;margin:0 auto;padding:15px 22px;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .coffee{padding-bottom:96px}
 .scene{display:block;width:100%;height:100%}
@@ -298,7 +305,7 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 
 /* Mobile bottom bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
-  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(64px,calc(56px + env(safe-area-inset-left,0px)));
   display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 24px -18px var(--shade)}
 .bar-info{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
 .bar-info b{color:var(--ink);font-size:15px}
@@ -390,6 +397,8 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 .timer .tb button.sec{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
 .timer.done b{color:var(--leaf)}
 .cook-nav{display:flex;gap:10px;max-width:760px;width:100%;margin:0 auto}
+.cook .cook-nav{padding-left:52px}
+@media (min-width:640px){.cook .cook-nav{padding-left:0}}
 .cook-nav .btn{flex:1;padding:14px;font-size:16px}
 .finish h2{font-family:var(--f-display);font-weight:400;font-size:40px;color:var(--cobalt)}
 
@@ -484,13 +493,53 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
 .step p b{color:var(--cobalt)}
 .stage p.txt b{color:var(--cobalt)}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;z-index:80}
+/* 3.4: ses kontrolleri, favoriler, çekirdek defteri, profil modalı */
+.audio-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
+.apill{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--sunken);color:var(--muted);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.apill[aria-pressed="true"]{background:var(--cobalt-soft);border-color:var(--cobalt);color:var(--cobalt)}
+.apill.test{background:var(--coffee-soft);border-color:var(--coffee-soft2);color:var(--coffee)}
+.cook-top .apill{padding:6px 10px;font-size:12px}
+.cook-top-r{display:flex;align-items:center;gap:6px;flex:none}
+.card-art{position:relative}
+.fav-mark{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:999px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--pepper);font-size:14px;line-height:1;box-shadow:0 3px 10px -4px var(--shade)}
+.fav-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.fav-btn[aria-pressed="true"]{background:var(--pepper-soft);border-color:var(--pepper);color:var(--pepper)}
+.fchip.fav-chip[aria-pressed="true"]{border-color:var(--pepper);color:var(--pepper);background:var(--pepper-soft)}
+.beans-box{background:var(--sunken);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:10px}
+.beans-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.beans-head .btn{padding:6px 12px;font-size:12.5px}
+.bean-list{display:flex;flex-direction:column;gap:8px}
+.bean-item{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;transition:border-color .15s}
+.bean-item.on{border-color:var(--coffee);background:var(--coffee-soft)}
+.bean-pick{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bean-pick b{font-size:14px;color:var(--ink)}
+.bean-pick small{font-size:12px;color:var(--muted);line-height:1.35}
+.bean-acts{display:flex;align-items:center;gap:4px;flex:none}
+.bean-mini{border:1px solid var(--line);background:var(--sunken);color:var(--ink);border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:800}
+.bean-del{border:0;background:transparent;color:var(--muted);width:28px;height:28px;border-radius:999px;font-weight:800;font-size:14px}
+.bean-del:hover{background:var(--pepper-soft);color:var(--pepper)}
+.bean-form{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px}
+.bean-form input{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--sunken);color:var(--ink);border-radius:10px;padding:8px 10px;width:100%}
+.bean-form .row{display:flex;gap:8px}
+.bean-form .row .btn{flex:1;padding:9px 12px;font-size:13.5px}
+.pmodal{position:fixed;inset:0;z-index:70;background:rgba(13,19,34,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.pmodal-card{width:100%;max-width:460px;max-height:90vh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pmodal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pmodal-head h2{font-family:var(--f-display);font-weight:400;font-size:24px;color:var(--cobalt)}
+.pmodal-close{width:34px;height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--sunken);font-weight:800;color:var(--ink)}
 </style>
 
 <header class="top">
   <div class="wrap">
-    <div>
-      <div class="logo">akşam ne yapcam<span>?</span></div>
-      <p class="when" id="when">Bu akşam mutfakta ne var?</p>
+    <div class="top-brand">
+      <div>
+        <div class="logo">akşam ne yapcam<span>?</span></div>
+        <p class="when" id="when">Bu akşam mutfakta ne var?</p>
+      </div>
+      <button type="button" class="prof-pill" id="openProfile" aria-label="Profil ve kalori bilgilerin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        <span id="profPillTxt">Profil</span>
+      </button>
     </div>
     <div class="head-actions">
     <div class="tabs" role="tablist" aria-label="Bölüm">
@@ -526,8 +575,9 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
       <button class="btn" type="button" id="clearAll">Seçimi temizle</button>
     </div>
     <details class="ver" id="ver">
-      <summary><span>Akşam Ne Yapcam · <b>Sürüm 3.3</b></span></summary>
+      <summary><span>Akşam Ne Yapcam · <b>Sürüm 3.4</b></span></summary>
       <dl>
+        <div><dt>3.4 · 23 Aralık 2026</dt><dd>Ses ve sayaç güncellendi: daha net zil sesi, döküşten 3 sn önce geri sayım sesi, açılıp kapatılabilen Türkçe sesli yönlendirme ve "Sesi dene" düğmesi eklendi. V60 demleme sayacı artık gerçek saate bağlı: başka uygulamaya geçsen de saniye şaşmıyor. Yemek sayacının sayfa yenilenince sessiz bitme hatası giderildi. Malzeme araması artık Türkçe harfsiz de çalışıyor (sogan, kiyma…). Yemeklerde Favoriler (♥), kahvede Çekirdeklerim defteri ve üstte tek dokunuşla Profil penceresi eklendi. iPhone'da alt düğmelerin köşe düğmesiyle çakışması giderildi.</dd></div>
         <div><dt>3.3 · 12 Aralık 2026</dt><dd>Şampiyon kahve tarifleri kaynaklarından yeniden kontrol edildi. Wölfl: son döküş 100 g. Martin'in 2:25'i çok hızlı süzen Orea V4 demlik ve Sibarist kâğıtla; V60'ta bu su daha geç süzüldüğü için bitiş ≈ 3:00 oldu. Uygulama artık bu yüzden yanlışlıkla "daha kalın öğüt" demiyor. Kasuya: son iki döküş 2:10 ve 2:40'ta (Kasuya'nın Hario için yazdığı tarif). Medina: 30 saniyede bir döküş, 15,5 g. Wang: 92°C. Şampiyon tariflerinde bitiş süresi artık senin kahve miktarına göre ayarlanıyor.</dd></div>
         <div><dt>3.2 · 10 Aralık 2026</dt><dd>Yeni tarif: Tatlı Patatesli Pizza. Tabanı fırında pişmiş tatlı patates, yumurta, kaşar ve biraz undan; üstü salça sosu, kaşar, mantar ve istersen tavuk. Bir Instagram videosundan uyarlandı. Yeni malzeme: Tatlı patates.</dd></div>
         <div><dt>3.1 · 10 Aralık 2026</dt><dd>Tarif sayfası ve adım adım pişirme açıkken ekran kapanmıyor; sayaç çalışırken de açık kalıyor. Her adımda hangi göz (küçük, orta, büyük) ve hangi ateş (en kısık, kısık, orta, yüksek; düğmede 1–9) yazıyor. Süreli adımlarda sayaç düğmesi var; adımı geçsen de sayaç alttaki kutuda saymaya devam ediyor, bitince ses ve titreşimle haber veriyor. Pişirme bitince "Nasıl oldu?" notu bırakıp "Kaydet ve kapat"a basıyorsun; not, tarifi bir dahaki açışında en üstte çıkıyor. Pilavda "Tencere / Tava" seçimi: tavada su %10 fazla, süre 2 dk kısa. Islatma adımlarında suyun ılık mı soğuk mu olduğu ve neden ıslattığımız yazıyor. Sayaçlar başka uygulamaya geçince ya da sayfa yeniden açılınca kaldığı yerden devam ediyor.</dd></div>
@@ -565,6 +615,7 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
     </div>
     <div class="filters" role="group" aria-label="Filtreler">
       <button class="fchip" type="button" data-f="all" aria-pressed="true">Hepsi</button>
+      <button class="fchip fav-chip" type="button" data-f="fav" id="favFilter" aria-pressed="false">♥ Favoriler</button>
       <button class="fchip" type="button" data-f="20" aria-pressed="false">20 dk ve altı</button>
       <button class="fchip" type="button" data-f="45" aria-pressed="false">45 dk ve altı</button>
       <button class="fchip" type="button" data-f="ready" aria-pressed="false">Eksiksiz olanlar</button>
@@ -628,6 +679,22 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
       </div>
       <p class="small" id="grindNote"></p>
     </div>
+    <div class="beans-box" id="beansBox">
+      <div class="beans-head">
+        <span class="lbl">Çekirdeklerim</span>
+        <button class="btn" type="button" id="beanAddBtn">+ Çekirdek ekle</button>
+      </div>
+      <div class="bean-form" id="beanForm" hidden>
+        <input id="beanName" type="text" maxlength="60" placeholder="Çekirdek adı (örn: Etiyopya Guji)">
+        <input id="beanNote" type="text" maxlength="120" placeholder="Kısa not (örn: çiçeksi, kavurmacı...)">
+        <p class="small" id="beanPreview"></p>
+        <div class="row">
+          <button class="btn" type="button" id="beanCancel">Vazgeç</button>
+          <button class="btn primary" type="button" id="beanSave">Ayarıyla kaydet</button>
+        </div>
+      </div>
+      <div class="bean-list" id="beanList"></div>
+    </div>
     <div class="cf-plan">
       <p class="tip"><b>Başlamadan:</b> <span id="brewTip">Kâğıt filtreyi sıcak suyla ıslatıp o suyu dök. Kahveyi koy, yatağı hafifçe sallayıp düzle, teraziyi sıfırla.</span></p>
     </div>
@@ -640,6 +707,11 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
   <div class="brew-body">
     <div class="brew-scene" id="brewScene" aria-hidden="true"></div>
     <div class="brew-info">
+      <div class="audio-bar">
+        <button type="button" class="apill" id="brewSoundBtn" aria-pressed="true">🔊 Zil</button>
+        <button type="button" class="apill" id="brewVoiceBtn" aria-pressed="true">🗣️ Sesli</button>
+        <button type="button" class="apill test" id="brewTestBtn">🔔 Sesi dene</button>
+      </div>
       <div class="clockbig" id="brewClock" aria-live="off">0:00</div>
       <div class="stage-name" id="stageName" aria-live="polite"></div>
       <p class="stage-text" id="stageText"></p>
@@ -715,6 +787,7 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Tarif">
   <div class="sheet-bar">
     <button class="btn" type="button" id="sheetClose">← Yemeklere dön</button>
+    <button class="fav-btn" type="button" id="favBtn" aria-pressed="false">♡ Favori</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
@@ -723,13 +796,26 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
   <div class="cook-top">
     <button class="btn" type="button" id="cookClose">Kapat</button>
     <span class="ttl" id="cookTitle"></span>
-    <span class="cnt" id="cookCount"></span>
+    <div class="cook-top-r">
+      <button type="button" class="apill" id="cookSoundBtn" aria-pressed="true" aria-label="Sayaç sesi">🔊</button>
+      <span class="cnt" id="cookCount"></span>
+    </div>
   </div>
   <div class="dots" id="cookDots"></div>
   <div class="stage" id="stage"></div>
   <div class="cook-nav">
     <button class="btn" type="button" id="prevStep">Önceki</button>
     <button class="btn primary" type="button" id="nextStep">Sonraki adım</button>
+  </div>
+</div>
+
+<div class="pmodal" id="profModal" hidden role="dialog" aria-modal="true" aria-labelledby="profModalTitle">
+  <div class="pmodal-card">
+    <div class="pmodal-head">
+      <h2 id="profModalTitle">Profilim</h2>
+      <button type="button" class="pmodal-close" id="profModalClose" aria-label="Kapat">✕</button>
+    </div>
+    <div id="profModalBody"></div>
   </div>
 </div>
 
@@ -2006,16 +2092,17 @@ const RICE={
   esmer:{ad:"Esmer",ml:250,soak:60,soakT:"Pirinci <b>oda sıcaklığında suda</b> en az 1 saat (mümkünse bir gece) beklet, sonra yıkayıp süz.",
     why:"Neden? Kepekli kabuk suyu geç çeker; ıslatmazsan dışı lapa olurken içi sert kalır. Islatınca pişme süresi de kısalır.",cook:35,dem:10,not:"Kepekli: lifi fazla, daha uzun tok tutar. Diyette en iyi seçim."}
 };
-let SV={pirinc:"baldo",pirincG:null,ana:{},son:[],kap:"tencere",not:{}};
+let SV={pirinc:"baldo",pirincG:null,ana:{},son:[],kap:"tencere",not:{},fav:[]};
 function cleanAna(o){ const r={}; Object.entries(o||{}).forEach(([k,v])=>{ if(RBY[k]&&+v>0&&+v<100000) r[k]=+v; }); return r; }
 function loadSV(d){ if(!d||typeof d!=="object") return; if(RICE[d.pirinc]) SV.pirinc=d.pirinc; if(+d.pirincG>0) SV.pirincG=+d.pirincG; if(d.ana&&typeof d.ana==="object") SV.ana=cleanAna(d.ana);
   if(d.kap==="tava"||d.kap==="tencere") SV.kap=d.kap;
   if(d.not&&typeof d.not==="object"){ const o={}; Object.entries(d.not).forEach(([k,v])=>{ if(RBY[k]&&v&&typeof v.txt==="string"&&v.txt.trim()) o[k]={t:String(v.t||"").slice(0,10),txt:v.txt.slice(0,500)}; }); SV.not=o; }
-  if(Array.isArray(d.son)) SV.son=d.son.filter(x=>x&&RBY[x.id]&&/^\d{4}-\d{2}-\d{2}$/.test(x.t)).slice(0,12).map(x=>({id:x.id,t:x.t,v:+x.v>0?+x.v:null})); }
+  if(Array.isArray(d.son)) SV.son=d.son.filter(x=>x&&RBY[x.id]&&/^\d{4}-\d{2}-\d{2}$/.test(x.t)).slice(0,12).map(x=>({id:x.id,t:x.t,v:+x.v>0?+x.v:null}));
+  if(Array.isArray(d.fav)) SV.fav=[...new Set(d.fav.filter(id=>typeof id==="string"&&RBY[id]))]; }
 try{ loadSV(JSON.parse(localStorage.getItem(YKEY)||"null")); }catch(e){}
 let PROF=null; try{const p=JSON.parse(localStorage.getItem(PKEY)||"null"); if(p&&p.boy>0&&p.kilo>0) PROF=p;}catch(e){}
 let yDoc=null, pDoc=null, profOpen=false;
-function ysave(){ try{localStorage.setItem(YKEY,JSON.stringify(SV))}catch(e){} if(yDoc){ try{ Promise.resolve(yDoc.set({pirinc:SV.pirinc,pirincG:SV.pirincG||null,ana:Object.assign({},SV.ana),son:SV.son.map(x=>Object.assign({},x)),kap:SV.kap,not:JSON.parse(JSON.stringify(SV.not))})).catch(()=>{}); }catch(e){} } }
+function ysave(){ try{localStorage.setItem(YKEY,JSON.stringify(SV))}catch(e){} if(yDoc){ try{ Promise.resolve(yDoc.set({pirinc:SV.pirinc,pirincG:SV.pirincG||null,ana:Object.assign({},SV.ana),son:SV.son.map(x=>Object.assign({},x)),kap:SV.kap,not:JSON.parse(JSON.stringify(SV.not)),fav:SV.fav.slice()})).catch(()=>{}); }catch(e){} } }
 function psave(){ try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){} if(pDoc&&PROF){ try{ Promise.resolve(pDoc.set(Object.assign({},PROF))).catch(()=>{}); }catch(e){} } }
 (async()=>{ try{
   if(!window.claude||!claude.use) return;
@@ -2028,7 +2115,8 @@ function psave(){ try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}
   try{ localStorage.setItem(YKEY,JSON.stringify(SV)); if(PROF) localStorage.setItem(PKEY,JSON.stringify(PROF)); }catch(e){}
   yDoc=yd; pDoc=pd;
   if(!ps.exists && PROF && !(ps.metadata&&ps.metadata.fromCache)) psave();
-  renderRecent();
+  renderRecent(); renderResults(); updateProfPill();
+  if(!$("#profModal").hidden) renderProfModal();
   if(current && !$("#sheet").hidden) openDetail(current.id,true);
 }catch(e){} })();
 
@@ -2225,7 +2313,7 @@ function personalHTML(r){
   const T=targets(PROF), N=nutr(r);
   const form=profForm();
   if(!T) return `<div class="me"><div class="mhead"><h2>Sana göre porsiyon</h2></div>
-    <p class="small">Boyunu ve kilonu yazarsan bu yemekten ne kadar yemen gerektiğini, pilavın kaç gram olacağını söylerim. Bilgilerin sadece senin hesabında durur.</p>${form}</div>`;
+    <p class="small">Boyunu ve kilonu yazarsan bu yemekten ne kadar yemen gerektiğini, pilavın kaç gram olacağını söylerim. Bilgilerin bu cihazda güvenle saklanır.</p>${form}</div>`;
   const pct=Math.round(N.k/T.kcal*100), cooked=Math.round(T.rice*2.7/5)*5, spoons=Math.round(cooked/19);
   let adv;
   if(isRicePilav(r)){
@@ -2252,18 +2340,42 @@ function personalHTML(r){
     <p class="madv">${adv}</p>${prot}
   </div>`;
 }
-function profForm(){
+function profForm(pre=""){
   const P=PROF||{}, v=k=>P[k]!=null&&P[k]!==""? P[k] : "";
-  return `<div class="pform" id="pform">
-    <label>Boy (cm)<input inputmode="numeric" id="pBoy" value="${v("boy")}"></label>
-    <label>Kilo (kg)<input inputmode="decimal" id="pKilo" value="${v("kilo")}"></label>
-    <label>Yaş<input inputmode="numeric" id="pYas" value="${v("yas")}"></label>
-    <label>Cinsiyet<select id="pCins"><option value="erkek"${P.cins!=="kadin"?" selected":""}>Erkek</option><option value="kadin"${P.cins==="kadin"?" selected":""}>Kadın</option></select></label>
-    <label>Hedef kilo<input inputmode="decimal" id="pHedef" value="${v("hedef")}"></label>
-    <label>Günlük kalori<input inputmode="numeric" id="pKcal" placeholder="boş: ben hesaplarım" value="${v("kcal")}"></label>
-    <button class="btn primary" type="button" id="pSave">Kaydet</button>
+  return `<div class="pform" id="${pre}pform">
+    <label>Boy (cm)<input inputmode="numeric" id="${pre}pBoy" value="${v("boy")}"></label>
+    <label>Kilo (kg)<input inputmode="decimal" id="${pre}pKilo" value="${v("kilo")}"></label>
+    <label>Yaş<input inputmode="numeric" id="${pre}pYas" value="${v("yas")}"></label>
+    <label>Cinsiyet<select id="${pre}pCins"><option value="erkek"${P.cins!=="kadin"?" selected":""}>Erkek</option><option value="kadin"${P.cins==="kadin"?" selected":""}>Kadın</option></select></label>
+    <label>Hedef kilo<input inputmode="decimal" id="${pre}pHedef" value="${v("hedef")}"></label>
+    <label>Günlük kalori<input inputmode="numeric" id="${pre}pKcal" placeholder="boş: ben hesaplarım" value="${v("kcal")}"></label>
+    <button class="btn primary" type="button" id="${pre}pSave">Kaydet</button>
   </div>`;
 }
+function saveProfFrom(pre=""){
+  const num=id=>{ const el=$(id); if(!el) return null; const v=parseFloat(String(el.value).replace(",",".")); return isFinite(v)? v : null; };
+  const boy=num("#"+pre+"pBoy"), kilo=num("#"+pre+"pKilo");
+  if(!(boy>=120&&boy<=230&&kilo>=30&&kilo<=300)){ toast("Boyu cm, kiloyu kg olarak yaz"); return false; }
+  const yas=num("#"+pre+"pYas"), hedef=num("#"+pre+"pHedef"), kcal=num("#"+pre+"pKcal");
+  PROF=Object.assign({},PROF||{},{boy,kilo,cins:$("#"+pre+"pCins").value,yas:yas>=14&&yas<=100?yas:null,hedef:hedef>=30&&hedef<=300?hedef:null,kcal:kcal>=1000&&kcal<=5000?kcal:null,guncellendi:new Date().toISOString().slice(0,10)});
+  psave(); updateProfPill(); toast("Bilgilerin kaydedildi"); return true;
+}
+function updateProfPill(){
+  const b=$("#openProfile"), t=$("#profPillTxt"); if(!b||!t) return;
+  const T=targets(PROF);
+  b.classList.toggle("set",!!T);
+  t.textContent=T? `${nf(T.kcal)} kcal` : "Profil";
+}
+function renderProfModal(){
+  const body=$("#profModalBody"); if(!body) return;
+  const T=targets(PROF);
+  const summary=T
+    ? `<p class="mline"><b>${nf(PROF.boy)} cm · ${nf(PROF.kilo,1)} kg</b>${PROF.hedef?` · hedef ${nf(PROF.hedef)} kg`:""}<br>Günlük hedef <b>${nf(T.kcal)} kcal</b> · ≈ ${T.carb} g karbonhidrat · ≈ ${T.prot} g protein · 1 öğün pilav ≈ <b>${T.rice} g</b> çiğ pirinç.</p>`
+    : `<p class="small">Boyunu ve kilonu yazarsan her tarifte sana uygun porsiyonu, günlük kalorini ve pilav gramını hesaplarım. Bilgilerin bu cihazda saklanır.</p>`;
+  body.innerHTML=summary+profForm("m");
+}
+function openProfModal(){ renderProfModal(); $("#profModal").hidden=false; $("#profModalClose").focus(); }
+function closeProfModal(){ $("#profModal").hidden=true; }
 function nutriHTML(r){
   const N=nutr(r);
   return `<div class="nutri"><div class="mhead"><h2>Besin değerleri</h2><span class="small">1 porsiyon · yaklaşık</span></div>
@@ -2343,12 +2455,73 @@ function heatOf(r,a,t,por){
   else at= a==="boil"? "yüksek ateş (7–9)" : a==="fry"? "orta-yüksek ateş (6–7)" : a==="pot"&&boilFirst? "kaynayana kadar yüksek (7–9), sonra kısık (2–3)" : a==="pot"? "kısık-orta ateş (3–4)" : "orta ateş (4–6)";
   return `🔥 ${goz} · ${at}`;
 }
+/* 3.4: iPhone uyumlu ses motoru ve Türkçe sesli yönlendirme */
+let actx=null, trVoice=null;
+const AUDIO={sound:true,voice:true};
+function syncAudioUI(){
+  const s=AUDIO.sound, v=AUDIO.voice;
+  const bs=$("#brewSoundBtn"), bv=$("#brewVoiceBtn"), cs=$("#cookSoundBtn");
+  if(bs){ bs.setAttribute("aria-pressed",s); bs.textContent=s?"🔊 Zil":"🔇 Zil"; }
+  if(bv){ bv.setAttribute("aria-pressed",v); bv.textContent=v?"🗣️ Sesli":"🔇 Sesli"; }
+  if(cs){ cs.setAttribute("aria-pressed",s); cs.textContent=s?"🔊":"🔇"; }
+}
+function ensureAudio(){
+  try{
+    const A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
+    if(!actx) actx=new A();
+    if(actx.state==="suspended") actx.resume().catch(()=>{});
+    return actx;
+  }catch(e){ return null; }
+}
+function playNotes(notes,force){
+  if(!force && !AUDIO.sound) return;
+  const ctx=ensureAudio(); if(!ctx) return;
+  const fire=()=>{
+    try{
+      const base=ctx.currentTime+0.015;
+      notes.forEach(([t,freq,dur,vol,type])=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type=type||"triangle"; o.frequency.setValueAtTime(freq,base+t);
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.0001,base+t);
+        g.gain.exponentialRampToValueAtTime(vol||0.28,base+t+0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001,base+t+(dur||0.22));
+        o.start(base+t); o.stop(base+t+(dur||0.22)+0.03);
+      });
+    }catch(e){}
+  };
+  if(ctx.state==="suspended") ctx.resume().then(fire).catch(()=>{});
+  else fire();
+}
+function pickTrVoice(){
+  try{
+    if(!window.speechSynthesis) return null;
+    const vs=speechSynthesis.getVoices()||[];
+    trVoice=vs.find(v=>/^tr/i.test(v.lang))||null;
+    return trVoice;
+  }catch(e){ return null; }
+}
+try{ window.speechSynthesis && (speechSynthesis.onvoiceschanged=pickTrVoice); pickTrVoice(); }catch(e){}
+function speak(txt,force){
+  if((!force && !AUDIO.voice) || !txt) return;
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang="tr-TR"; u.rate=1.02; u.pitch=1;
+    const v=trVoice||pickTrVoice(); if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} }
+["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ ensureAudio(); },{passive:true}));
+
 function awake(){ try{ keepAwake(!$("#cook").hidden || !$("#sheet").hidden || TM.list.length>0, "yemek"); }catch(e){} }
 const TM={list:[],int:null};
 const tmFind=k=>TM.list.find(x=>x.key===k);
 const tmLeft=t=> t.paused!=null? t.paused : Math.max(0,Math.ceil((t.end-Date.now())/1000));
 function tmToggle(key,label,sec){
-  try{const A=window.AudioContext||window.webkitAudioContext; if(A&&!actx) actx=new A(); actx&&actx.resume&&actx.resume();}catch(e){}
+  ensureAudio();
   let t=tmFind(key);
   if(!t) TM.list.push({key,label,total:sec,end:Date.now()+sec*1000,paused:null,done:false,rang:0,next:0});
   else if(t.done){ tmCancel(key); return; }
@@ -2365,7 +2538,7 @@ function tmTick(){
   const now=Date.now();
   TM.list.forEach(t=>{
     if(!t.done&&t.paused==null&&now>=t.end){ t.done=true; t.rang=0; t.next=0; tmSave(); }
-    if(t.done&&t.rang<8&&now>=t.next){ t.rang++; t.next=now+8000; beep(); if(t.rang===1) toast("Süre doldu: "+t.label); }
+    if(t.done&&t.rang<8&&now>=t.next){ t.rang++; t.next=now+8000; beep(t.rang===1?t.label:""); if(t.rang===1) toast("Süre doldu: "+t.label); }
   });
   renderDock(); paintStage(); paintBadges(); awake();
 }
@@ -2401,7 +2574,7 @@ function noteHTML(r){
 }
 function initDock(){
   $("#tdock").addEventListener("click",e=>{ const b=e.target.closest("[data-tdel]"); if(b) tmCancel(b.dataset.tdel); });
-  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ try{ actx&&actx.resume&&actx.resume(); }catch(e){} tmTick(); } });
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ ensureAudio(); tmTick(); if(typeof syncBrewClock==="function") syncBrewClock(); } });
   tmLoad(); tmRun();
 }
 
@@ -2470,11 +2643,15 @@ const ACT={chop:"Doğra",saute:"Kavur",pot:"Tencerede pişir",boil:"Haşla",oven
 const icon=(a,cls="")=>`<svg class="ico ${cls}" viewBox="0 0 120 120" aria-hidden="true">${ICON[a]||ICON.mix}</svg>`;
 const CLOCK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>`;
 
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Türkçe harfleri sadeleştir: "corba" da "çorba"yı, "sogan" da "soğan"ı bulsun
+const fold=s=>s.toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/â/g,"a").trim();
+
 /* ---------- Kiler ---------- */
 function renderPantry(){
-  const q=query.trim().toLocaleLowerCase("tr");
+  const q=fold(query);
   $("#cats").innerHTML=CATS.map(([k,label])=>{
-    const items=ING_LIST.filter(i=>i[3]===k && (!q || i[1].toLocaleLowerCase("tr").includes(q)));
+    const items=ING_LIST.filter(i=>i[3]===k && (!q || fold(i[1]).includes(q)));
     if(!items.length) return "";
     return `<div class="cat"><h3>${label}</h3><div class="chips">${items.map(([id,n,c])=>
       `<button type="button" class="chip" data-ing="${id}" aria-pressed="${sel.has(id)}"><span class="dot" style="background:${c}"></span>${n}</button>`).join("")}</div></div>`;
@@ -2499,9 +2676,19 @@ $("#clearNote").addEventListener("click",clearSel);
 
 /* ---------- Sonuçlar ---------- */
 let rq="";
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// Türkçe harfleri sadeleştir: "corba" da "çorba"yı bulsun
-const fold=s=>s.toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/â/g,"a").trim();
+const isFav=id=>SV.fav.includes(id);
+function toggleFav(id){
+  if(!RBY[id]) return;
+  if(isFav(id)){ SV.fav=SV.fav.filter(x=>x!==id); toast("Favorilerden çıkarıldı"); }
+  else { SV.fav=[id].concat(SV.fav); toast("Favorilere eklendi"); }
+  ysave(); renderResults(); paintFavBtn();
+}
+function paintFavBtn(){
+  const b=$("#favBtn"); if(!b||!current) return;
+  const on=isFav(current.id);
+  b.setAttribute("aria-pressed",on);
+  b.textContent=on?"♥ Favoride":"♡ Favori";
+}
 function matchScore(r,q){
   if(!q) return 1;
   const words=q.split(/\s+/).filter(Boolean);
@@ -2517,7 +2704,7 @@ function scored(){
   return RECIPES.map(r=>{
     const have=r.req.filter(([id])=>sel.has(id)), miss=r.req.filter(([id])=>!sel.has(id));
     return {r,have,miss,total:r.prep+r.cook,m:matchScore(r,q)};
-  }).filter(x=>x.m>0 && (q || !sel.size || x.have.length>0))
+  }).filter(x=>x.m>0 && (q || filter==="fav" || !sel.size || x.have.length>0))
     .sort((a,b)=> (q? b.m-a.m : 0) || (sel.size? a.miss.length-b.miss.length || b.have.length-a.have.length : 0) || a.total-b.total);
 }
 function setRq(v){
@@ -2530,6 +2717,7 @@ $("#rq").addEventListener("input",e=>{ rq=e.target.value; $("#rqClear").hidden=!
 $("#rq").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
 $("#rqClear").addEventListener("click",()=>{ setRq(""); $("#rq").focus(); });
 function applyFilter(list){
+  if(filter==="fav") list=list.filter(x=>isFav(x.r.id));
   if(cat!=="all") list=list.filter(x=>x.r.tag===cat);
   if(filter==="20") return list.filter(x=>x.total<=20);
   if(filter==="45") return list.filter(x=>x.total<=45);
@@ -2537,14 +2725,19 @@ function applyFilter(list){
   return list;
 }
 function renderResults(){
-  const all=scored(), list=applyFilter(all), ready=all.filter(x=>!x.miss.length).length;
-  $("#barInfo").innerHTML=`<b>${sel.size}</b> malzeme · <b>${all.length}</b> yemek`;
-  const counts={}; all.forEach(x=>counts[x.r.tag]=(counts[x.r.tag]||0)+1);
+  const all=scored(), base=filter==="fav"? all.filter(x=>isFav(x.r.id)) : all, list=applyFilter(all), ready=base.filter(x=>!x.miss.length).length;
+  const favBtn=$("#favFilter");
+  if(favBtn) favBtn.innerHTML=SV.fav.length?`♥ Favoriler<span class="n">${SV.fav.length}</span>`:"♥ Favoriler";
+  $("#barInfo").innerHTML=`<b>${sel.size}</b> malzeme · <b>${list.length}</b> yemek`;
+  const counts={}; base.forEach(x=>counts[x.r.tag]=(counts[x.r.tag]||0)+1);
   if(cat!=="all"&&!counts[cat]) cat="all";
-  $("#tagRow").innerHTML = all.length ? [["all","Hepsi",all.length],...TAGS.filter(t=>counts[t]).map(t=>[t,t,counts[t]])]
+  $("#tagRow").innerHTML = base.length ? [["all","Hepsi",base.length],...TAGS.filter(t=>counts[t]).map(t=>[t,t,counts[t]])]
     .map(([v,l,n])=>`<button type="button" class="fchip" data-t="${v}" aria-pressed="${cat===v}">${l}<span class="n">${n}</span></button>`).join("") : "";
   const q=rq.trim();
-  if(q){
+  if(filter==="fav"){
+    $("#resTitle").textContent= base.length? `Favori yemeklerin · ${base.length}` : "Henüz favorin yok";
+    $("#resSub").textContent= base.length? (sel.size? "Evdekilere göre en az eksikli olanlar üstte." : "Sevdiğin tarifler burada birikir.") : "Bir tarifi açıp sağ üstteki ♡ Favori düğmesine dokun.";
+  } else if(q){
     $("#resTitle").textContent= all.length? `"${q}" için ${all.length} yemek` : `"${q}" bulunamadı`;
     $("#resSub").textContent= all.length? (sel.size? "Evdekilere göre en az eksikli olanlar üstte." : "Evdekileri seçersen eksik malzemeyi de gösteririm.") : "Başka bir kelime dene: çorba, tavuk, makarna, tatlı…";
   } else if(!sel.size){
@@ -2555,16 +2748,19 @@ function renderResults(){
     $("#resSub").textContent= ready? `${ready} tanesini hiçbir şey almadan yapabilirsin.` : "Hepsi için birkaç şey alman gerekecek; en az eksikli olanlar üstte.";
   }
   if(!list.length){
-    $("#grid").innerHTML= q&&!all.length
+    $("#grid").innerHTML= filter==="fav"&&!SV.fav.length
+      ? `<div class="empty" style="grid-column:1/-1">${icon("serve","live")}<b>Henüz favori yemeğin yok</b>Beğendiğin bir tarifi açıp sağ üstteki <b>♡ Favori</b> düğmesine dokun; tek tıkla burada bul.</div>`
+      : q&&!all.length
       ? `<div class="empty" style="grid-column:1/-1">${icon("pot","live")}<b>"${esc(q)}" diye bir yemek bulamadım</b>Yemeğin adını, türünü (çorba, tatlı) ya da bir malzemesini yaz.</div>`
       : `<div class="empty" style="grid-column:1/-1"><b>Bu filtreyle yemek çıkmadı</b>Filtreyi "Hepsi" yap ya da birkaç malzeme daha işaretle.</div>`;
     return;
   }
   $("#grid").innerHTML=list.map(({r,have,miss,total})=>{
     const pct=Math.round(have.length/r.req.length*100);
+    const fmark=isFav(r.id)?`<span class="fav-mark" aria-label="Favori">♥</span>`:"";
     if(!sel.size){
       return `<button type="button" class="card" data-r="${r.id}">
-      <div class="card-art">${dishSVG(r)}</div>
+      <div class="card-art">${dishSVG(r)}${fmark}</div>
       <div class="card-body">
         <div class="card-top"><span class="tag">${r.tag}</span><span class="time">${CLOCK}<b>${total}</b> dk</span></div>
         <h3>${r.name}</h3>
@@ -2575,7 +2771,7 @@ function renderResults(){
       ? `<p class="need"><span class="pill pill-need">${miss.length} eksik</span>${miss.map(([id])=>ING[id].n).join(", ")}</p>`
       : `<p class="need"><span class="pill pill-ok">Hepsi evde</span>Hemen başlayabilirsin</p>`;
     return `<button type="button" class="card" data-r="${r.id}">
-      <div class="card-art">${dishSVG(r)}</div>
+      <div class="card-art">${dishSVG(r)}${fmark}</div>
       <div class="card-body">
         <div class="card-top"><span class="tag">${r.tag}</span><span class="time">${CLOCK}<b>${total}</b> dk</span></div>
         <h3>${r.name}</h3>
@@ -2653,6 +2849,7 @@ function openDetail(id,keep){
    </div>
    ${r.note?`<p class="tip"><b>İpucu:</b> ${r.note}</p>`:""}`;
   $("#sheet").hidden=false; $("#sheet").scrollTop=keepTop; document.documentElement.classList.add("locked"); $("#bar").hidden=true;
+  paintFavBtn();
   if(!keep) $("#sheetClose").focus();
   awake(); paintBadges();
   $("#startCook").addEventListener("click",()=>openCook(0));
@@ -2669,6 +2866,16 @@ function fallbackCopy(txt){
 }
 function closeDetail(){ $("#sheet").hidden=true; document.documentElement.classList.remove("locked"); $("#bar").hidden=false; awake(); if(lastFocus) lastFocus.focus(); }
 $("#sheetClose").addEventListener("click",closeDetail);
+$("#favBtn").addEventListener("click",()=>{ if(current) toggleFav(current.id); });
+$("#openProfile").addEventListener("click",openProfModal);
+$("#profModalClose").addEventListener("click",closeProfModal);
+$("#profModal").addEventListener("click",e=>{ if(e.target===e.currentTarget) closeProfModal(); });
+$("#profModalBody").addEventListener("click",e=>{
+  if(e.target.closest("#mpSave") && saveProfFrom("m")){
+    closeProfModal();
+    if(current && !$("#sheet").hidden) openDetail(current.id,true);
+  }
+});
 $("#sheetBody").addEventListener("change",e=>{
   if(e.target.id!=="anaIn") return;
   const v=parseFloat(String(e.target.value).replace(",","."));
@@ -2684,24 +2891,18 @@ $("#sheetBody").addEventListener("click",e=>{
   const p=e.target.closest("[data-pirinc]"); if(p){ SV.pirinc=p.dataset.pirinc; ysave(); openDetail(current.id,true); return; }
   if(e.target.closest("#profEdit")){ profOpen=!profOpen; openDetail(current.id,true); return; }
   if(e.target.closest("#pSave")){
-    const num=id=>{ const v=parseFloat(String($(id).value).replace(",",".")); return isFinite(v)? v : null; };
-    const boy=num("#pBoy"), kilo=num("#pKilo");
-    if(!(boy>=120&&boy<=230&&kilo>=30&&kilo<=300)){ toast("Boyu cm, kiloyu kg olarak yaz"); return; }
-    const yas=num("#pYas"), hedef=num("#pHedef"), kcal=num("#pKcal");
-    PROF=Object.assign({},PROF||{},{boy,kilo,cins:$("#pCins").value,yas:yas>=14&&yas<=100?yas:null,hedef:hedef>=30&&hedef<=300?hedef:null,kcal:kcal>=1000&&kcal<=5000?kcal:null,guncellendi:new Date().toISOString().slice(0,10)});
-    psave(); profOpen=false; toast("Bilgilerin kaydedildi"); openDetail(current.id,true);
+    if(saveProfFrom("")){ profOpen=false; openDetail(current.id,true); }
   }
 });
 
 /* ---------- Adım adım pişirme ---------- */
-let step=0, actx=null, wake=null, cookSteps=[], cookHeat=[], cookKey="";
+let step=0, cookSteps=[], cookHeat=[], cookKey="";
 function openCook(i){
   const S=stepsFor(current); step=i; cookSteps=S.steps; cookHeat=S.heat; cookKey=current.id;
   $("#cook").hidden=false; $("#cookTitle").textContent=current.name;
-  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
-  awake(); renderStep(); $("#nextStep").focus();
+  syncAudioUI(); awake(); renderStep(); $("#nextStep").focus();
 }
-function closeCook(){ $("#cook").hidden=true; try{wake&&wake.release()}catch(e){} wake=null; awake(); $("#startCook")&&$("#startCook").focus(); }
+function closeCook(){ $("#cook").hidden=true; stopSpeak(); awake(); $("#startCook")&&$("#startCook").focus(); }
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const stepKey=i=>cookKey+"#"+i;
 function renderStep(){
@@ -2737,9 +2938,9 @@ function saveCookNote(){
   const v=ta.value.trim().slice(0,500), old=SV.not[current.id];
   if(v && (!old||old.txt!==v)){ SV.not[current.id]={t:dayKey(),txt:v}; ysave(); toast("Notun kaydedildi"); }
 }
-function beep(){
-  try{ if(!actx) return; try{actx.resume&&actx.resume()}catch(e){} [0,.4,.8].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);
-    const s=actx.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.28);o.start(s);o.stop(s+.3);}); }catch(e){}
+function beep(label){
+  playNotes([[0,880,.18,.32,"triangle"],[.16,1175,.24,.3,"sine"],[.46,880,.18,.32,"triangle"],[.62,1175,.28,.3,"sine"]]);
+  if(label) speak("Süre doldu. "+label);
   try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
 }
 
@@ -2753,6 +2954,7 @@ $("#stage").addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if(e.target&&e.target.closest&&e.target.closest("textarea,input")) return;
+  if(!$("#profModal").hidden && e.key==="Escape"){ closeProfModal(); return; }
   if(!$("#cook").hidden){ if(e.key==="Escape") $("#cookClose").click(); else if(e.key==="ArrowRight") $("#nextStep").click(); else if(e.key==="ArrowLeft") $("#prevStep").click(); return; }
   if(!$("#sheet").hidden && e.key==="Escape") closeDetail();
 });
@@ -2760,7 +2962,7 @@ document.addEventListener("keydown",e=>{
 let tt=null;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200);}
 
-renderPantry(); renderResults(); initRecent(); initDock();
+renderPantry(); renderResults(); initRecent(); initDock(); updateProfPill();
 
 /* ---------- Kahve: V60 ---------- */
 // Öğütme değerleri her değirmen için yaygın V60 başlangıç ayarlarıdır; kişiye göre ±1-2 kademe oynar.
@@ -2800,9 +3002,15 @@ const METHODS={
 };
 function pickMethod(){ const ks=Object.keys(METHODS).filter(k=>k!==cf.style); cf.style=ks[Math.floor(Math.random()*ks.length)]; }
 const CKEY="aksam-ne-yapcam:kahve";
-let cf={dose:15,ratio:16,roast:"orta",grinder:"tchibo",off:{},vessel:"surahi",tsize:500};
+const ROAST_LBL={acik:"Açık",orta:"Orta",koyu:"Koyu"};
+let cf={dose:15,ratio:16,roast:"orta",grinder:"tchibo",off:{},vessel:"surahi",tsize:500,sound:true,voice:true,beans:[],beanId:""};
 try{const s=JSON.parse(localStorage.getItem(CKEY)||"null"); if(s&&typeof s==="object") cf=Object.assign(cf,s);}catch(e){}
 if(!cf.off||typeof cf.off!=="object") cf.off={};
+if(!Array.isArray(cf.beans)) cf.beans=[];
+cf.beans=cf.beans.filter(b=>b&&typeof b.name==="string"&&b.name.trim()).slice(0,30);
+if(typeof cf.beanId!=="string") cf.beanId="";
+cf.sound=cf.sound!==false; cf.voice=cf.voice!==false;
+AUDIO.sound=cf.sound; AUDIO.voice=cf.voice; syncAudioUI();
 cf.vessel="surahi"; cf.style=cf.style||"auto";
 if(![350,500].includes(cf.tsize)) cf.tsize=500;
 if(!cf.style||(cf.style!=="auto"&&!CHAMPS[cf.style])) cf.style="auto";
@@ -2813,8 +3021,8 @@ if(!ROAST[cf.roast]) cf.roast="orta";
 if(![15,16,17].includes(cf.ratio)) cf.ratio=16;
 let cfDoc=null, cfTimer=0;
 function csave(){try{localStorage.setItem(CKEY,JSON.stringify(cf))}catch(e){}
-  if(cfDoc){ clearTimeout(cfTimer); cfTimer=setTimeout(()=>{ try{ const o={dose:cf.dose,ratio:cf.ratio,roast:cf.roast,grinder:cf.grinder,off:Object.assign({},cf.off),styleDay:cf.styleDay||"",styleSel:cf.styleSel||""}; Promise.resolve(cfDoc.set(o)).catch(()=>{}); }catch(e){} },700); } }
-/* 2.7: kahve ayarları kişinin Claude hesabında saklanır; telefon kayıtları silse de kalır */
+  if(cfDoc){ clearTimeout(cfTimer); cfTimer=setTimeout(()=>{ try{ const o={dose:cf.dose,ratio:cf.ratio,roast:cf.roast,grinder:cf.grinder,off:Object.assign({},cf.off),styleDay:cf.styleDay||"",styleSel:cf.styleSel||"",sound:cf.sound!==false,voice:cf.voice!==false,beans:cf.beans.slice(0,30),beanId:cf.beanId||""}; Promise.resolve(cfDoc.set(o)).catch(()=>{}); }catch(e){} },700); } }
+/* 2.7: kahve ayarları yerel veritabanında saklanır */
 (async()=>{ try{
   if(!window.claude||!claude.use) return;
   const db=await claude.use("db"), u=await claude.use("user"); if(!db||!u) return;
@@ -2824,6 +3032,11 @@ function csave(){try{localStorage.setItem(CKEY,JSON.stringify(cf))}catch(e){}
     if(s.dose>=10&&s.dose<=40) cf.dose=s.dose; if([15,16,17].includes(s.ratio)) cf.ratio=s.ratio;
     if(ROAST[s.roast]) cf.roast=s.roast; if(GRINDERS.some(g=>g.id===s.grinder)) cf.grinder=s.grinder;
     if(s.off&&typeof s.off==="object") cf.off=Object.assign({},s.off);
+    if(typeof s.sound==="boolean") cf.sound=s.sound;
+    if(typeof s.voice==="boolean") cf.voice=s.voice;
+    if(Array.isArray(s.beans)) cf.beans=s.beans.filter(b=>b&&typeof b.name==="string"&&b.name.trim()).slice(0,30);
+    if(typeof s.beanId==="string") cf.beanId=s.beanId;
+    AUDIO.sound=cf.sound!==false; AUDIO.voice=cf.voice!==false; syncAudioUI();
     if(s.styleDay===todayKey()&&METHODS[s.styleSel]){ cf.styleDay=s.styleDay; cf.styleSel=s.styleSel; cf.style=s.styleSel; }
     try{localStorage.setItem(CKEY,JSON.stringify(cf))}catch(e){}
     cfDoc=d; if(!$("#coffeeView").hidden) renderCoffee();
@@ -2931,8 +3144,77 @@ function renderCoffee(){
   $("#gmark").style.left=Math.max(32,Math.min(68,50+R.shift*24+offN*3))+"%";
   $("#stWater").textContent=P.W; $("#stTemp").textContent=P.temp; $("#stCup").textContent=P.cup; $("#stTime").textContent=mmss(P.T);
   $("#plan").innerHTML=P.stages.map(s=>`<li class="${s.pour?"p":""}"><span class="pt">${mmss(s.start)}–${mmss(s.end)}</span><span><b>${s.name}</b></span><span class="pg">${s.pour?s.target+" g":""}</span></li>`).join("");
+  renderBeans();
   demo.reset();
 }
+function beanSettingText(){
+  const g=grinder(), v=grindNow();
+  return `${ROAST_LBL[cf.roast]||"Orta"} kavrum · ${g.n}${v!==null?` · ${fmtGrind(g,v)} ${g.unit}`:""}`;
+}
+function renderBeans(){
+  const list=$("#beanList"), prev=$("#beanPreview");
+  if(prev) prev.textContent="Kaydedilecek ayar: "+beanSettingText();
+  if(!list) return;
+  if(!cf.beans.length){
+    list.innerHTML=`<p class="small">Kullandığın çekirdeği en iyi öğütme ayarıyla kaydet; bir dahaki pakette tek dokunuşla geri yükle.</p>`;
+    return;
+  }
+  const curG=grinder(), curOff=curG.v?(cf.off[curG.id]||0):0;
+  list.innerHTML=cf.beans.map(b=>{
+    const on=cf.beanId===b.id;
+    const gObj=GRINDERS.find(x=>x.id===b.grinder)||GRINDERS[0];
+    const gTxt=b.grindTxt||(gObj.v?`${fmtGrind(gObj,gObj.v[b.roast]||gObj.v.orta)} ${gObj.unit}`:"Orta-ince");
+    const dirty=on && (b.roast!==cf.roast || b.grinder!==cf.grinder || (b.off||0)!==curOff);
+    return `<div class="bean-item${on?" on":""}">
+      <button type="button" class="bean-pick" data-bean="${escH(b.id)}">
+        <b>${escH(b.name)}</b>
+        <small>${ROAST_LBL[b.roast]||"Orta"} · ${escH(gObj.n.split(" (")[0])} · ${escH(gTxt)}${b.note?` · ${escH(b.note)}`:""}</small>
+      </button>
+      <div class="bean-acts">
+        ${dirty?`<button type="button" class="bean-mini" data-bean-upd="${escH(b.id)}">Güncelle</button>`:""}
+        <button type="button" class="bean-del" data-bean-del="${escH(b.id)}" aria-label="${escH(b.name)} sil">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+$("#beanAddBtn").addEventListener("click",()=>{
+  const f=$("#beanForm"); const open=f.hidden; f.hidden=!open;
+  if(open){ $("#beanPreview").textContent="Kaydedilecek ayar: "+beanSettingText(); $("#beanName").focus(); }
+});
+$("#beanCancel").addEventListener("click",()=>{ $("#beanForm").hidden=true; $("#beanName").value=""; $("#beanNote").value=""; });
+$("#beanSave").addEventListener("click",()=>{
+  const name=$("#beanName").value.trim().slice(0,60);
+  if(!name){ toast("Çekirdek adını yaz"); $("#beanName").focus(); return; }
+  const note=$("#beanNote").value.trim().slice(0,120);
+  const g=grinder(), v=grindNow();
+  const item={id:"b_"+Date.now(),name,note,roast:cf.roast,grinder:g.id,off:g.v?(cf.off[g.id]||0):0,grindTxt:v===null?"Orta-ince":`${fmtGrind(g,v)} ${g.unit}`,t:dayKey()};
+  cf.beans=[item].concat(cf.beans).slice(0,30); cf.beanId=item.id;
+  $("#beanName").value=""; $("#beanNote").value=""; $("#beanForm").hidden=true;
+  csave(); renderCoffee(); toast(`${name} ayarıyla kaydedildi`);
+});
+$("#beanList").addEventListener("click",e=>{
+  const del=e.target.closest("[data-bean-del]");
+  if(del){
+    const id=del.dataset.beanDel;
+    cf.beans=cf.beans.filter(b=>b.id!==id); if(cf.beanId===id) cf.beanId="";
+    csave(); renderBeans(); toast("Çekirdek silindi"); return;
+  }
+  const upd=e.target.closest("[data-bean-upd]");
+  if(upd){
+    const b=cf.beans.find(x=>x.id===upd.dataset.beanUpd); if(!b) return;
+    const g=grinder(), v=grindNow();
+    b.roast=cf.roast; b.grinder=g.id; b.off=g.v?(cf.off[g.id]||0):0; b.grindTxt=v===null?"Orta-ince":`${fmtGrind(g,v)} ${g.unit}`; b.t=dayKey();
+    csave(); renderBeans(); toast(`${b.name} yeni ayarıyla güncellendi`); return;
+  }
+  const pick=e.target.closest("[data-bean]");
+  if(pick){
+    const b=cf.beans.find(x=>x.id===pick.dataset.bean); if(!b) return;
+    cf.beanId=b.id;
+    if(ROAST[b.roast]) cf.roast=b.roast;
+    if(GRINDERS.some(x=>x.id===b.grinder)){ cf.grinder=b.grinder; cf.off[b.grinder]=Number(b.off)||0; }
+    csave(); renderCoffee(); toast(`${b.name} ayarı yüklendi`);
+  }
+});
 function adjustGrind(d){const g=grinder(); if(!g.v) return; cf.off[g.id]=Math.round(((cf.off[g.id]||0)+d*g.step)*10)/10; csave(); renderCoffee();}
 $("#doseMinus").addEventListener("click",()=>{cf.dose=Math.max(10,cf.dose-1);csave();renderCoffee();});
 $("#dosePlus").addEventListener("click",()=>{cf.dose=Math.min(40,cf.dose+1);csave();renderCoffee();});
@@ -2966,7 +3248,7 @@ function stepSim(s,P,dt){
   const out=s.level*(1-Math.exp(-K_DRAIN*dt)); s.level-=out; s.drained+=out; s.outflow=dt>0?out/dt:0;
   s.t+=dt;
 }
-function advance(s,P,dt){while(dt>1e-6){const d=Math.min(.05,dt); stepSim(s,P,d); dt-=d;}}
+function advance(s,P,dt){const step=dt>2?.2:.05; while(dt>1e-6){const d=Math.min(step,dt); stepSim(s,P,d); dt-=d;}}
 
 function sceneMarkup(p){return `<svg class="scene" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid meet">
 <defs>
@@ -3089,52 +3371,88 @@ const demo={s:null,P:null,raf:0,last:0,hold:0,
 };
 
 /* Demleme ekranı */
-let brewScene=null, brewLock=null;
-const bw={s:null,P:null,running:false,raf:0,last:0,idx:-1,done:false};
-function ensureAudio(){ try{const A=window.AudioContext||window.webkitAudioContext; if(A&&!actx) actx=new A(); actx&&actx.resume&&actx.resume();}catch(e){} }
-function chime(n){
-  try{ if(actx) for(let i=0;i<n;i++){ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=i%2?660:880; o.connect(g); g.connect(actx.destination);
-    const s=actx.currentTime+i*.22; g.gain.setValueAtTime(.0001,s); g.gain.exponentialRampToValueAtTime(.25,s+.02); g.gain.exponentialRampToValueAtTime(.0001,s+.2); o.start(s); o.stop(s+.22); } }catch(e){}
-  try{ navigator.vibrate&&navigator.vibrate(n>2?[200,100,200]:120); }catch(e){}
+let brewScene=null;
+const bw={s:null,P:null,running:false,raf:0,startedAt:0,idx:-1,done:false,over:false,lastCount:""};
+function chime(kind){
+  if(kind==="tick"){ playNotes([[0,660,.08,.18,"sine"]]); return; }
+  if(kind==="pour"||kind===2){ playNotes([[0,660,.16,.28,"triangle"],[.15,990,.28,.3,"sine"]]); try{ navigator.vibrate&&navigator.vibrate(140); }catch(e){} return; }
+  if(kind==="done"||kind===3){ playNotes([[0,660,.18,.26,"triangle"],[.16,880,.18,.28,"triangle"],[.32,1175,.36,.3,"sine"]]); try{ navigator.vibrate&&navigator.vibrate([200,100,200]); }catch(e){} return; }
+  playNotes([[0,784,.22,.24,"triangle"]]); try{ navigator.vibrate&&navigator.vibrate(90); }catch(e){}
 }
+function brewCue(st){
+  if(!st) return "";
+  if(st.pour) return `${st.name}. ${st.target} grama kadar dök.`;
+  if(st.name==="Çiçeklenme") return "Çiçeklenme. Demliği hafifçe çalkala.";
+  if(st.name==="Çalkala") return "Döküş bitti. Demliği hafifçe çevir.";
+  if(st.name==="Süzülme") return "Süzülme başladı.";
+  return "Bekle.";
+}
+function toggleSoundPref(){
+  ensureAudio();
+  AUDIO.sound=!AUDIO.sound; cf.sound=AUDIO.sound; csave(); syncAudioUI();
+  toast(AUDIO.sound?"Zil sesi açık":"Zil sesi kapalı");
+  if(AUDIO.sound) chime("tick");
+}
+function toggleVoicePref(){
+  ensureAudio();
+  AUDIO.voice=!AUDIO.voice; cf.voice=AUDIO.voice; csave(); syncAudioUI();
+  toast(AUDIO.voice?"Sesli yönlendirme açık":"Sesli yönlendirme kapalı");
+  if(AUDIO.voice) speak("Sesli yönlendirme açık.");
+  else stopSpeak();
+}
+function runSoundTest(){
+  ensureAudio();
+  playNotes([[0,660,.16,.28,"triangle"],[.15,990,.28,.3,"sine"]],true);
+  if(AUDIO.voice) speak("Ses açık, demlemeye hazırsın.",true);
+  toast("Ses çalındı (iPhone sessizdeyse yan tuşu aç)");
+}
+$("#brewSoundBtn").addEventListener("click",toggleSoundPref);
+$("#cookSoundBtn").addEventListener("click",toggleSoundPref);
+$("#brewVoiceBtn").addEventListener("click",toggleVoicePref);
+$("#brewTestBtn").addEventListener("click",runSoundTest);
 function openBrew(){
   bw.P=brewPlan();
   if(!brewScene) brewScene=makeScene($("#brewScene"),"b");
   $("#brewTitle").textContent=`V60 · ${bw.P.C} g kahve / ${bw.P.W} g su`+(bw.P.vessel==="termos"?` · ${bw.P.cap} ml termos`:"");
   $("#brewTemp").textContent=bw.P.temp+"°C";
   $("#timeline").innerHTML=bw.P.stages.map(s=>`<i class="${s.pour?"seg-p":"seg-w"}" style="flex:${s.end-s.start}"></i>`).join("");
-  $("#brew").hidden=false; $("#planBox").hidden=false; $("#startBrew").hidden=true; keepAwake(true);
+  $("#brew").hidden=false; $("#planBox").hidden=false; $("#startBrew").hidden=true; keepAwake(true,"kahve"); syncAudioUI();
   try{ $("#brew").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
-  try{ navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>brewLock=w).catch(()=>{}); }catch(e){}
   resetBrew(); $("#brewGo").focus();
 }
 function resetBrew(){
-  bw.running=false; cancelAnimationFrame(bw.raf); bw.raf=0;
-  bw.s=newSim(); bw.idx=-1; bw.done=false; bw.over=false;
+  bw.running=false; cancelAnimationFrame(bw.raf); bw.raf=0; stopSpeak();
+  bw.s=newSim(); bw.startedAt=0; bw.idx=-1; bw.done=false; bw.over=false; bw.lastCount="";
   $("#drainedBtn").hidden=true; $("#grindAdvice").hidden=true;
   $("#taste").hidden=true; $("#tasteMsg").textContent=""; $("#brewGo").textContent="Başlat"; $("#brewReset").textContent="Sıfırla";
   paintBrew(performance.now());
 }
 function closeBrew(){
-  bw.running=false; cancelAnimationFrame(bw.raf); bw.raf=0;
-  $("#brew").hidden=true; $("#planBox").hidden=true; $("#startBrew").hidden=false; keepAwake(false);
-  try{ brewLock&&brewLock.release(); }catch(e){} brewLock=null;
+  bw.running=false; cancelAnimationFrame(bw.raf); bw.raf=0; stopSpeak();
+  $("#brew").hidden=true; $("#planBox").hidden=true; $("#startBrew").hidden=false; keepAwake(false,"kahve");
   demo.start(); $("#startBrew").focus();
+}
+function syncBrewClock(){
+  if(!bw.running || bw.done || !bw.startedAt) return;
+  const targetT=Math.max(bw.s.t,(Date.now()-bw.startedAt)/1000);
+  const dt=targetT-bw.s.t;
+  if(dt>0) advance(bw.s,bw.P,dt);
+  if(bw.s.t>=bw.P.T+120){ paintBrew(performance.now()); finishBrew(120,true); return; }
+  paintBrew(performance.now());
 }
 function toggleBrew(){
   ensureAudio();
   if(bw.done){ closeBrew(); return; }
+  const fresh=bw.s.t===0;
   bw.running=!bw.running;
   $("#brewGo").textContent=bw.running?"Duraklat":"Devam et";
-  if(!bw.running){ cancelAnimationFrame(bw.raf); bw.raf=0; return; }
-  bw.last=performance.now();
+  if(!bw.running){ cancelAnimationFrame(bw.raf); bw.raf=0; stopSpeak(); return; }
+  bw.startedAt=Date.now()-bw.s.t*1000;
+  if(fresh && bw.P && bw.P.stages[0]){ chime("pour"); speak(brewCue(bw.P.stages[0])); }
   const loop=now=>{
     if(!bw.running) return;
-    const dt=Math.min(.25,(now-bw.last)/1000); bw.last=now;
-    advance(bw.s,bw.P,dt);
-    // Hedef süre dolunca sayaç durmaz; "Süzüldü"ye basılmazsa 2 dk sonra kendisi biter
-    if(bw.s.t>=bw.P.T+120){ paintBrew(now); finishBrew(120,true); return; }
-    paintBrew(now); bw.raf=requestAnimationFrame(loop);
+    syncBrewClock();
+    if(bw.running) bw.raf=requestAnimationFrame(loop);
   };
   bw.raf=requestAnimationFrame(loop);
 }
@@ -3148,7 +3466,7 @@ function paintBrew(now){
   let i=P.stages.findIndex(x=>s.t>=x.start&&s.t<x.end); if(i<0) i=P.stages.length-1;
   $("#drainedBtn").hidden = i!==P.stages.length-1 || s.t===0;
   if(s.t>=P.T && !bw.over){
-    bw.over=true; chime(1);
+    bw.over=true; chime("wait"); speak("Hedef süre doldu. Son damla düşünce süzüldü düğmesine dokun.");
     $("#stageName").textContent="Son damlayı bekle";
     $("#stageText").textContent="Hedef süre doldu. Kahve hâlâ damlıyorsa bekle; son damla düşünce aşağıdaki düğmeye dokun, öğütme ayarını ona göre düzelteyim.";
     $("#nextStage").textContent=""; return;
@@ -3157,15 +3475,23 @@ function paintBrew(now){
   if(i!==bw.idx){
     const first=bw.idx===-1; bw.idx=i; const st=P.stages[i];
     $("#stageName").textContent=`${i+1}. ${st.name}`; $("#stageText").textContent=st.text;
-    if(!first){ chime(st.pour?2:1); const n=$("#stageName"); n.classList.remove("pulse"); void n.offsetWidth; n.classList.add("pulse"); }
+    if(!first && bw.running){ chime(st.pour?"pour":"wait"); speak(brewCue(st)); const n=$("#stageName"); n.classList.remove("pulse"); void n.offsetWidth; n.classList.add("pulse"); }
     const nx=P.stages[i+1];
     $("#nextStage").textContent= nx? `Sıradaki: ${nx.name} · ${mmss(nx.start)}` : `Bitiş: ${mmss(P.T)}`;
+  }
+  const nx=P.stages[i+1];
+  if(bw.running && nx && nx.pour){
+    const left=nx.start-s.t, rem=Math.ceil(left);
+    if(rem>=1 && rem<=3 && left>0.15){
+      const ck=(i+1)+":"+rem;
+      if(bw.lastCount!==ck){ bw.lastCount=ck; chime("tick"); }
+    }
   }
   $("#scaleTarget").textContent="hedef "+P.stages[i].target+" g";
 }
 // diff: süzülmenin hedef süreden kaç sn sonra (+) ya da önce (−) bittiği
 function finishBrew(diff=0,auto=false){
-  bw.running=false; bw.done=true; cancelAnimationFrame(bw.raf); bw.raf=0; chime(3);
+  bw.running=false; bw.done=true; cancelAnimationFrame(bw.raf); bw.raf=0; chime("done"); speak("Kahven hazır, afiyet olsun.");
   $("#drainedBtn").hidden=true;
   const g=grinder(), late=diff>0, ad=Math.abs(Math.round(diff));
   const steps= ad>=45?2 : ad>=15?1 : 0;
