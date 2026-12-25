@@ -775,7 +775,7 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
 :root[data-slst="kas"] .stage,:root[data-slst="kas"] .howStage,:root[data-slst="kas"] .gStage{background:linear-gradient(var(--sl-st1),var(--sl-st2))}
 /* v2.60 · Kas haritası koyu stüdyo (trainerbuilt benzeri): koyu zemin, fildişi manken, neon yeşil kas, sahneye yapışık büyük harfli alt yazı */
 :root[data-slst="kas"][data-kast="koyu"],:root[data-kast="koyu"] .sty-kas{--sl-st1:#4B4E54;--sl-st2:#2A2C30;--sl-floor:rgba(0,0,0,.28);--sl-mat:#5C6573;--sl-wall:#3B3E43;--sl-wallE:#50545A}
-:root[data-slst="kas"][data-kast="koyu"] .slStage,:root[data-slst="kas"][data-kast="koyu"] .stage,:root[data-slst="kas"][data-kast="koyu"] .howStage,:root[data-slst="kas"][data-kast="koyu"] .gStage,:root[data-slst="kas"][data-kast="koyu"] .slThW,:root[data-kast="koyu"] .sty-kas .slThW{background:radial-gradient(125% 100% at 50% 24%,#5A5D63 0%,#3B3D42 46%,#222428 100%)}
+:root[data-slst="kas"][data-kast="koyu"] .slStage,:root[data-slst="kas"][data-kast="koyu"] .stage,:root[data-slst="kas"][data-kast="koyu"] .howStage,:root[data-slst="kas"][data-kast="koyu"] .gStage,:root[data-slst="kas"][data-kast="koyu"] .slThW,:root[data-kast="koyu"] .sty-kas .slThW{background:radial-gradient(125% 100% at 50% 24%,#5A5D63 0%,#3B3D42 46%,#222428 100%);--prop:#8E98AA;--prop2:#636D80;--fig-ink:#D4DBE7}
 :root[data-slst="kas"][data-kast="koyu"] #slStPrev,:root[data-slst="kas"][data-kast="koyu"] #slShStage,:root[data-slst="kas"][data-kast="koyu"] #slRStage{border-radius:14px 14px 0 0}
 :root[data-slst="kas"][data-kast="koyu"] #slStCue,:root[data-slst="kas"][data-kast="koyu"] #slShCue,:root[data-slst="kas"][data-kast="koyu"] #slRCue{background:#222428;color:#F3F4F6;border-radius:0 0 14px 14px;padding:3px 12px 9px;font-family:"Oswald","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:17px;letter-spacing:.025em;line-height:1.2;text-transform:uppercase;min-height:32px}
 :root[data-slst="kas"][data-kast="koyu"] .slCue b{color:#B9F23F;font-weight:700}
@@ -1268,7 +1268,7 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
         <button type="button" id="gPlus" aria-label="Bir artır">+</button>
       </div>
     </div>
-    <button type="button" class="gSecBtn" id="gSecBtn" hidden>▶ Süreyi başlat</button>
+    <button type="button" class="gSecBtn" id="gSecBtn" hidden>▶ Başlat · 5 sn hazırlık</button>
     <button type="button" class="gPzBtn" id="gPz" hidden>Duraklat</button>
     <button type="button" class="gSave" id="gSave">Seti kaydet</button>
     <div class="gDiff" id="gDiff" hidden>
@@ -1575,8 +1575,14 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
 
 <script>
 (function(){
-  const VERSION = "2.83";
+  const VERSION = "2.84";
   const CHANGELOG = [
+    { v:"2.84", d:"24 Aralık 2026", items:[
+      "🔊 Ses kesilmesi düzeltildi: bip ve zil sesleri artık ayrı ses kanallarında çalar; koç konuşması zilin üstüne binip kesilmez, iPhone'da art arda geçişlerde ilk kelimeler yutulmaz.",
+      "⏱️ İlk set kendiliğinden başlamaz ve her süreli harekette 5 sn hazırlık var: yeni bir harekete geçince Başlat'a basmadan sayaç başlamaz; süreli, aralıklı (Hızlı/Yavaş, Kegel), dakikalı, izometrik ve taraf değiştirmeli tüm hareketler 5 sn hazırlık geri sayımıyla başlar (istersen Hemen başla ile geçersin).",
+      "🔔 Arka plan ve son 3 saniye uyarısı: süreli hareketlerin, aralıkların ve dinlenmelerin son 3 saniyesinde 3-2-1 bip çalar; uygulama dışına çıkınca da arka plan sayacı, ses oturumu ve bildirim desteğiyle uyarı vermeye çalışır.",
+      "🤸 Bozuk hareket çizimleri düzeltildi: tekrarlı poz çakışması (yangın musluğu, dört ayakta tekme), ters çizilen sedir şınavı, kopuk eklem sıçramaları, havada kalan eller, taşan kadrajlar ve koyu temada görünmeyen barfiks barı/bantlar onarıldı."
+    ]},
     { v:"2.83", d:"23 Aralık 2026", items:[
       "🔎 Uzaktan okuma için ayarlanabilir yazı boyutu (Normal / Büyük / Çok büyük): üst çubukta, antrenman ekranında ve Ev ayarlarında tek dokunuşla büyütüp küçültebilirsin (seçimin kaydedilir).",
       "🧭 \"Yoruldum / Bitir\" ekranı yukarı kayma düzeltmesi: artık ekranın tam üstünden sabit açılır, kapatınca kaldığın yerden devam edersin; Dynamic Island'ın altına girmez.",
@@ -2436,8 +2442,8 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     odB:{f:[20,0],k:[44,10],p:[68,19.5],n:[105,34.5],h:[117,39.4],e:[122,26],w:[106,36],e2:[115,17],w2:[125,0]},
     dyA:{f:[30,14],k:[52,2],p:[74,14],n:[110,22],h:[122.6,24.8],e:[110,0],w:[130,0]},
     dyB:{f:[30,14],k:[52,2],p:[74,9],n:[110,21],h:[122.6,23.8],e:[110,0],w:[130,0]},
-    dkA:{f:[30,14],k:[52,2],p:[76,5],n:[108.5,20.5],h:[121.1,23.3],e:[110,0],w:[130,0]},
-    dkB:{f:[30,14],k:[52,2],p:[74,14],n:[110,22],h:[122.6,24.8],e:[110,0],w:[130,0]},
+    dpA:{f:[30,14],k:[52,2],p:[76,5],n:[108.5,20.5],h:[121.1,23.3],e:[110,0],w:[130,0]},
+    dpB:{f:[30,14],k:[52,2],p:[74,14],n:[110,22],h:[122.6,24.8],e:[110,0],w:[130,0]},
     iaA:{f:[100,6],hl:[95,1.5],t:[115,1.5],k:[100,32],p:[100,58],n:[101,98],h:[102,111],e:[118,84],w:[133,90]},
     iaB:{f:[104,19],hl:[99,13],t:[115,1.5],k:[103,45],p:[102,71],n:[103,111],h:[104,124],e:[119,97],w:[133,101]},
     bbA:{f:[100,6],hl:[95,1.5],t:[115,1.5],k:[114,28],p:[96,50],n:[106,88],h:[110,100],e:[120,80],w:[133,86]},
@@ -2614,7 +2620,7 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     NX("dizyanplkal","Dizden yan plank kalça kaldırma","tekrar",["Kalça","Karın"],"<b>Yan kalça</b> (kalçanın yan kası) ve <b>yan karın</b>; dizlerin içe kaçmasına karşı.",
       ["Yan yat, dirsek omzun altında, dizler bükük; alttaki dizin altına katlı havlu koy.","Kalçanı kaldır: baş, kalça ve diz bir çizgi.","Kalçayı yavaşça indir, yere değmeden yeniden kaldır.","Her taraf ayrı sayılır; taraf değiştirince aynı sayıyı yap."],
       "Omzun kulağına yaklaşmasın: dirsekle yeri it.","knee side plank hip dips",
-      [[P.dkB,1.0],[P.dkA,0.9],[P.dkA,0.35]],["torso","th"],{cues:["Kalçayı yavaşça indir","Altta, yere değmeden","Kalçayı yukarı kaldır"]}),
+      [[P.dpB,1.0],[P.dpA,0.9],[P.dpA,0.35]],["torso","th"],{cues:["Kalçayı yavaşça indir","Altta, yere değmeden","Kalçayı yukarı kaldır"]}),
     /* --- baldır ve ayak --- */
     NX("ikiayakbaldir","İki ayak baldır kaldırma","tekrar",["Bacak"],"<b>Baldır</b>, ayak bileği.",
       ["Yüzün duvara dönük dur, elleri duvara koy, ayaklar kalça genişliğinde.","Ağırlık başparmak ve serçe parmak arasında eşit, bilekler içe düşmesin.","Topukları kaldır, parmak uçlarına yüksel, 1 sn tut.","3 saniyede yavaşça in."],
@@ -3060,17 +3066,20 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     if(wlOK || (navigator.wakeLock && !wlNo)){ if(!wlS || wlS.released) awakeOn([...AWK][0]); }
     else if(!nsV || nsV.paused) nsOn();
   }, true);
-  /* v2.78 · ortak iPhone ses motoru: gerçek <audio> PCM WAV (sessiz anahtarı aşar, askıdaki AudioContext'e takılmaz) + Web Audio yedeği */
+  /* v2.84 · çok kanallı iPhone ses motoru + arka plan canlı tutucu:
+     bip ve zil ayrı <audio> kanallarında çalar (birbirini kesmez); konuşma zil bitene kadar bekler;
+     sayaç çalışırken ayrı ultra-sessiz döngülü ses kanalı iPhone arka planında 3-2-1 uyarılarını canlı tutar */
   const SFX = (() => {
-    const SR = 22050, wavCache = {}, st = { unl:false, wavOk:null, wavErr:"", waOk:null, waErr:"", lastMode:"" };
-    let el = null, ctx = null, waUnl = false;
+    const SR = 22050, wavCache = {}, st = { unl:false, wavOk:null, wavErr:"", waOk:null, waErr:"", lastMode:"", bgOn:false };
+    let elBeep = null, elChime = null, elBg = null, ctx = null, waUnl = false, busyUntil = 0, bgLabel = "";
     const SEQ = {
       silent: [[0, 0, .08]],
       beep1:  [[1175, 0, .14]],
       beep2:  [[1175, 0, .13], [1175, .20, .13]],
       beep3:  [[1175, 0, .13], [1175, .20, .13], [1175, .40, .14]],
-      chime:  [[784, 0, .15], [1047, .16, .15], [1568, .32, .38]]
+      chime:  [[784, 0, .15], [1047, .16, .15], [1568, .32, .36]]
     };
+    const DUR_MS = { silent:0, beep1:190, beep2:380, beep3:580, chime:680 };
     function setSession(){
       try{ if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; }catch(e){}
     }
@@ -3079,44 +3088,67 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
       for(let i = 0; i < bytes.length; i += CH) out += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
       return btoa(out);
     }
-    function getWav(kind, amp){
-      const a = Math.max(.05, Math.min(.98, Number(amp) || .78));
-      const key = kind + ":" + a.toFixed(2);
-      if(wavCache[key]) return wavCache[key];
-      const notes = SEQ[kind] || SEQ.beep1;
-      const dur = notes.reduce((m, [, t0, d]) => Math.max(m, t0 + d), .08) + .02;
-      const n = Math.max(1, Math.ceil(dur * SR)), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function makeWav(durSec, fillFn){
+      const n = Math.max(1, Math.ceil(durSec * SR)), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
       const ws = (o, s) => { for(let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
       ws(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); ws(8, "WAVE");
       ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
       dv.setUint32(24, SR, true); dv.setUint32(28, SR * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
       ws(36, "data"); dv.setUint32(40, n * 2, true);
-      for(let j = 0; j < notes.length; j++){
-        const [f, t0, d] = notes[j]; if(!f) continue;
-        const i0 = Math.floor(t0 * SR), i1 = Math.min(n, Math.floor((t0 + d) * SR));
-        const att = Math.max(1, Math.floor(.008 * SR)), rel = Math.max(1, Math.floor(.025 * SR));
-        for(let i = i0; i < i1; i++){
-          const dt = i - i0, rem = i1 - i, ph = 2 * Math.PI * f * (dt / SR);
-          const env = Math.min(1, dt / att, rem / rel);
-          const s = (.68 * Math.sin(ph) + .24 * Math.sin(2 * ph) + .08 * Math.sin(3 * ph)) * env * a;
-          const prev = dv.getInt16(44 + i * 2, true);
-          const v = Math.max(-32767, Math.min(32767, prev + Math.round(s * 32767)));
-          dv.setInt16(44 + i * 2, v, true);
-        }
-      }
-      return (wavCache[key] = "data:audio/wav;base64," + b64(new Uint8Array(buf)));
+      if(fillFn) fillFn(dv, n);
+      return "data:audio/wav;base64," + b64(new Uint8Array(buf));
     }
-    function getEl(){
-      if(!el){
-        el = document.createElement("audio");
-        el.preload = "auto";
-        el.setAttribute("playsinline", "");
-        el.setAttribute("webkit-playsinline", "");
-        el.setAttribute("aria-hidden", "true");
-        el.style.display = "none";
-        (document.body || document.documentElement).appendChild(el);
+    function getWav(kind, amp){
+      if(kind === "bg"){
+        if(wavCache.bg) return wavCache.bg;
+        /* Duyulmaz seviyede (0.00025) ama sıfır olmayan 3 sn PCM: iOS arka plan ses oturumunu uyutmaz */
+        return (wavCache.bg = makeWav(3.0, (dv, n) => {
+          for(let i = 0; i < n; i++){
+            const v = Math.round(Math.sin(2 * Math.PI * 180 * (i / SR)) * 8);
+            dv.setInt16(44 + i * 2, v, true);
+          }
+        }));
       }
-      return el;
+      const a = Math.max(.05, Math.min(.98, Number(amp) || .78));
+      const key = kind + ":" + a.toFixed(2);
+      if(wavCache[key]) return wavCache[key];
+      const notes = SEQ[kind] || SEQ.beep1;
+      const dur = notes.reduce((m, [, t0, d]) => Math.max(m, t0 + d), .08) + .02;
+      return (wavCache[key] = makeWav(dur, (dv, n) => {
+        for(let j = 0; j < notes.length; j++){
+          const [f, t0, d] = notes[j]; if(!f) continue;
+          const i0 = Math.floor(t0 * SR), i1 = Math.min(n, Math.floor((t0 + d) * SR));
+          const att = Math.max(1, Math.floor(.008 * SR)), rel = Math.max(1, Math.floor(.025 * SR));
+          for(let i = i0; i < i1; i++){
+            const dt = i - i0, rem = i1 - i, ph = 2 * Math.PI * f * (dt / SR);
+            const env = Math.min(1, dt / att, rem / rel);
+            const s = (.68 * Math.sin(ph) + .24 * Math.sin(2 * ph) + .08 * Math.sin(3 * ph)) * env * a;
+            const prev = dv.getInt16(44 + i * 2, true);
+            const v = Math.max(-32767, Math.min(32767, prev + Math.round(s * 32767)));
+            dv.setInt16(44 + i * 2, v, true);
+          }
+        }
+      }));
+    }
+    function mkEl(loop){
+      const a = document.createElement("audio");
+      a.preload = "auto";
+      if(loop) a.loop = true;
+      a.setAttribute("playsinline", "");
+      a.setAttribute("webkit-playsinline", "");
+      a.setAttribute("aria-hidden", "true");
+      a.style.display = "none";
+      (document.body || document.documentElement).appendChild(a);
+      return a;
+    }
+    function getEl(kind){
+      if(kind === "chime"){ if(!elChime) elChime = mkEl(false); return elChime; }
+      if(!elBeep) elBeep = mkEl(false);
+      return elBeep;
+    }
+    function getBgEl(){
+      if(!elBg){ elBg = mkEl(true); elBg.src = getWav("bg", .05); }
+      return elBg;
     }
     function waUnlock(){
       try{
@@ -3165,8 +3197,11 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     }
     function play(kind, amp, onDone){
       setSession();
+      const k = SEQ[kind] ? kind : "beep1";
+      const dur = DUR_MS[k] || 0;
+      if(dur) busyUntil = Math.max(busyUntil, Date.now() + dur);
       try{
-        const a = getEl(), k = SEQ[kind] ? kind : "beep1", lv = k === "silent" ? .05 : (Number(amp) || .78);
+        const a = getEl(k), lv = k === "silent" ? .05 : (Number(amp) || .78);
         const key = k + ":" + lv.toFixed(2);
         if(a.dataset.k !== key){ a.src = getWav(k, lv); a.dataset.k = key; }
         else { try{ a.currentTime = 0; }catch(e){} }
@@ -3193,19 +3228,105 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
         playWA(kind, amp, onDone);
       }
     }
+    function bg(on, label){
+      try{
+        const want = !!on, lbl = label || "Sayaç çalışıyor";
+        if(want){
+          setSession();
+          const a = getBgEl();
+          a.muted = false; a.volume = .05;
+          if(a.paused){ const p = a.play(); if(p && p.catch) p.catch(() => {}); }
+          if(!st.bgOn || bgLabel !== lbl){
+            st.bgOn = true; bgLabel = lbl;
+            try{
+              if("mediaSession" in navigator){
+                if(window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title:lbl, artist:"Ev Sporu Defteri"});
+                navigator.mediaSession.playbackState = "playing";
+              }
+            }catch(e){}
+          }
+        } else if(st.bgOn || (elBg && !elBg.paused)){
+          st.bgOn = false; bgLabel = "";
+          if(elBg) try{ elBg.pause(); }catch(e){}
+          try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState = "none"; }catch(e){}
+        }
+      }catch(e){}
+    }
+    function primeChannel(a){
+      try{
+        if(!a.dataset.k){ a.src = getWav("silent", .05); a.dataset.k = "silent:0.05"; }
+        const p = a.play(); if(p && p.catch) p.catch(() => {});
+      }catch(e){}
+    }
     function unlock(playKind, amp, onDone){
       setSession();
       const c = waUnlock();
-      if(playKind) play(playKind, amp, onDone);
-      else if(!st.unl) play("silent", .05, onDone);
+      if(playKind){
+        play(playKind, amp, onDone);
+        if(!st.unl){ primeChannel(getEl(playKind === "chime" ? "beep1" : "chime")); }
+      } else if(!st.unl){
+        play("silent", .05, onDone);
+        primeChannel(getEl("chime"));
+      }
       return c;
     }
     function touch(){
       setSession();
       waUnlock();
-      if(!st.unl) play("silent", .05);
+      if(!st.unl){ play("silent", .05); primeChannel(getEl("chime")); }
     }
-    return { setSession, unlock, touch, play, state: () => Object.assign({}, st, { waState: ctx ? ctx.state : "yok", session: navigator.audioSession ? navigator.audioSession.type : "yok" }), ctx: () => ctx };
+    return { setSession, unlock, touch, play, bg, busyMs:() => Math.max(0, busyUntil - Date.now()), state: () => Object.assign({}, st, { waState: ctx ? ctx.state : "yok", session: navigator.audioSession ? navigator.audioSession.type : "yok" }), ctx: () => ctx };
+  })();
+  /* v2.84 · arka plan Web Worker sayacı + görünürlük yakalayıcı (uygulama dışındayken sayaç gecikmesini azaltır) */
+  const BG_TICK = (() => {
+    const fns = new Map();
+    let wk = null, fb = null;
+    const pulse = () => { fns.forEach(fn => { try{ fn(); }catch(e){} }); };
+    function start(){
+      if(wk || fb) return;
+      try{
+        if(window.Worker && window.Blob && window.URL && URL.createObjectURL){
+          const blob = new Blob(["setInterval(function(){postMessage(1);},250);"], {type:"application/javascript"});
+          const url = URL.createObjectURL(blob);
+          wk = new Worker(url);
+          wk.onmessage = pulse;
+          wk.onerror = () => { try{ wk.terminate(); }catch(e){} wk = null; if(!fb && fns.size) fb = setInterval(pulse, 250); };
+          setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(e){} }, 2000);
+          return;
+        }
+      }catch(e){ wk = null; }
+      fb = setInterval(pulse, 250);
+    }
+    function stop(){
+      if(wk){ try{ wk.terminate(); }catch(e){} wk = null; }
+      if(fb){ clearInterval(fb); fb = null; }
+    }
+    document.addEventListener("visibilitychange", () => { if(!document.hidden && fns.size) pulse(); });
+    window.addEventListener("pageshow", () => { if(fns.size) pulse(); });
+    return {
+      add(id, fn){ fns.set(id, fn); start(); },
+      del(id){ fns.delete(id); if(!fns.size) stop(); },
+      pulse
+    };
+  })();
+  /* v2.84 · arka plan sistem bildirimi (izin verilmişse ve uygulama dışındaysan son 3 sn / bitiş uyarısı) */
+  const BG_NOTIF = (() => {
+    const can = () => typeof Notification !== "undefined";
+    const perm = () => can() ? Notification.permission : "unsupported";
+    function ask(cb){
+      if(!can()){ if(cb) cb("unsupported"); return; }
+      try{
+        const r = Notification.requestPermission(p => { if(cb) cb(p); });
+        if(r && typeof r.then === "function") r.then(p => { if(cb) cb(p); }).catch(() => { if(cb) cb(perm()); });
+      }catch(e){ if(cb) cb(perm()); }
+    }
+    function fire(title, body){
+      try{
+        if(!document.hidden || !can() || Notification.permission !== "granted") return;
+        new Notification(title, {body:body || "", tag:"ev-sporu-timer", renotify:true, silent:false});
+      }catch(e){}
+    }
+    return {can, perm, ask, fire};
   })();
   const sum = a => (a||[]).reduce((x,y)=>x+y,0);
   const pad = n => String(n).padStart(2,"0");
@@ -4421,19 +4542,26 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
   });
 
   /* ---------- dinlenme sayacı ---------- */
-  let tEnd = 0, tInt = null;
-  function beep(){ SFX.play("beep3", .78); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
+  let tEnd = 0, tOn = false, tCd = null;
+  function beep(){ SFX.play("chime", .78); try{ navigator.vibrate && navigator.vibrate([140, 70, 220]); }catch(e){} }
+  function stopMainTimer(){ tOn = false; tCd = null; BG_TICK.del("mainRest"); SFX.bg(false); }
   function tick(){
+    if(!tOn) return;
     const left = Math.max(0, Math.ceil((tEnd - Date.now())/1000));
     $("tBig").textContent = Math.floor(left/60) + ":" + pad(left%60);
     $("tBig").classList.toggle("done", left===0);
-    if(left===0){ clearInterval(tInt); tInt = null; $("tBig").textContent = "Hadi!"; beep(); pill("saved","Dinlenme bitti, sıradaki set"); }
+    if(left > 0 && left <= 3 && tCd !== left){
+      tCd = left; SFX.play("beep1", .78);
+      if(left === 3) BG_NOTIF.fire("Son 3 saniye!", "Dinlenme bitiyor");
+    }
+    if(left===0){ stopMainTimer(); $("tBig").textContent = "Hadi!"; beep(); BG_NOTIF.fire("Dinlenme bitti!", "Sıradaki sete geç"); pill("saved","Dinlenme bitti, sıradaki set"); }
   }
   $("timer").addEventListener("click", ev => {
     const c = ev.target.closest("[data-t]");
     if(c){ SFX.unlock(null, .78);
-      tEnd = Date.now() + Number(c.dataset.t)*1000; clearInterval(tInt); tInt = setInterval(tick, 250); tick(); return; }
-    if(ev.target.closest("#tStop")){ clearInterval(tInt); tInt = null; $("tBig").textContent = "0:00"; $("tBig").classList.remove("done"); }
+      tEnd = Date.now() + Number(c.dataset.t)*1000; tOn = true; tCd = null;
+      SFX.bg(true, "Dinlenme sayacı"); BG_TICK.add("mainRest", tick); tick(); return; }
+    if(ev.target.closest("#tStop")){ stopMainTimer(); $("tBig").textContent = "0:00"; $("tBig").classList.remove("done"); }
   });
 
   /* ---------- kilo (haftalık tartı) ---------- */
@@ -6199,11 +6327,34 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     const lowPts = fig(R).filter(q => q[1] > KSG-16); let lo = 1e9, hi = -1e9; lowPts.forEach(q => { lo = Math.min(lo,q[0]); hi = Math.max(hi,q[0]); }); if(lo > hi) lo = hi = (R.H||R.N)[0];
     const shadow = `<ellipse cx="${r1((lo+hi)/2)}" cy="${KSG+1.6}" rx="${r1(Math.max(18,(hi-lo)/2+14))}" ry="3.6" fill="#000" opacity="${KDK ? ".36" : ".14"}"/>`;
     let props = ""; try{ props = (typeof propSVG === "function") ? propSVG(e) : ""; }catch(err){}
+    if(props) props = props
+      .replace(/var\(--fig-ink\)/g, KDK ? "#D4DBE7" : "#3A4458")
+      .replace(/var\(--prop\)/g, KDK ? "#94A0B4" : "#8E98AA")
+      .replace(/var\(--prop2\)/g, KDK ? "#647084" : "#C4CCD8")
+      .replace(/stroke-opacity="\.55"/g, 'stroke-opacity=".92"');
     const trm = `matrix(${OKS},0,0,${OKS},${r1(OX-100*OKS)},${r1(KSG-OKS*OSY)})`;
-    let bands = ""; try{ (bandsOf(e)||[]).forEach(b => { if(b[0] === "ring"){ const c = bandPt(p,b[1]), d = bandPt(p,b[2]); if(!c || !d) return; const C = oT(c), D = oT(d), u = vn(vs(D,C)), n = [-u[1],u[0]];
+    let bands = "", frontHandBands = "";
+    const mapFrontPt = spec => {
+      if(R.v !== "f" || spec.indexOf(">") >= 0) return null;
+      const wRight = p.w && p.n ? (dot(vs(oT(p.w), R.N), R.rt) >= 0) : true;
+      const fRight = p.f && p.p ? (dot(vs(oT(p.f), R.H), R.rt) >= 0) : true;
+      if(spec === "w") return wRight ? R.WR : R.WL;
+      if(spec === "w2") return wRight ? R.WL : R.WR;
+      if(spec === "f") return fRight ? R.AR : R.AL;
+      if(spec === "f2") return fRight ? R.AL : R.AR;
+      return null;
+    };
+    try{ (bandsOf(e)||[]).forEach(b => { if(b[0] === "ring"){ const c = bandPt(p,b[1]), d = bandPt(p,b[2]); if(!c || !d) return; const C = oT(c), D = oT(d), u = vn(vs(D,C)), n = [-u[1],u[0]];
         bands += LINE(va(C,vm(n,9)), va(C,vm(n,-9)), {stroke:"#2FA84F", "stroke-width":"4.4"}); }
-      else { const a = bandPt(p,b[0]), c = bandPt(p,b[1]); if(!a || !c) return; bands += LINE(oT(a), oT(c), e.towel ? {stroke:"#9AA4B6", "stroke-width":"4.5"} : {stroke:"#2FA84F", "stroke-width":"2.4"}); } }); }catch(err){}
-    body = body.replace("\u0001", bands);
+      else {
+        const A = mapFrontPt(b[0]) || (bandPt(p,b[0]) ? oT(bandPt(p,b[0])) : null);
+        const C = mapFrontPt(b[1]) || (bandPt(p,b[1]) ? oT(bandPt(p,b[1])) : null);
+        if(!A || !C) return;
+        const ln = LINE(A, C, e.towel ? {stroke:"#9AA4B6", "stroke-width":"4.5"} : {stroke:"#2FA84F", "stroke-width":"2.8"});
+        if(R.v === "f" && (b[0] === "w" || b[0] === "w2" || b[1] === "w" || b[1] === "w2")) frontHandBands += ln;
+        else bands += ln;
+      } }); }catch(err){}
+    body = body.replace("\u0001", bands) + frontHandBands;
     const floor = `<rect x="${vb[0]}" y="${KSG}" width="${vb[2]}" height="${r1(Math.max(0, vb[1]+vb[3]-KSG))}" fill="var(--sl-floor)"/>`;
     const mat = I.mat ? `<rect x="${r1(vb[0]+10)}" y="${KSG-2.5}" width="${r1(vb[2]-20)}" height="4.5" rx="2.2" fill="var(--sl-mat)"/>` : "";
     const al = (typeof esc === "function") ? esc(e.ad) : e.ad;
@@ -6504,9 +6655,10 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
   document.addEventListener("keydown", ev => { if(ev.key==="Escape" && !$("howBg").hidden){ ev.stopImmediatePropagation(); closeHow(); } }, true);
 
   /* ---------- antrenman ekranı (set set rehber) ---------- */
-  const G = {queue:[], qi:0, done:[], val:10, anim:null, raf:0, restEnd:0, restInt:null, restCd:null, secEnd:0, secInt:null, secStart:0, secCd:null, lock:null, rated:new Set()};
+  const G = {queue:[], qi:0, done:[], val:10, anim:null, raf:0, restEnd:0, restOn:false, restCd:null, secEnd:0, secOn:false, secPrep:false, secTarget:0, secStart:0, secCd:null, secPrepCd:null, lock:null, rated:new Set()};
   function gSesSt(){ try{ return SALON.sesState(); }catch(e){ return {on:true, key:"orta", ad:"Orta", ic:"🔉", bv:.78}; } }
   function gSesSync(){ const b = $("gSes"); if(!b) return; const s = gSesSt(); b.textContent = s.on ? (s.ic + " " + s.ad) : "🔇 Kapalı"; b.setAttribute("aria-label", "Sesli koç: " + (s.on ? s.ad : "kapalı") + ". Değiştirmek için dokun."); }
+  function gBgSync(){ const st = gSesSt(); const on = !$("guide").hidden && !G.pz && (G.restOn || G.secOn) && st.on; SFX.bg(on, G.restOn ? "Dinlenme sayacı" : "Süre sayacı"); }
   function gSpeak(t, cut, opts){ try{ SALON.speak(t, cut, opts); }catch(e){} }
   function gStepSay(it, e, d){
     const sn = e.birim === "sn", v = it.set[Math.min(d, it.set.length - 1)] || it.set[0] || 10;
@@ -6525,7 +6677,7 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     });
     if(!q.length) return;
     const st = gSesSt();
-    SFX.unlock(st.on ? "beep1" : null, st.bv);
+    SFX.unlock(null, st.bv);
     G.queue = q; G.qi = Math.min(idx||0, q.length-1); G.rated = new Set();
     /* v2.21: günlük hedefli (saniye/toplam) harekette set sayısı değil kalan miktar esas alınır */
     G.done = q.map(it => it.tot ? (it.full ? it.set.length : 0) : Math.min(cur[it.k].length, it.set.length));
@@ -6540,6 +6692,7 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
     try{ const hb = $("uygulamalarim-home-host"); if(hb) hb.style.display = ""; }catch(e){}
     if(!keepSpk) try{ SALON.cancelSpeak(); }catch(e){}
     cancelAnimationFrame(G.raf); G.raf = 0; stopRest(); stopSec();
+    SFX.bg(false);
     awakeOff("g");
     renderTodayStatus();
   }
@@ -6618,35 +6771,104 @@ html,body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
   }
   function startRest(sec){
     stopRest();
-    G.restEnd = Date.now() + sec*1000; G.restCd = null; $("gRest").hidden = false;
-    const t = () => { if(G.pz) return; const left = Math.max(0, Math.ceil((G.restEnd - Date.now())/1000));
+    G.restEnd = Date.now() + sec*1000; G.restOn = true; G.restCd = null; $("gRest").hidden = false;
+    const t = () => { if(!G.restOn || G.pz) return; const left = Math.max(0, Math.ceil((G.restEnd - Date.now())/1000));
       $("gRestT").textContent = Math.floor(left/60) + ":" + pad(left%60);
-      if(left > 0 && left <= 3 && G.restCd !== left){ G.restCd = left; SFX.play("beep1", gSesSt().bv); if(left === 3) gSpeak("Hazırlan.", false); }
-      if(left === 0){ stopRest(); SFX.play("chime", gSesSt().bv); try{ navigator.vibrate && navigator.vibrate([160, 80, 260]); }catch(e){} $("gCue").textContent = "Sıradaki set!"; gSpeak("Sıradaki set! Başla.", true); gAutoSec(); } };
-    t(); G.restInt = setInterval(t, 250); gPzUpd();
+      if(left > 0 && left <= 3 && G.restCd !== left){
+        G.restCd = left; SFX.play("beep1", gSesSt().bv);
+        if(left === 3){ gSpeak("Hazırlan.", false); BG_NOTIF.fire("Son 3 saniye!", "Dinlenme bitiyor"); }
+      }
+      if(left === 0){
+        stopRest(); SFX.play("chime", gSesSt().bv); try{ navigator.vibrate && navigator.vibrate([160, 80, 260]); }catch(e){}
+        BG_NOTIF.fire("Dinlenme bitti!", "Sıradaki sete geç");
+        const started = gAutoSec();
+        if(!started){ $("gCue").textContent = "Dinlenme bitti · sıradaki set!"; gSpeak("Dinlenme bitti. Sıradaki set.", true); }
+      } };
+    t(); BG_TICK.add("gRest", t); gPzUpd(); gBgSync();
   }
-  function stopRest(){ clearInterval(G.restInt); G.restInt = null; G.restCd = null; $("gRest").hidden = true; gPzUpd(); }
-  function stopSec(){ clearInterval(G.secInt); G.secInt = null; G.secCd = null; $("gSecBtn").textContent = "▶ Süreyi başlat"; gPzUpd(); }
-  /* v2.64 · rehberde duraklat (süre ve dinlenme donar, devamda kaldığı yerden sürer); dinlenme bitince süreli set kendiliğinden başlar */
-  function gPzUpd(){ const b = $("gPz"); if(!b) return; const on = !!(G.secInt || G.restInt); if(!on) G.pz = 0; b.hidden = !on; b.innerHTML = G.pz ? "▶ Devam et" : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg> Duraklat'; b.classList.toggle("on", !!G.pz); }
-  function gAutoSec(){ const it = G.queue && G.queue[G.qi], e = it && LIBK[it.k]; if(!e || e.birim !== "sn" || e.izo || $("guide").hidden || G.secInt || G.done[G.qi] >= it.set.length) return;
-    $("gSecBtn").click(); $("gCue").textContent = "Sıradaki set kendiliğinden başladı"; }
-  $("gSes").addEventListener("click", () => { try{ SALON.sesCycle(); }catch(e){} gSesSync(); });
-  $("gPz").addEventListener("click", () => { if(G.pz){ const d = Date.now() - G.pz; G.pz = 0; if(G.secInt){ G.secStart += d; G.secEnd += d; } if(G.restInt) G.restEnd += d; gSpeak("Devam.", true, {user:true}); } else { G.pz = Date.now(); gSpeak("Duraklatıldı.", true, {user:true}); } gPzUpd(); });
+  function stopRest(){ BG_TICK.del("gRest"); G.restOn = false; G.restCd = null; $("gRest").hidden = true; gPzUpd(); gBgSync(); }
+  function stopSec(){ BG_TICK.del("gSec"); G.secOn = false; G.secPrep = false; G.secCd = null; G.secPrepCd = null; $("gSecBtn").textContent = "▶ Başlat · 5 sn hazırlık"; gPzUpd(); gBgSync(); }
+  /* v2.84 · rehberde 5 sn hazırlık + duraklat + arka plan sayacı; ilk set hiçbir zaman kendiliğinden başlamaz */
+  function gPzUpd(){ const b = $("gPz"); if(!b) return; const on = !!(G.secOn || G.restOn); if(!on) G.pz = 0; b.hidden = !on; b.innerHTML = G.pz ? "▶ Devam et" : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg> Duraklat'; b.classList.toggle("on", !!G.pz); }
+  function gStartSec(withPrep, fromUser, introMsg){
+    const st = gSesSt(), target = G.val;
+    SFX.unlock(null, st.bv);
+    stopRest();
+    G.secOn = true; G.secTarget = target; G.secPrep = !!withPrep;
+    G.secStart = Date.now() + (withPrep ? 5000 : 0);
+    G.secEnd = G.secStart + target * 1000;
+    G.secCd = null; G.secPrepCd = null;
+    if(withPrep){
+      $("gVal").textContent = "5";
+      $("gCue").textContent = "Hazırlan: 5 sn sonra başlıyor";
+      $("gSecBtn").textContent = "▶ Hemen başla (5 sn hazırlık)";
+      gSpeak(introMsg || "Hazırlan, 5 saniye.", true, {user:!!fromUser});
+    } else {
+      SFX.play("beep2", st.bv);
+      $("gVal").textContent = target;
+      $("gCue").textContent = "Başladı · " + target + " sn";
+      $("gSecBtn").textContent = "■ Durdur (o ana kadarki süre kaydedilir)";
+      gSpeak("Başla! " + target + " saniye.", true, {user:!!fromUser});
+    }
+    const tickSec = () => {
+      if(!G.secOn || G.pz) return;
+      const now = Date.now();
+      if(G.secPrep){
+        const pLeft = Math.ceil((G.secStart - now)/1000);
+        if(pLeft > 0){
+          $("gVal").textContent = pLeft;
+          $("gCue").textContent = "Hazırlan: " + pLeft + " sn";
+          if(pLeft <= 3 && G.secPrepCd !== pLeft){ G.secPrepCd = pLeft; SFX.play("beep1", gSesSt().bv); }
+          return;
+        }
+        G.secPrep = false; G.secPrepCd = null;
+        SFX.play("beep2", gSesSt().bv);
+        $("gVal").textContent = G.secTarget;
+        $("gCue").textContent = "Başladı · " + G.secTarget + " sn";
+        $("gSecBtn").textContent = "■ Durdur (o ana kadarki süre kaydedilir)";
+        gSpeak("Başla! " + G.secTarget + " saniye.", true);
+        return;
+      }
+      const left = Math.max(0, Math.ceil((G.secEnd - now)/1000));
+      $("gVal").textContent = left;
+      if(left > 0 && left <= 3 && G.secTarget >= 5 && G.secCd !== left){
+        G.secCd = left; SFX.play("beep1", gSesSt().bv);
+        if(left === 3) BG_NOTIF.fire("Son 3 saniye!", "Süre bitmek üzere");
+      }
+      if(left === 0){
+        const doneVal = G.secTarget;
+        stopSec(); SFX.play("chime", gSesSt().bv); try{ navigator.vibrate && navigator.vibrate([160, 80, 260]); }catch(e){}
+        BG_NOTIF.fire("Süre doldu!", "Set kaydedildi");
+        G.val = doneVal; $("gVal").textContent = doneVal; $("gCue").textContent = "Süre doldu, set kaydedildi"; gSave(true);
+      }
+    };
+    BG_TICK.add("gSec", tickSec);
+    gPzUpd(); gBgSync();
+  }
+  function gAutoSec(){
+    const it = G.queue && G.queue[G.qi], e = it && LIBK[it.k];
+    /* İlk set (done === 0) hiçbir zaman başlama tuşuna basmadan başlamaz */
+    if(!e || e.birim !== "sn" || e.izo || $("guide").hidden || G.secOn || G.done[G.qi] < 1 || G.done[G.qi] >= it.set.length) return false;
+    gStartSec(true, false, "Dinlenme bitti. Hazırlan, 5 saniye.");
+    return true;
+  }
+  $("gSes").addEventListener("click", () => { try{ SALON.sesCycle(); }catch(e){} gSesSync(); gBgSync(); });
+  $("gPz").addEventListener("click", () => { if(G.pz){ const d = Date.now() - G.pz; G.pz = 0; if(G.secOn){ G.secStart += d; G.secEnd += d; } if(G.restOn) G.restEnd += d; gSpeak("Devam.", true, {user:true}); } else { G.pz = Date.now(); gSpeak("Duraklatıldı.", true, {user:true}); } gPzUpd(); gBgSync(); });
   $("gSecBtn").addEventListener("click", () => {
     const st = gSesSt();
-    if(G.secInt){ SFX.unlock(null, st.bv); const el = Math.max(1, Math.round(((G.pz || Date.now()) - G.secStart)/1000)); stopSec(); G.val = el; $("gVal").textContent = G.val; gRender(); return; }
-    SFX.unlock(st.on ? "beep1" : null, st.bv);
-    const target = G.val; G.secStart = Date.now(); G.secEnd = G.secStart + target*1000; G.secCd = null; stopRest();
-    gSpeak("Başla! " + target + " saniye.", true, {user:true});
-    $("gSecBtn").textContent = "■ Durdur (o ana kadarki süre kaydedilir)";
-    G.secInt = setInterval(() => { if(G.pz) return; const left = Math.max(0, Math.ceil((G.secEnd - Date.now())/1000)); $("gVal").textContent = left;
-      if(left > 0 && left <= 3 && G.secCd !== left){ G.secCd = left; SFX.play("beep1", gSesSt().bv); }
-      if(left === 0){ stopSec(); SFX.play("chime", gSesSt().bv); try{ navigator.vibrate && navigator.vibrate([160, 80, 260]); }catch(e){} G.val = target; $("gVal").textContent = target; $("gCue").textContent = "Süre doldu, set kaydedildi"; gSave(true); } }, 200);
-    gPzUpd();
+    if(G.secOn && G.secPrep){
+      G.secPrep = false; G.secPrepCd = null; G.secStart = Date.now(); G.secEnd = G.secStart + G.secTarget * 1000;
+      SFX.play("beep2", st.bv);
+      $("gVal").textContent = G.secTarget; $("gCue").textContent = "Başladı · " + G.secTarget + " sn";
+      $("gSecBtn").textContent = "■ Durdur (o ana kadarki süre kaydedilir)";
+      gSpeak("Başla! " + G.secTarget + " saniye.", true, {user:true});
+      return;
+    }
+    if(G.secOn){ SFX.unlock(null, st.bv); const el = Math.max(1, Math.round(((G.pz || Date.now()) - G.secStart)/1000)); stopSec(); G.val = el; $("gVal").textContent = G.val; gRender(); return; }
+    gStartSec(true, true);
   });
-  $("gMinus").addEventListener("click", () => { if(G.secInt) return; G.val = Math.max(1, G.val - 1); $("gVal").textContent = G.val; gRender(); });
-  $("gPlus").addEventListener("click", () => { if(G.secInt) return; G.val = Math.min(999, G.val + 1); $("gVal").textContent = G.val; gRender(); });
+  $("gMinus").addEventListener("click", () => { if(G.secOn) return; G.val = Math.max(1, G.val - 1); $("gVal").textContent = G.val; gRender(); });
+  $("gPlus").addEventListener("click", () => { if(G.secOn) return; G.val = Math.min(999, G.val + 1); $("gVal").textContent = G.val; gRender(); });
   $("gSave").addEventListener("click", () => { SFX.unlock(null, gSesSt().bv); gSave(false); });
   $("gSkip").addEventListener("click", stopRest);
   $("gClose").addEventListener("click", () => closeGuide(false));
@@ -7011,6 +7233,22 @@ function prepAnim(an){
   if(an._ok) return an;
   if(an.kf){
     an.K = an.kf.map(f => ({p:Object.assign({}, an.base||{}, f[0]), m:f[1], h:f[2]||0, cue:f[3]||""}));
+    /* v2.84 · bazı anahtar karelerde açık eklem (e/k/eL/eR/kL/kR) varken diğerlerinde yoksa pmix aniden sıçratıyordu;
+       eksik karelerde gerçek IK eklemini doldurup pürüzsüz geçiş sağla */
+    if(!an.pre && an.K.length > 1){
+      const jMap = [["e","E"],["e2","E2"],["k","K"],["k2","K2"],["eL","EL"],["eR","ER"],["kL","KL"],["kR","KR"]];
+      jMap.forEach(([pk, rk]) => {
+        const hasSome = an.K.some(f => f.p[pk] != null), hasMiss = an.K.some(f => f.p[pk] == null);
+        if(!hasSome || !hasMiss) return;
+        const isFar = pk === "e2" || pk === "k2";
+        an.K.forEach(f => {
+          if(f.p[pk] == null){
+            const R = rig(f.p);
+            if(R[rk]){ const dp = f.p.dp || [-2.6,-1.8]; f.p[pk] = isFar ? [R[rk][0] - dp[0], R[rk][1] - dp[1]] : [R[rk][0], R[rk][1]]; }
+          }
+        });
+      });
+    }
     an.T = an.K.reduce((s,f)=>s+f.m+f.h, 0);
   } else an.T = an.per || 2;
   an._ok = true; return an;
@@ -7124,7 +7362,7 @@ function zKisaAyak(c){ const u = zU(c), k = 1.9, o = [58, 150];
     + `<path d="${zP(mus.map(T))}" fill="${zHot(.15 + .85 * u)}" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>`
     + `<circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="3.2" fill="${ZC.sk}" stroke="${ZC.ln}" stroke-width=".9"/>`
     + zLine([pk[0], 177], [pk[0], Math.min(170, pk[1] + 5)]) + zTx(50, 173, "topuk yerde") + zTx(166, 173, "kemer yukarı")
-    + zTx(200, 104, "parmaklar düz,") + zTx(200, 118, "kıvırma") + zTx(118, 70, "5 sn tut"); }
+    + zTx(188, 102, "parmaklar düz,", "middle", 10.5) + zTx(188, 116, "kıvırma", "middle", 10.5) + zTx(112, 70, "5 sn tut"); }
 /* v2.58 · arkadan iki baldır: bileklerin arasında rulo havlu; topuklar kalkar, Aşil dik kalır */
 function zTopukHavlu(c){ const u = zU(c), L = 18 * u, hot = zHot(.15 + .85 * u);
   const leg = cx => { const P = (dx, y) => [cx + dx, y - L];
@@ -7156,8 +7394,8 @@ function zParmakAc(c){ const u = zU(c), lift = u < .5 ? u / .5 : Math.max(0, (1 
     g += `<circle cx="${q[0].toFixed(1)}" cy="${(q[1] - 3 * lift).toFixed(1)}" r="${r}" fill="${ZC.sk}" stroke="${ZC.ln}" stroke-width="1.1"/>`; });
   const a = T([0, -2]), lt = T(toes[4]), bt = T(toes[0]), br = toes[0][2] * k;
   g += `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(12 * k).toFixed(1)}" fill="${ZC.sk}" stroke="${ZC.ln}" stroke-width="1.2"/>`;
-  if(sp > .35) g += zLine([lt[0] + 9, lt[1] + 1], [lt[0] + 34, lt[1] + 5]) + zTx(222, lt[1] + 24, "dışa", "middle", 10.5)
-    + zLine([bt[0] - br - 3, bt[1] + 2], [bt[0] - br - 24, bt[1] + 5]) + zTx(100, bt[1] + 24, "içe bas", "start", 10.5);
+  if(sp > .35) g += zLine([lt[0] + 9, lt[1] + 1], [lt[0] + 28, lt[1] + 5]) + zTx(216, lt[1] + 24, "dışa", "middle", 10.5)
+    + zLine([bt[0] - br - 3, bt[1] + 2], [bt[0] - br - 22, bt[1] + 5]) + zTx(96, bt[1] + 24, "içe bas", "start", 10.5);
   if(u > .55) g += `<circle cx="${bt[0].toFixed(1)}" cy="${bt[1].toFixed(1)}" r="${(br + 3.5).toFixed(1)}" fill="none" stroke="${ZC.ar}" stroke-width="1.8" stroke-dasharray="3 2.5"/>`;
   const L = u < .5 ? ["1 · parmakları", "kaldır, aç"] : ["2 · küçük parmak", "dışa, başparmak", "içe bas"];
   return g + zTx(52, 90, "üstten bakış", "middle", 10) + L.map((t, i) => zTx(52, 108 + i * 13, t, "middle", 10)).join("")
@@ -8391,8 +8629,8 @@ XL("etekbaldir", "ebaldir", {ad:"Tek ayak baldır kaldırma", not:"Tekrar her ay
 X("ebukbaldir", {ad:"Dizler bükük baldır kaldırma", tur:"vucut", grup:"bacak", ev:true, mak:null, ek:"Duvar", kas:["calf"], kas2:["quad"], yuk:{baldir:2,asil:2,ayakbilek:1,diz:1}, f:.8,
   adim:["Duvara dön, iki elini duvara koy; ayaklar kalça genişliğinde.","Dizlerini hafifçe bük (çeyrek çömelme kadar) ve hareket boyunca bu açıyı koru.","Parmak uçlarına yüksel, 1 sn tut.","3 saniyede yavaşça in, topuklar yere değsin.","Ne işe yarar: diz bükükken baldırın derindeki kası (soleus) çalışır; Aşil ve ayak bileği için oturarak yapılanın ağırlıksız, daha etkili hâli."],
   hata:["Kalkarken dizleri düzeltmek: diz açısı hep aynı kalsın.","Hızlı inmek."], dur:["Aşil'de batma ya da ağrı 10'da 3'ü geçerse dur.", ST.ayak], alt:["ebaldir","eoturbaldir"]},{
-  vb:[40,-6,172,186], wall:EQ.wall(166), base:{t:4, hd:-2, a:[163,64], a2:[163,66], fa:0, fa2:0},
-  kf:[[{h:[114,86], l:[122,163], l2:[118,163], fa:0, fa2:0, c:.3}, .9, .25, "Dizler hafif bükük, parmak uçlarına yüksel"],[{h:[114,77.5], l:[122,154.5], l2:[118,154.5], fa:42, fa2:42, c:1}, 3, 1, "1 sn tut, diz açısını bozmadan 3 saniyede in"]]
+  vb:[40,-6,172,186], wall:EQ.wall(166), base:{t:6, hd:-2, a:[165,60], a2:[165,62], fa:0, fa2:0},
+  kf:[[{h:[118,86], l:[124,163], l2:[120,163], fa:0, fa2:0, c:.3}, .9, .25, "Dizler hafif bükük, parmak uçlarına yüksel"],[{h:[118,77.5], l:[124,154.5], l2:[120,154.5], fa:42, fa2:42, c:1}, 3, 1, "1 sn tut, diz açısını bozmadan 3 saniyede in"]]
 });
 X("eoturbaldir", {ad:"Oturarak baldır kaldırma", tur:"vucut", grup:"bacak", ev:true, mak:null, ek:"Sandalye (dizlere çanta ya da su şişesi koyabilirsin)", kas:["calf"], kas2:[], yuk:{baldir:1,asil:1}, f:.5,
   adim:["Sandalyeye otur, dizler 90°, ayaklar kalça genişliğinde yerde.","Ağırlık şart: dizlerinin üstüne su şişesi ya da kitap dolu bir çanta koy. Ağırlık yoksa Dizler bükük baldır kaldırmayı yap.","Topukları kaldır, 1 sn tut.","3 saniyede yavaşça indir."], hata:["Hızlı inmek."], dur:["Aşil'de batma olursa dur."], alt:["ebaldir"]},{
@@ -8431,8 +8669,8 @@ X("etahta", {ad:"Denge tahtası", tur:"isinma", grup:"isinma", ev:true, mak:"tah
 X("ebilek", {ad:"Bantla ayak bileği (4 yön)", tur:"vucut", grup:"bacak", ev:true, mak:"bant", ek:"10'luk bant", kas:["calf"], kas2:[], yuk:{ayakbilek:1}, f:.5, not:"Tekrar her yön, her ayak",
   adim:["Yere otur, bacak düz. Bandın ortasını ayak tabanının ön kısmından geçir, uçlarını ellerinle tut.","Aşağı: ayak ucunu gaz pedalına basar gibi bandın direncine karşı it, yavaş geri gel.","İçe ve dışa: bandı yandaki sabit bir yere bağla, ayak ucunu içe, sonra dışa çevir.","Yukarı: bandı öndeki bir yere bağla, ayak ucunu kendine çek. Hareket yalnız bilekten."], hata:["Hareketi dizden yapmak: yalnız bilek oynasın."], dur:[ST.ayak], alt:["ebaldir"]},{
   vb:[24,60,206,120], mat:[28,222], base:{h:[78,157], t:-6, hd:0, l:[160,160], l2:[156,160], fa2:-80, a:[124,124], a2:[124,124]},
-  kf:[[{fa:-86, c:.3}, 1.1, .2, "Ayak ucunu banda karşı aşağı it"],[{fa:-38, c:1}, 1.4, .4, "Yavaşça geri gel"]],
-  fg:(R)=>{ const f=footPts(R.A,R.fa), tip=vlp(f[0],f[1],.82); return EQ.band(handOf(R),tip)+EQ.fist(handOf(R)); }
+  kf:[[{fa:-96, c:.3}, 1.1, .2, "Ayak ucunu banda karşı aşağı it"],[{fa:-26, c:1}, 1.4, .4, "Yavaşça geri gel"]],
+  fg:(R)=>{ const f=footPts(R.A,R.fa), tip=vlp(f[0],f[1],.82); return EQ.band(handOf(R),tip)+EQ.fist(handOf(R))+iArc(va(R.A,[8,-6]), 16, 16, -75, 10, true); }
 });
 /* ---- v2.36: videodaki bilek ve diz hareketleri (tailoredfit, 2 Aralık) — Diz–bilek B ---- */
 X("etibkaldir", {ad:"Duvarda ayak ucu kaldırma (kaval önü)", tur:"vucut", grup:"bacak", ev:true, mak:null, ek:"Duvar", kas:["calf"], kas2:[], yuk:{ayakbilek:1}, f:.5,
@@ -8498,19 +8736,19 @@ X("etekayaksq", {ad:"Tek ayak sandalye squatı", tur:"vucut", grup:"bacak", ev:t
       [{h:[94,119], t:36, a:[164,80], a2:[162,82], l2:[154,155], fa2:-8, c:1}, 1.3, .3, "Dokun, oturma; topuktan iterek kalk"]],
   bg:()=>EQ.chair(62,104,128)
 });
-/* v2.52 · bantlı istiridye pozu (ön görünüş koordinatları; çizimde −90° döner): o 0 kapalı → 1 açık */
-const ISP = (o, c) => ({h:[120,70], t:8, hd:0, aL:[104,-20], aR:[94,45], kL:[92,96], lL:[108,120], kR:[103 + 25*o, 97 - 3*o], lR:[116,121], o, c});
+/* v2.84 · bantlı istiridye pozu (ön görünüş koordinatları; çizimde −90° döner): kollar doğal yan yatış pozunda, baş ve ayaklar kadraj içinde */
+const ISP = (o, c) => ({h:[120,70], t:6, hd:0, eL:[98,28], aL:[112,12], eR:[124,56], aR:[108,68], kL:[92,96], lL:[108,120], kR:[103 + 25*o, 97 - 3*o], lR:[116,121], o, c});
 /* yazılar döndürülmüş grupta: (sx, sy) ekran noktası → şekil noktası, yazı +90° döndürülür */
 function istTx(sx, sy, t, anc){ const fx = 120 - (sy - 70), fy = 70 + (sx - 120);
   return `<text x="${fx}" y="${fy}" transform="rotate(90 ${fx} ${fy})" font-size="8.4" font-weight="800" fill="#2B3243" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" text-anchor="${anc || "middle"}">${t}</text>`; }
 function istFG(P){ const o = P.o || 0, a = Math.min(1, o * 1.6);
   return `<g opacity="${a.toFixed(2)}"><path d="M104 102Q116 110 126 100" fill="none" stroke="#E2552E" stroke-width="2" stroke-linecap="round"/><path d="M131 99L124 95L124 104Z" fill="#E2552E"/></g>`
-    + istTx(150, 38, "üst diz yukarı açılır") + istTx(193, 113, "topuklar bitişik", "end"); }
+    + istTx(148, 36, "üst diz yukarı açılır") + istTx(188, 112, "topuklar bitişik", "end"); }
 X("eistiridye", {ad:"Bantlı istiridye", tur:"vucut", grup:"bacak", ev:true, mak:"bant", bant:true, bb:10, ek:"Mat + bant (dizlerin hemen üstü)", kas:["abd","glute"], kas2:[], yuk:{kalca:1}, f:.8, not:"Tekrar her taraf",
   adim:["Yan yat: alttaki kolun başının altında; omuzların ve kalçaların üst üste (öne ya da arkaya devrilme).","Dizlerini öne doğru bük; topukların kalçanla aynı çizgide. Bandı iki dizin hemen üstüne, uyluklara tak.","Topukların birbirine değsin; üstteki dizi tavana doğru açabildiğin kadar aç, ayakların ayrılmasın.","1 sn tut, yavaşça kapat. Hedef sayıyı bitirince öbür yanına dön."],
   hata:["Kalçanın geriye devrilmesi.","Ayakları ayırmak: topuklar hep bitişik."], dur:["Kalçanın önünde batma olursa dur."], alt:["eyanac","eyanyatis"]},{
   /* v2.52 · önden yan yatış: ön görünüş −90° döndürülür (baş solda, sağ taraf üstte); dizler kameraya doğru bükük, ayaklar bitişik, üst diz yukarı açılır */
-  v:"f", rot:-90, rc:[120,70], vb:[12,4,184,114], noShadow:true, base:Object.assign({v:"f"}, ISP(0,.3)),
+  v:"f", rot:-90, rc:[120,70], vb:[12,0,196,126], noShadow:true, base:Object.assign({v:"f"}, ISP(0,.3)),
   kf:[[ISP(0,.3), .9, .3, "Dizler bükük, topuklar bitişik"],[ISP(1,1), 1.4, .9, "Üst dizi aç, 1 sn tut, yavaşça kapat"]],
   bg:()=>RC(80,-36,30,180,4,"var(--sl-mat)"), fg:(R, P) => KNB(R) + istFG(P)
 });
@@ -8596,7 +8834,7 @@ X("edizsinav", {ad:"Dizden şınav", tur:"vucut", grup:"itme", ev:true, mak:null
 X("eomuz", {ad:"Bantlı omuz presi (ayakta)", tur:"vucut", grup:"itme", ev:true, mak:"bant", bant:true, bb:10, ek:"Bant (ortasına bas)", kas:["delt"], kas2:["tri","trap","abs"], yuk:{omuz:2,bel:1,dirsek:1}, f:1,
   adim:HXS("bantomuz"), hata:["Belini kavislendirmek: karnı sık."], dur:[ST.omuz, ST.bel], alt:["sinav"]},{
   v:"f", vb:[30,-40,180,220], base:{v:"f", h:[120,80], hd:0, lL:[110,163], lR:[130,163]},
-  kf:[[{aL:[100,28], aR:[140,28], eL:[86,54], eR:[154,54], c:.3}, 1, .2, "Elleri başının üstüne it"],[{aL:[106,-22], aR:[134,-22], eL:[94,2], eR:[146,2], c:1}, 1.4, .4, "Yavaşça omuz hizasına indir"]],
+  kf:[[{aL:[88,24], aR:[152,24], eL:[84,54], eR:[156,54], c:.3}, 1, .2, "Elleri başının üstüne it"],[{aL:[104,-22], aR:[136,-22], eL:[94,2], eR:[146,2], c:1}, 1.4, .4, "Yavaşça omuz hizasına indir"]],
   bg:(R)=>EQ.band(va(R.AL,[-2,3]),handL(R))+EQ.band(va(R.AR,[2,3]),handR(R)),
   fg:(R)=>EQ.fist(handL(R))+EQ.fist(handR(R))
 });
@@ -8618,14 +8856,14 @@ X("ekapi", {ad:"Kapı kasası itme (izometrik)", tur:"vucut", grup:"itme", ev:tr
 /* ---- karın ---- */
 X("ebirddog", {ad:"Kuş-köpek", tur:"vucut", grup:"karin", ev:true, mak:null, ek:"Mat", kas:["abs","low"], kas2:["glute","delt"], yuk:{bel:1,elbilek:1,diz:1}, f:1, not:"Tekrar her taraf",
   adim:HXS("birddog"), hata:["Belin çukurlaşması.","Kalçanın yana açılması."], dur:[ST.bel], alt:["deadbug"]},{
-  vb:[0,62,226,118], mat:[4,222], base:{h:[90,118], t:90, hd:2, a:[142,164], a2:[142,164], l:[50,164], l2:[50,164], fa:180, fa2:180},
+  vb:[-14,62,248,118], mat:[-6,230], base:{h:[90,118], t:90, hd:2, a:[142,164], a2:[142,164], l:[50,164], l2:[50,164], fa:180, fa2:180},
   kf:[[{c:.3}, .9, .1, "Dört ayak, sırt düz"],[{a:[194,104], l2:[10,112], fa2:184, c:1}, .9, 1.2, "Sağ kol ileri, sol bacak geri: 2 sn"],
       [{c:.3}, .9, .1, ""],[{a2:[194,104], l:[10,112], fa:184, c:1}, .9, 1.2, "Diğer taraf: 2 sn"]]
 });
 X("eroller", {ad:"Roller (dizden)", tur:"vucut", grup:"karin", ev:true, mak:"roller", ek:"Karın roller'ı + havlu (dizlerin altı)", kas:["abs"], kas2:["lat","delt","hipf"], yuk:{bel:2,omuz:1,diz:1}, f:1.6,
   adim:HXS("roller"), hata:["Belin çukurlaşması: kısa mesafeyle başla."], dur:[ST.bel, ST.omuz], alt:["plank"]},{
-  vb:[20,66,214,114], mat:[24,228], base:{k:[78,161], l:[40,163], fa:180, hd:-6, eb:1},
-  kf:[[{h:[90,121], t:40, a:[132,156], a2:[132,156], c:.4}, 1.4, .2, "Karnı sık, öne yuvarlan"],[{h:[108,138], t:74, a:[180,156], a2:[180,156], c:1}, 1.4, .4, "Karınla geri çek"]],
+  vb:[20,66,220,114], mat:[24,232], base:{k:[78,161], l:[40,163], fa:180, hd:-6, eb:1},
+  kf:[[{h:[92,130], t:56, a:[146,158], a2:[146,158], c:.4}, 1.4, .2, "Karnı sık, öne yuvarlan"],[{h:[114,142], t:78, a:[190,158], a2:[190,158], c:1}, 1.4, .4, "Karınla geri çek"]],
   fg:(R)=>EQ.roller(va(handOf(R),[0,4]))
 });
 X("ebacakkaldir", {ad:"Sırtüstü bacak kaldırma", tur:"vucut", grup:"karin", ev:true, mak:null, ek:"Mat", kas:["abs","hipf"], kas2:["obl"], yuk:{bel:1}, f:1,
@@ -8684,7 +8922,7 @@ X("ekopek", {ad:"Aşağı bakan köpek", tur:"esneme", grup:"esneme", ev:true, m
 });
 X("ekobra", {ad:"Kobra (yoga)", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat", kas:["abs","hipf"], kas2:["chest"], yuk:{bel:2,elbilek:1}, birim:"sn", f:.5,
   adim:["Yüzüstü uzan, eller göğsünün yanında, dirsekler gövdeye yakın.","Kalça ve bacaklar yerde kalsın.","Avuçlarla hafif iterek göğsünü kaldır; omuzlar kulaktan uzak.","Belinde sıkışma olmadan durabildiğin yükseklikte kal, nefes al."], hata:["Kolları kilitleyip beli fazla bükmek."], dur:["Belde sıkışma ya da bacağa vuran ağrı olursa in."], alt:["cocukpoz"]},{
-  vb:[4,70,226,110], mat:[8,232], base:{h:[94,160], l:[12,163], l2:[12,163], fa:184, fa2:184, a:[148,164], a2:[148,164], eb:1},
+  vb:[-10,70,244,110], mat:[-4,232], base:{h:[94,160], l:[12,163], l2:[12,163], fa:184, fa2:184, a:[148,164], a2:[148,164], eb:1},
   kf:[[{t:86, hd:-4, c:.3}, 1.8, .4, "Avuçlarla it, göğsü kaldır"],[{t:58, hd:-22, c:1}, 1.8, 1.8, "Omuzlar aşağı, nefes al"]]
 });
 X("eguvercin", {ad:"Güvercin (kalça esnetme)", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat (kalçanın altına yastık koyabilirsin)", kas:["glute","hipf"], kas2:["abd"], yuk:{diz:2,kalca:1}, birim:"sn", f:.5, not:"Süre her taraf",
@@ -8694,8 +8932,8 @@ X("eguvercin", {ad:"Güvercin (kalça esnetme)", tur:"esneme", grup:"esneme", ev
 });
 X("eburgu", {ad:"Sırtüstü burgu", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat", kas:["obl","low"], kas2:["glute","chest"], yuk:{bel:1}, birim:"sn", f:.5, not:"Süre her taraf",
   adim:["Sırtüstü yat, kollarını iki yana aç (T harfi gibi).","Sağ dizini bük ve göğsüne doğru çek; sol bacağın yerde düz kalsın.","Bükük sağ dizini sol tarafa, yere doğru yavaşça bırak: belin ve kalçan döner, burgu budur.","Sağ omzun yerden kalkmasın; başını sağa çevir. Zorlamadan nefes al-ver.","Bip çalınca dizi ortadan geri getir; aynısını sol dizinle sağ tarafa yap."], hata:["Omzun yerden kalkması."], dur:["Belde keskin ağrı olursa dizleri yukarı al."], alt:["dizgogus"]},{
-  v:"f", rot:-90, rc:[120,80], vb:[10,10,220,140], noShadow:true,
-  base:{v:"f", h:[120,92], hd:0, aL:[58,46], aR:[182,46], eL:[86,44], eR:[154,44], lL:[112,174]},
+  v:"f", rot:-90, rc:[120,80], vb:[6,-10,228,166], noShadow:true,
+  base:{v:"f", h:[120,92], hd:0, aL:[72,46], aR:[168,46], eL:[92,46], eR:[148,46], lL:[112,174]},
   kf:[[{kR:[118,126], lR:[124,168], c:.3}, 2, .4, "Dizi karşı tarafa bırak"],[{kR:[92,132], lR:[116,150], c:1}, 2, 2, "Omuzlar yerde, nefes ver"]],
   bg:()=>RC(80,-6,80,186,10,"var(--sl-mat)")
 });
@@ -8706,7 +8944,7 @@ const MWP = (x, l, ly, r, ry, c) => ({h:[x,93], hd:0, lL:[l,ly], lR:[r,ry], aL:[
 const KNB = (R) => EQ.band(vlp(R.HL,R.KL,.8), vlp(R.HR,R.KR,.8), 3);
 /* v2.47 · önden oturuş (dizler öne bakar: uyluk kısa görünür) ve üstten köprü pozları, önden sandalye */
 const OTP = (kx, c) => ({h:[118,116], hd:0, t:0, kL:[108-kx,124], kR:[128+kx,124], lL:[106,163], lR:[130,163], aL:[97,114], aR:[139,114], c});
-const KAP = (kx, c) => ({h:[120,92], hd:0, aL:[101,140], aR:[139,140], kL:[110-kx,124], kR:[130+kx,124], lL:[112,129], lR:[128,129], c});
+const KAP = (kx, c) => ({h:[120,92], hd:0, aL:[102,95], aR:[138,95], kL:[110-kx,124], kR:[130+kx,124], lL:[112,129], lR:[128,129], c});
 const CHF = () => RC(94, 58, 48, 58, 4, "#C79A6A", ` stroke="#8A6340" stroke-width="1"`) + LI([92,122],[92,SG],3.2,MC.wood) + LI([144,122],[144,SG],3.2,MC.wood) + RC(88, 114, 60, 8, 2.5, "#C79A6A", ` stroke="#8A6340" stroke-width="1"`);
 X("eyengec", {ad:"Yengeç yürüyüşü", tur:"vucut", grup:"bacak", ev:true, mak:"bant", bant:true, bb:10, kisaB:true, ek:"Bant (ikiye katlı, dizlerin hemen üstü)", kas:["abd","glute"], kas2:["quad"], yuk:{kalca:1,diz:1,ayakbilek:1}, f:.8, not:"Tekrar her taraf (adım)",
   adim:["Bandı iki dizin hemen üstüne tak; ayaklar kalça genişliğinde.","Yarım çömel: sırt düz, dizler hafif dışa, ayak ucu yönünde.","Sağa küçük bir adım at, sol ayağı getir; ayaklar birleşmesin, bant hep gergin kalsın.","Hedef kadar adım sağa, sonra aynı sayıda sola = 1 set."],
@@ -8756,7 +8994,7 @@ X("edizomuz", {ad:"Dizden plankta omuza dokunma", tur:"vucut", grup:"karin", ev:
   adim:["Dizler yerde, kollar düz: dizden şınav duruşu; dizleri biraz aç.","Bir elinle karşı omzuna dokun; kalça sağa sola sallanmasın.","Elini yere koy, diğer elle dokun.","Karnı sık; yavaş ve kontrollü."],
   hata:["Kalçayı sallamak.","Hızlı yapmak."], dur:[ST.bilek, ST.omuz], alt:["deadbug","plank"]},{
   vb:[30,70,200,110], mat:[40,226], base:{k:[74,161], l:[46,143], fa:200, h:[112,141], t:62, a:[187,163], a2:[187,163]},
-  kf:[[{a:[187,163], a2:[187,163], c:.4}, .6, .3, "Dizden şınav duruşu"],[{a:[154,123], a2:[187,163], c:1}, .6, .5, "Elinle karşı omzuna dokun"],[{a:[187,163], a2:[187,163], c:.4}, .6, .3, "Elini geri koy"],[{a:[187,163], a2:[154,123], c:1}, .6, .5, "Diğer el"]]
+  kf:[[{a:[187,163], a2:[187,163], c:.4}, .6, .3, "Dizden şınav duruşu"],[{a:[158,131], e:[168,148], a2:[187,163], c:1}, .6, .5, "Elinle karşı omzuna dokun"],[{a:[187,163], a2:[187,163], c:.4}, .6, .3, "Elini geri koy"],[{a:[187,163], a2:[158,131], e2:[168,148], c:1}, .6, .5, "Diğer el"]]
 });
 
 /* v2.51 · kegel (pelvik taban). Süre ekranında int + keg: "SIK · YUKARI ÇEK" / "GEVŞET". Çizim: büyük yakın çekim (önden leğen kemiği, altta pelvik taban), sol üstte duruş */
@@ -8931,8 +9169,8 @@ X("ikolcap", {ad:"Kolları çapraz sallama", tur:"isinma", grup:"isinma", ev:tru
   adim:["Dik dur, ayaklar kalça genişliğinde, dizler hafif gevşek.","Kollarını omuz hizasında iki yana aç; göğsün açılsın.","Kolları önde çaprazla: biri üstten, biri alttan geçsin, eller karşı omzuna doğru gitsin.","Yeniden iki yana aç. Her çaprazda üstteki kol değişsin; giderek hızlan ama kontrollü kal."],
   hata:["Belden öne arkaya sallanmak: hareket kollardan gelsin.","Omuzları kulaklara kaldırmak."], dur:[ST.omuz], alt:["kolcevir"]},{
   v:"f", vb:[10,-8,220,180], base:{v:"f", h:[120,80], hd:0, lL:[110,163], lR:[130,163]},
-  kf:[[{aL:[58,38], aR:[182,38], c:.4}, .7, .15, "Kolları önde çaprazla"],[{aL:[146,46], aR:[94,42], c:1}, .7, .15, "İki yana aç, göğsü aç"],
-      [{aL:[58,38], aR:[182,38], c:.4}, .7, .15, "Çaprazla: üstteki kol değişsin"],[{aL:[146,42], aR:[94,46], c:1}, .7, .15, "Yeniden iki yana aç"]]
+  kf:[[{aL:[58,38], aR:[182,38], eL:[82,36], eR:[158,36], c:.4}, .7, .15, "Kolları önde çaprazla"],[{aL:[144,46], aR:[96,42], eL:[120,52], eR:[120,44], c:1}, .7, .15, "İki yana aç, göğsü aç"],
+      [{aL:[58,38], aR:[182,38], eL:[82,36], eR:[158,36], c:.4}, .7, .15, "Çaprazla: üstteki kol değişsin"],[{aL:[144,42], aR:[96,46], eL:[120,44], eR:[120,52], c:1}, .7, .15, "Yeniden iki yana aç"]]
 });
 X("iuzan", {ad:"Yukarı uzan, parmak ucuna kalk", tur:"isinma", grup:"isinma", ev:true, mak:null, ek:"Alet yok (gerekirse duvara dokun)", kas:["calf","delt"], kas2:["lat","abs"], yuk:{omuz:1,ayakbilek:1}, f:.4, dz:[8,8],
   adim:["Dik dur, ayaklar kalça genişliğinde, kollar yanda.","Nefes alırken kollarını önden başının üstüne kaldır, tavana uzan.","Aynı anda topuklarını kaldırıp parmak uçlarına yüksel; 2 sn uzun kal.","Nefes verirken topukları ve kolları yavaşça indir."],
@@ -8964,11 +9202,12 @@ X("iyurupl", {ad:"Elleri yürüterek plank'a", tur:"isinma", grup:"isinma", ev:t
   adim:["Dik dur. Dizlerini hafif bükerek öne eğil, ellerini ayaklarının önünde yere koy.","Ellerinle öne doğru küçük adımlar at: kalça iner, şınav duruşuna (plank) gel. Kollar zorlanırsa dizlerini yere koy.","Plankta 1 sn dur: baştan topuğa düz.","Ellerinle geri yürü, ayaklarına yaklaş; sırtını yuvarlamadan yavaşça dikleş. Bu 1 tekrar."],
   hata:["Dizleri kilitleyip beli yuvarlamak: dizler hafif bükük.","Plankta kalçayı düşürmek."], dur:[ST.bilek, ST.omuz, ST.bel], alt:["ekopek"]},{
   vb:[8,-6,232,186], mat:[16,238], base:{hd:0, l:[54,163], l2:[50,163], fa:0, fa2:0},
-  kf:[[{h:[50,80], t:2, c:.3}, 1, .15, "Dizler hafif bükük, öne eğil"],[{h:[44,82], t:140, hd:12, a:[96,163], a2:[92,163], c:.6}, .9, .15, "Eller yerde, öne yürü"],
-      [{h:[72,92], t:132, hd:8, a:[146,163], a2:[142,163], l:[54,161], l2:[50,161], fa:25, fa2:25, c:.8}, .9, .1, "Plank'a gel"],
+  kf:[[{h:[50,80], t:2, a:[56,82], a2:[52,82], c:.3}, .85, .15, "Dizler hafif bükük, öne eğil"],
+      [{h:[48,96], t:120, hd:12, a:[94,162], a2:[90,162], c:.6}, .85, .15, "Eller yerde, öne yürü"],
+      [{h:[78,104], t:112, hd:8, a:[142,163], a2:[138,163], l:[54,161], l2:[50,161], fa:25, fa2:25, c:.8}, .9, .1, "Plank'a gel"],
       [{h:[130,132], t:68, hd:0, a:[180,163], a2:[176,163], l:[54,158], l2:[50,158], fa:72, fa2:72, c:1}, .9, .9, "Plank: 1 sn düz dur"],
-      [{h:[72,92], t:132, hd:8, a:[146,163], a2:[142,163], l:[54,161], l2:[50,161], fa:25, fa2:25, c:.8}, .9, .1, "Ellerle geri yürü"],
-      [{h:[44,82], t:140, hd:12, a:[96,163], a2:[92,163], c:.6}, 1, .15, "Yavaşça dikleş"]]
+      [{h:[78,104], t:112, hd:8, a:[142,163], a2:[138,163], l:[54,161], l2:[50,161], fa:25, fa2:25, c:.8}, .9, .1, "Ellerle geri yürü"],
+      [{h:[48,96], t:120, hd:12, a:[94,162], a2:[90,162], c:.6}, .85, .15, "Yavaşça dikleş"]]
 });
 X("iyanadim", {ad:"Yana adım (zıplamadan)", tur:"isinma", grup:"isinma", ev:true, mak:null, ek:"Alet yok (2–3 m boş yer)", kas:["abd"], kas2:["glute","calf"], yuk:{kalca:1,ayakbilek:1}, birim:"sn", f:.5, dz:{sn:30},
   adim:["Dizler hafif bükük, ayaklar kalça genişliğinde; kolların göğüs önünde gevşek dursun.","Sağ ayağınla yana bir adım at, sol ayağını arkasından getir; ayaklar birbirine değmesin.","3–4 adım sağa, sonra 3–4 adım sola git.","Hiç zıplama: bir ayak hep yerde. Giderek biraz hızlan."],
@@ -8988,7 +9227,9 @@ X("isupur", {ad:"Arka bacak süpürme", tur:"isinma", grup:"isinma", ev:true, ma
   adim:["Dik dur. Bir ayağını yarım adım öne koy: topuk yerde, parmak ucu havada, diz düz ama kilitli değil.","Arkadaki dizini hafif bük, kollarını yukarı kaldır.","Kalçanı geri itip öne eğil, ellerinle yerden öndeki ayağına doğru bir süpürme yap; bacağının arkası esnesin.","Kalkarken kolları yeniden yukarı al, ayak değiştir. Sırayla devam et."],
   hata:["Belini yuvarlayarak aşağı uzanmak: sırt düz, eğilme kalçadan.","Öndeki dizi kilitlemek."], dur:[ST.bel], alt:["hamesne"]},{
   vb:[20,-34,200,206], base:{hd:0, l:[140,161], fa:-28, l2:[104,163], fa2:0},
-  kf:[[{h:[106,80], t:0, a:[128,-20], a2:[124,-18], c:.3}, 1.3, .2, "Kalçayı geri it, ellerle öne süpür"],[{h:[96,85], t:70, hd:10, a:[150,148], a2:[146,150], c:1}, 1.3, .5, "Kollar yukarı, dikleş, ayak değiştir"]]
+  kf:[[{h:[106,80], t:0, a:[124,-18], a2:[120,-16], c:.3}, 1.0, .2, "Kalçayı geri it, öne eğil"],
+      [{h:[98,86], t:42, hd:6, a:[146,96], a2:[142,98], c:.65}, .7, 0, "Ellerle öndeki ayağa doğru süpür"],
+      [{h:[94,90], t:76, hd:10, a:[144,132], a2:[140,134], c:1}, 1.2, .5, "Kollar yukarı, dikleş, ayak değiştir"]]
 });
 /* ---- 2. eklem hazırlığı: üst gün (boyun, omuz, dirsek, bilek, göğüs) ---- */
 X("iboyun", {ad:"Boyun yarım daire", tur:"isinma", grup:"isinma", ev:true, mak:null, ek:"Alet yok", kas:["trap"], kas2:[], yuk:{boyun:1}, f:.3, dz:[6,6],
@@ -9011,11 +9252,11 @@ X("idirsek", {ad:"Dirsek çevirme (eller omuzda)", tur:"isinma", grup:"isinma", 
   adim:["Dik dur, parmak uçlarını omuzlarına koy.","Dirseklerinle büyük daireler çiz: öne, yukarı, geriye, aşağı.","Yarısını öne, yarısını geriye doğru yap.","Göğsünü açık tut; omuzda sıkışma olursa daireyi küçült."],
   hata:["Belden sallanmak.","Dirsekleri kulak hizasının çok üstüne zorlamak."], dur:[ST.omuz], alt:["kolcevir"]},{
   vb:[50,-24,150,134], base:{h:[110,80], t:2, hd:0, l:[116,163], l2:[110,163]}, per:2.2,
-  gen:ph => { const th = ph * 2 * Math.PI, S = va([110,80], vm(upv(2), LN.tor)), e = va(S, [22 * Math.cos(th - Math.PI / 2 + .35), 20 * Math.sin(th - Math.PI / 2 + .35) + 4]);
-    const e2 = va(S, [20 * Math.cos(th - Math.PI / 2 + .35) - 2, 18 * Math.sin(th - Math.PI / 2 + .35) + 3]);
-    return {e:[e[0], e[1]], e2:[e2[0] + 2.6, e2[1] + 1.8], a:va(S, [5,-3]), a2:va(S, [3,-3]), c:.4 + .4 * Math.abs(Math.sin(th))}; },
+  gen:ph => { const th = ph * 2 * Math.PI, S = va([110,80], vm(upv(2), LN.tor)), e = va(S, [16 * Math.cos(th - Math.PI / 2 + .35), 14 * Math.sin(th - Math.PI / 2 + .35) + 8]);
+    const e2 = va(S, [14 * Math.cos(th - Math.PI / 2 + .35) - 2, 13 * Math.sin(th - Math.PI / 2 + .35) + 7]);
+    return {e:[e[0], e[1]], e2:[e2[0] + 2.6, e2[1] + 1.8], a:va(S, [5,-6]), a2:va(S, [3,-6]), c:.4 + .4 * Math.abs(Math.sin(th))}; },
   cue:"Dirseklerle büyük daire: öne, yukarı, geri",
-  fg:R => iArc(va(R.S, [6,2]), 31, 29, 55, -75)
+  fg:R => iArc(va(R.S, [6,6]), 26, 24, 55, -75)
 });
 X("ibilek", {ad:"Bilek çevirme ve parmak açma", tur:"isinma", grup:"isinma", ev:true, mak:null, ek:"Alet yok", kas:["fore"], kas2:[], yuk:{elbilek:1}, f:.3, dz:[10,10],
   adim:["Kollarını omuz hizasında öne uzat, ellerini yumruk yap.","Bileklerinle 10 kez içe, 10 kez dışa büyük daire çiz.","Sonra parmaklarını 10 kez sonuna kadar aç ve kapat.","Şınav ve plank yapılan günlerde bileği hazırlar."],
@@ -9035,16 +9276,16 @@ X("iigne", {ad:"Dört ayakta göğüs açma (dirsek tavana)", tur:"isinma", grup
 X("ibantomuz", {ad:"Bantla omuz geçişi", tur:"isinma", grup:"isinma", ev:true, mak:"bant", bant:true, bb:10, ek:"10'luk uzun bant", kas:["delt"], kas2:["chest","trap"], yuk:{omuz:1}, f:.5, dz:[8,8],
   adim:["Bandı iki elinle geniş tut, kolların düz ve aşağıda önünde.","Kolları düz tutarak önden başının üstüne kaldır.","Rahat geliyorsa başının arkasına doğru indir; bant hafif gergin.","Aynı yoldan geri getir. Omuz zorlanırsa ellerini daha geniş tut."],
   hata:["Dirsekleri bükmek.","Beli çukurlaştırmak: karnı hafif sık."], dur:[ST.omuz], alt:["iduvarm","kolcevir"]},{
-  v:"f", vb:[10,-34,220,206], base:{v:"f", h:[120,80], hd:0, lL:[110,163], lR:[130,163]},
-  kf:[[{aL:[74,76], aR:[166,76], c:.3}, 1.3, .2, "Kolları düz tutarak yukarı kaldır"],[{aL:[76,-18], aR:[164,-18], c:.8}, 1.1, .3, "Rahatsa başının arkasına indir"],
-      [{aL:[54,40], aR:[186,40], c:1}, 1, .6, "Aynı yoldan geri getir"],[{aL:[76,-18], aR:[164,-18], c:.8}, 1.1, .2, "Öne indir"]],
+  v:"f", vb:[10,-40,220,214], base:{v:"f", h:[120,80], hd:0, lL:[110,163], lR:[130,163]},
+  kf:[[{aL:[74,76], aR:[166,76], c:.3}, 1.3, .2, "Kolları düz tutarak yukarı kaldır"],[{aL:[78,-14], aR:[162,-14], c:.8}, 1.1, .3, "Rahatsa başının arkasına indir"],
+      [{aL:[56,40], aR:[184,40], c:1}, 1, .6, "Aynı yoldan geri getir"],[{aL:[78,-14], aR:[162,-14], c:.8}, 1.1, .2, "Öne indir"]],
   fg:R => EQ.band(handL(R), handR(R), 2.6)
 });
 X("iduvkay", {ad:"Duvarda ön kol kaydırma", tur:"isinma", grup:"isinma", ev:true, mak:null, ek:"Duvar", kas:["delt","trap"], kas2:["lat","chest"], yuk:{omuz:1}, f:.5, dz:[8,8],
   adim:["Duvara dönük dur, ön kollarını omuz genişliğinde duvara koy: dirsekler omuz hizasında, serçe parmaklar duvarda.","Ön kollarını duvara hafif bastırarak yukarı kaydır; kollar Y gibi açılsın.","Üstte omuzlarını kulaklarından uzak tut, kürek kemikleri yana açılsın.","Yavaşça başa dön. Belini çukurlaştırma."],
   hata:["Omuzları kulaklara kaldırmak.","Beli çukurlaştırıp duvara yaslanmak."], dur:[ST.omuz], alt:["iduvarm"]},{
-  vb:[50,-34,160,170], wall:EQ.wall(150), base:{h:[106,80], hd:0, l:[112,163], l2:[108,163]},
-  kf:[[{t:5, e:[135,34], a:[148,8], e2:[133,35], a2:[146,9], c:.4}, 1.3, .2, "Ön kolları duvarda yukarı kaydır"],[{t:7, e:[132,6], a:[148,-22], e2:[130,7], a2:[146,-21], c:1}, 1.3, .6, "Omuzlar aşağıda, yavaşça indir"]]
+  vb:[44,-40,172,184], wall:EQ.wall(150), base:{h:[106,80], hd:0, l:[112,163], l2:[108,163]},
+  kf:[[{t:5, e:[136,34], a:[148,8], e2:[134,35], a2:[146,9], c:.4}, 1.3, .2, "Ön kolları duvarda yukarı kaydır"],[{t:7, e:[135,10], a:[148,-16], e2:[133,11], a2:[146,-15], c:1}, 1.3, .6, "Omuzlar aşağıda, yavaşça indir"]]
 });
 X("ikureksinav", {ad:"Dizden kürek kemiği şınavı", tur:"isinma", grup:"isinma", ev:true, mak:null, ek:"Mat (dizlerin altına havlu)", kas:["delt","trap"], kas2:["chest","abs"], yuk:{elbilek:1,omuz:1}, f:.5, dz:[8,8],
   adim:["Dizden şınav duruşuna gel: eller omuzların altında, kollar düz; dizden başa düz çizgi.","Kollarını bükmeden göğsünü ellerinin arasına doğru biraz bırak: kürek kemiklerin birbirine yaklaşsın.","Yeri iterek sırtını yukarı yuvarla: kürek kemiklerin yana açılsın.","Küçük bir hareket; dirsekler hep düz."],
@@ -9119,11 +9360,11 @@ X("idizkucak", {ad:"Ayakta diz kucaklama", tur:"isinma", grup:"isinma", ev:true,
    Soğuma her gün değişsin: 1 sabit bitiriş (nefes ya da diz göğse) + 5 esneme günün kaslarına göre (sogSec). Diz koruması: diz çökülen ya da dizi
    derin büken yük yok (çocuk pozunun yerine sırtüstü ve ayakta esnemeler). Yan yatış ve sırtüstü bazı esnemeler üstten çizilir (rot). */
 const SOG_MAT = () => RC(66, -14, 108, 200, 12, "var(--sl-mat)");
-function zBoyunEl(P, c){ /* boyun yan esnetme: zBoyun + başın üstünden gelen el */
+function zBoyunEl(P, c){ /* boyun yan esnetme: zBoyun + başın üstünden gelen doğal kol ve el */
   const a = P.hd || -30, s0 = a < 0 ? 1 : -1;
-  const S0 = [120 - s0 * 70, 150], E0 = [120 - s0 * 86, 8], W0 = [120 + s0 * 24, 40], hx = 120 + s0 * 31, hy = 48;
+  const S0 = [120 - s0 * 48, 152], E0 = [120 - s0 * 78, 52], W0 = [120 + s0 * 14, 46], hx = 120 + s0 * 24, hy = 54;
   const seg = (p, q, w) => `<path d="M${zF(p)}L${zF(q)}" stroke="${ZC.ln}" stroke-width="${w + 3}" stroke-linecap="round"/><path d="M${zF(p)}L${zF(q)}" stroke="${ZC.sk}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const arm = `<g transform="translate(24 44) scale(.76)"><g transform="rotate(${(a * .95).toFixed(1)} 120 124)">${seg(S0, E0, 19)}${seg(E0, W0, 16)}<ellipse cx="${hx}" cy="${hy}" rx="11" ry="14" fill="${ZC.sk}" stroke="${ZC.ln}" stroke-width="1.4" transform="rotate(${s0 * 25} ${hx} ${hy})"/></g></g>`;
+  const arm = `<g transform="translate(24 44) scale(.76)"><g transform="rotate(${(a * .85).toFixed(1)} 120 124)">${seg(S0, E0, 18)}${seg(E0, W0, 15)}<ellipse cx="${hx}" cy="${hy}" rx="10" ry="13" fill="${ZC.sk}" stroke="${ZC.ln}" stroke-width="1.4" transform="rotate(${s0 * 25} ${hx} ${hy})"/></g></g>`;
   return zBoyun(Object.assign({}, P, {hd:a}), c).replace(/<text[\s\S]*$/, "") + arm + zTx(115, 174, "elinle hafifçe çek, omuz aşağı", "middle", 12); }
 function sogNefes(R, P){ /* karın nefesle şişer: karın üstünde yarı saydam tümsek */
   const u = Math.max(0, Math.min(1, ((P.c == null ? .5 : P.c) - .3) / .7)), M = vlp(R.S, R.H, .62), n = R.an, C = va(M, vm(n, 5 + 6 * u));
@@ -9164,24 +9405,24 @@ X("sbantham", {ad:"Sırtüstü bantlı arka bacak esnetme", tur:"esneme", grup:"
 X("sbantic", {ad:"Sırtüstü bantlı iç bacak esnetme", tur:"esneme", grup:"esneme", ev:true, mak:"bant", ek:"Uzun bant (havlu da olur)", kas:["add"], kas2:["ham"], yuk:{kalca:1,kasik:1}, birim:"sn", f:.5, not:"Süre her bacak", dz:{sn:30},
   adim:["Sırtüstü yat, bandı sağ ayağının tabanından geçir, iki ucunu sağ elinle tut.","Sağ bacağını dizi düz tutarak yukarı kaldır.","Bacağı yavaşça yana indir; bant ağırlığını taşısın, sol kalçan yerden kalkmasın.","İç bacak gerilir. Nefes al-ver; bip çalınca bacak değiştir."],
   hata:["Karşı kalçayı yerden kaldırmak.","Bacağı yere zorlamak."], dur:["Kasıkta batma olursa bacağı biraz yukarı al."], alt:["skelebek"]},{
-  v:"f", rot:-90, rc:[120,80], vb:[10,10,220,140], noShadow:true,
-  base:{v:"f", h:[120,92], hd:0, lR:[127,175], aR:[182,46], eR:[156,46]},
-  kf:[[{lL:[60,158], aL:[90,118], c:.5}, 2, .8, "Bacağı yana aç, bant taşısın"],[{lL:[50,150], aL:[86,116], c:1}, 2, 2.5, "İç bacak gerilir, nefes al"]],
+  v:"f", rot:-90, rc:[120,80], vb:[6,-10,228,176], noShadow:true,
+  base:{v:"f", h:[120,92], hd:0, lR:[127,174], aR:[164,46], eR:[148,46]},
+  kf:[[{lL:[64,158], aL:[98,96], c:.5}, 2, .8, "Bacağı yana aç, bant taşısın"],[{lL:[54,150], aL:[94,96], c:1}, 2, 2.5, "İç bacak gerilir, nefes al"]],
   bg:SOG_MAT, fg:R => EQ.band(handL(R), va(R.AL, [0,3]), 2.6)
 });
 X("sbantdis", {ad:"Sırtüstü bantlı dış bacak esnetme", tur:"esneme", grup:"esneme", ev:true, mak:"bant", ek:"Uzun bant (havlu da olur)", kas:["abd"], kas2:["glute","low"], yuk:{kalca:1,bel:1}, birim:"sn", f:.5, not:"Süre her bacak", dz:{sn:30},
   adim:["Sırtüstü yat, bandı sağ ayağının tabanından geçir, iki ucunu sol elinle tut; sağ kolun yanda yerde.","Sağ bacağını dizi düz tutarak yukarı kaldır.","Bacağı vücudunun üstünden sola doğru indir; sağ omzun yerden kalkmasın.","Kalçanın ve bacağın dış yanı gerilir. Nefes al-ver; bip çalınca bacak değiştir."],
   hata:["Omzu yerden kaldırmak.","Dizi bükmek."], dur:[ST.bel], alt:["sdortfig"]},{
-  v:"f", rot:-90, rc:[120,80], vb:[10,10,220,140], noShadow:true,
-  base:{v:"f", h:[120,92], hd:0, lL:[113,175], aR:[182,46], eR:[156,46]},
-  kf:[[{lR:[86,164], aL:[96,124], c:.5}, 2, .8, "Bacağı karşıya indir, omuz yerde"],[{lR:[76,158], aL:[92,122], c:1}, 2, 2.5, "Dış yan gerilir, nefes al"]],
+  v:"f", rot:-90, rc:[120,80], vb:[6,-10,228,176], noShadow:true,
+  base:{v:"f", h:[120,92], hd:0, lL:[113,174], aR:[164,46], eR:[148,46]},
+  kf:[[{lR:[86,164], aL:[98,98], c:.5}, 2, .8, "Bacağı karşıya indir, omuz yerde"],[{lR:[76,158], aL:[94,96], c:1}, 2, 2.5, "Dış yan gerilir, nefes al"]],
   bg:SOG_MAT, fg:R => EQ.band(handL(R), va(R.AR, [0,3]), 2.6)
 });
 X("syanquad", {ad:"Yan yatarak ön bacak esnetme", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat (ayağa yetişemezsen havlu)", kas:["quad"], kas2:["hipf"], yuk:{diz:1}, birim:"sn", f:.5, not:"Süre her bacak", dz:{sn:30},
   adim:["Sol yanına yat, başını sol koluna koy; dizlerin üst üste.","Üstteki ayağının bileğini eliyle tut, topuğu kalçana getir.","Dizlerini yan yana tut, kalçanı hafifçe öne it: uyluğunun önü gerilir.","Belini çukurlaştırma. Bip çalınca öbür yanına dön."],
   hata:["Dizin öne kaçması: dizler yan yana.","Belin çukurlaşması."], dur:["Dizin önünde batma olursa havluyla tut, topuğu daha az çek."], alt:["quadesne"]},{
-  rot:-90, rc:[110,80], vb:[16,16,210,124], noShadow:true,
-  base:{hd:0, l2:[113,163], fa2:0, a2:[116,-20]},
+  rot:-90, rc:[110,80], vb:[10,4,220,148], noShadow:true,
+  base:{hd:0, l2:[113,163], fa2:0, a2:[114,4], e2:[104,22]},
   kf:[[{h:[110,79], t:2, k:[102,121], l:[88,90], fa:-140, a:[90,88], c:.5}, 1.8, .8, "Topuğu kalçana çek, dizler yan yana"],[{h:[113,80], t:0, k:[98,120], l:[90,81], fa:-135, a:[90,80], c:1}, 1.8, 2.5, "Kalçayı hafif öne it, nefes al"]],
   bg:() => RC(70, -40, 86, 216, 12, "var(--sl-mat)")
 });
@@ -9207,13 +9448,13 @@ X("sayakdort", {ad:"Ayakta dört figürü (kalça arkası)", tur:"esneme", grup:
 X("sayakkal", {ad:"Ayakta kalça önü esnetme", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Duvar (tutunmak için)", kas:["hipf"], kas2:["quad"], yuk:{kalca:1,ayakbilek:1}, birim:"sn", f:.5, not:"Süre her bacak", dz:{sn:30},
   adim:["Duvarın yanında, bir elinle tutunarak dur. Sağ ayağını büyük bir adım geri at; iki ayak da öne baksın.","Arka dizini düz tut, topuk biraz kalkabilir; öndeki diz hafif bükük.","Kalçanı sıkıp hafifçe öne it, gövden dik: sağ kalçanın önü gerilir.","Diz yere değmez, çömelme yok. Bip çalınca bacak değiştir."],
   hata:["Belden geriye yaslanmak: kalça öne gitsin, bel değil.","Öndeki dizi derin bükmek."], dur:[ST.bel], alt:["kalcaesne","quadesne"]},{
-  vb:[30,-4,190,184], wall:EQ.wall(184), base:{hd:0, l:[146,163], fa:0, l2:[74,162], fa2:18, a:[182,66], a2:[180,68]},
-  kf:[[{h:[108,82], t:2, c:.5}, 1.6, .8, "Kalçayı sık, hafifçe öne it"],[{h:[116,85], t:-5, c:1}, 1.6, 2.5, "Arka diz düz, kalça önü gerilir"]]
+  vb:[30,-4,190,184], wall:EQ.wall(170), base:{hd:0, l:[146,163], fa:0, l2:[78,162], fa2:18, a:[166,64], a2:[164,66]},
+  kf:[[{h:[114,82], t:2, c:.5}, 1.6, .8, "Kalçayı sık, hafifçe öne it"],[{h:[122,85], t:-4, c:1}, 1.6, 2.5, "Arka diz düz, kalça önü gerilir"]]
 });
 X("ssfenks", {ad:"Sfenks (dirseklerde göğüs açma)", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat", kas:["abs"], kas2:["hipf","chest"], yuk:{bel:1}, birim:"sn", f:.4, dz:{sn:40},
   adim:["Yüzüstü yat, dirseklerini omuzlarının altına, ön kollarını öne koy.","Ön kollarınla yeri hafifçe iterek göğsünü kaldır; kalçan yerde kalsın.","Omuzlarını kulaklarından uzaklaştır, boynun uzun; bakış ileri ve hafif aşağı.","Kobradan yumuşak: bel sıkışırsa dirseklerini biraz öne kaydır. Nefes al-ver."],
   hata:["Omuzları kulaklara gömmek.","Başı geriye atmak."], dur:[ST.bel], alt:["ekobra"]},{
-  vb:[4,80,226,100], mat:[8,232], base:{h:[94,159], l:[12,163], l2:[12,163], fa:184, fa2:184},
+  vb:[-10,80,244,100], mat:[-4,232], base:{h:[94,159], l:[12,163], l2:[12,163], fa:184, fa2:184},
   kf:[[{t:76, hd:-4, e:[140,161], e2:[137,160], a:[170,162], a2:[167,161], c:.4}, 1.8, .6, "Dirsekler omzun altında, göğsü kaldır"],[{t:68, hd:-12, e:[143,161], e2:[140,160], a:[173,162], a2:[170,161], c:1}, 1.8, 2.5, "Omuzlar aşağı, nefes al"]]
 });
 X("smutlubebek", {ad:"Mutlu bebek", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat", kas:["add","low"], kas2:["glute","ham"], yuk:{kalca:1,diz:1}, birim:"sn", f:.4, dz:{sn:40},
@@ -9225,7 +9466,7 @@ X("smutlubebek", {ad:"Mutlu bebek", tur:"esneme", grup:"esneme", ev:true, mak:nu
 X("sduvbacak", {ad:"Bacaklar duvarda", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Duvar, mat", kas:["ham"], kas2:["low","calf"], yuk:{}, birim:"sn", f:.3, dz:{sn:60},
   adim:["Yanın duvara bakacak şekilde otur, sonra sırtüstü uzanırken bacaklarını duvara kaldır.","Kalçan duvara yakın olsun; arka bacakta gerilme fazlaysa biraz uzaklaş.","Kollarını yanlara bırak, gözlerini kapat.","Derin ve yavaş nefes al: bacaklar dinlenir, yorgunluk akar."],
   hata:["Belini zorlamak: kalçayı biraz uzaklaştır."], dur:["Bacaklarda uyuşma olursa dizlerini bük ya da in."], alt:["dizgogus"]},{
-  vb:[28,40,200,140], mat:[32,166], wall:EQ.wall(166), base:{h:[146,157], t:-90, hd:0, a:[100,164], a2:[98,164]},
+  vb:[18,40,208,144], mat:[24,166], wall:EQ.wall(166), base:{h:[146,157], t:-90, hd:0, a:[100,164], a2:[98,164]},
   kf:[[{l:[156,76], l2:[154,76], fa:180, fa2:180, c:.4}, 3, 1, "Kalça duvara yakın, bacaklar duvarda"],[{l:[157,75], l2:[155,75], fa:184, fa2:184, c:.7}, 3, 3, "Gevşe, derin nefes al"]]
 });
 X("skenetgogus", {ad:"Arkada eller kenetli göğüs açma", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Alet yok", kas:["chest","delt"], kas2:["bi"], yuk:{omuz:1}, birim:"sn", f:.4, dz:{sn:30},
@@ -9250,7 +9491,9 @@ X("svotur", {ad:"V oturuşta yana uzanma", tur:"esneme", grup:"esneme", ev:true,
   adim:["Yere otur, bacaklarını rahat açabildiğin kadar iki yana aç; dizler tavana baksın.","Sağ elini sol bacağının içinde yere koy.","Sol kolunu başının üstünden sola, sol ayağına doğru uzat; gövdeni yana eğ.","Sırtın yuvarlanmasın. Nefes al-ver; bip çalınca öbür yana."],
   hata:["Dizleri içe döndürmek.","Belden öne çökmek."], dur:["Dizin arkasında ya da kasıkta batma olursa bacakları daha az aç."], alt:["skelebek","hamesne"]},{
   v:"f", vb:[6,40,228,140], base:{v:"f", h:[120,152], hd:0, lL:[32,161], lR:[208,161], kL:[74,154], kR:[166,154]},
-  kf:[[{t:0, aL:[96,150], aR:[144,150], c:.4}, 1.6, .5, "Kolu kaldır, öbür ayağa doğru eğil"],[{t:-26, hd:-6, aL:[82,153], aR:[80,57], c:1}, 1.8, 2.5, "Yanın ve iç bacak gerilir"]]
+  kf:[[{t:0, aL:[96,150], aR:[144,150], eR:[152,126], c:.4}, 1.0, .4, "Kolu yandan yukarı kaldır"],
+      [{t:-12, hd:-3, aL:[88,152], aR:[166,80], eR:[158,92], c:.7}, .9, .05, "Öbür ayağa doğru yana eğil"],
+      [{t:-26, hd:-6, aL:[82,153], aR:[84,58], eR:[112,68], c:1}, 1.5, 2.5, "Yanın ve iç bacak gerilir"]]
 });
 X("scaprazyan", {ad:"Ayakta çapraz bacak yan esnetme", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Alet yok (gerekirse duvara dokun)", kas:["abd"], kas2:["obl"], yuk:{kalca:1,ayakbilek:1}, birim:"sn", f:.4, not:"Süre her taraf", dz:{sn:30},
   adim:["Dik dur. Sağ bacağını sol bacağının arkasından sola doğru çaprazla.","Kollarını başının üstüne kaldır.","Kalçanı sağa it, gövdeni sola eğ: sağ kalçanın ve bacağının dış yanı gerilir.","Dengen kaçarsa bir elinle duvara dokun. Bip çalınca öbür yana."],
@@ -9268,13 +9511,14 @@ X("ssandalyedon", {ad:"Sandalyede gövde döndürme", tur:"esneme", grup:"esneme
   adim:["Sandalyenin önüne dik otur, ayakların yerde, dizler kalça genişliğinde.","Sağ elini sol dizinin dışına, sol elini sandalyenin arkasına koy.","Nefes alırken boyun uza, verirken gövdeni ve başını sola döndür; kalçan öne baksın.","Zorlamadan dur, nefes al-ver. Bip çalınca öbür yana."],
   hata:["Kalçayı da çevirmek.","Sırtı yuvarlamak."], dur:[ST.bel], alt:["igovde"]},{
   v:"f", vb:[30,-20,180,200], base:Object.assign({v:"f"}, OTP(0,.4)),
-  kf:[[Object.assign({}, OTP(0,.4), {aL:[104,112], aR:[136,112]}), 1.6, .5, "Sola dön: sağ el sol dize"],[Object.assign({}, OTP(0,1), {aL:[134,118], aR:[160,94], eR:[164,74], hd:8}), 1.6, 2.5, "Göğüs döner, kalça sabit"]],
+  kf:[[Object.assign({}, OTP(0,.4), {aL:[104,112], aR:[136,112], eL:[92,94], eR:[148,94]}), 1.6, .5, "Sola dön: sağ el sol dize"],
+      [Object.assign({}, OTP(0,1), {aL:[134,118], aR:[146,112], eL:[112,96], eR:[152,92], hd:8}), 1.6, 2.5, "Göğüs döner, kalça sabit"]],
   bg:CHF, fg:(R, P) => (P.hd || 0) > 2 ? iArc([120,-10], 26, 7, 200, 340) : ""
 });
 X("sboyuzan", {ad:"Sırtüstü boydan uzanma", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Mat", kas:["lat","abs"], kas2:["delt"], yuk:{omuz:1}, birim:"sn", f:.3, dz:{sn:30},
   adim:["Sırtüstü yat, bacaklarını uzat.","Kollarını başının üstünden yere uzat.","Parmak uçlarınla bir yana, topuklarınla öbür yana uzan: bütün vücudun uzasın.","Nefes alırken uzan, verirken gevşe. Belin aşırı kalkarsa dizlerini bük."],
   hata:["Beli çukurlaştırmak."], dur:[ST.omuz], alt:["elatesne"]},{
-  vb:[6,96,228,84], mat:[10,234], base:{h:[132,157], t:-90, hd:0, fa:-70, fa2:-70},
+  vb:[4,96,238,84], mat:[8,236], base:{h:[132,157], t:-90, hd:0, fa:-70, fa2:-70},
   kf:[[{a:[30,158], a2:[32,159], l:[212,160], l2:[210,160], c:.4}, 2, .5, "Kollar ve bacaklar iki yana uzasın"],[{a:[26,159], a2:[28,160], l:[215,160], l2:[213,160], fa:-58, fa2:-58, c:1}, 2, 2.5, "Boydan uza, nefes al"]]
 });
 X("ssarkma", {ad:"Ayakta öne sarkma (dizler bükük)", tur:"esneme", grup:"esneme", ev:true, mak:null, ek:"Alet yok", kas:["ham","low"], kas2:["calf"], yuk:{bel:1,arkabacak:1}, birim:"sn", f:.4, dz:{sn:30},
@@ -9309,7 +9553,12 @@ X("eduvsinav", {ad:"Duvarda şınav", tur:"vucut", grup:"itme", ev:true, mak:nul
   hata:["Kalçayı geride bırakmak: vücut düz.","Başı öne uzatmak."], dur:[ST.omuz, ST.bilek], alt:["eegimsinav","edizsinav"]},{hk:"duvarsinav"});
 X("eegimsinav", {ad:"Sedirde eğimli şınav", tur:"vucut", grup:"itme", ev:true, mak:"sedir", ek:"Sedir, kanepe ya da sağlam bir masa kenarı", kas:["chest","tri"], kas2:["delt","abs"], yuk:{elbilek:1,omuz:2,dirsek:1}, f:1.1,
   adim:["Ellerini sedirin kenarına, omuz genişliğinden biraz açık koy; ayakların geride, vücudun düz.","Karnını sık, kalçan düşmesin.","2 saniyede göğsünü sedirin kenarına yaklaştır.","Sedirden iterek kalk. Dizden şınavdan kolay, duvarda şınavdan zordur."],
-  hata:["Kalçanın sarkması.","Dirsekleri yana açmak: 45° geride kalsın."], dur:[ST.omuz, ST.bilek, "Sedir kayıyorsa duvara daya."], alt:["eduvsinav","edizsinav"]},{hk:"elevsinav"});
+  hata:["Kalçanın sarkması.","Dirsekleri yana açmak: 45° geride kalsın."], dur:[ST.omuz, ST.bilek, "Sedir kayıyorsa duvara daya."], alt:["eduvsinav","edizsinav"]},{
+  /* v2.84 · doğru eğimli şınav: eller sedir kenarında yüksekte, ayaklar yerde geride */
+  vb:[24,42,208,138], base:{l:[50,162], l2:[48,162], fa:56, fa2:56, a:[158,122], a2:[156,122]},
+  kf:[[{h:[106,110], t:48, hd:-6, c:.3}, 1.8, .3, "2 saniyede göğsünü sedire yaklaştır"],[{h:[116,124], t:60, hd:-8, c:1}, 1.0, .3, "Sedirden iterek kalk"]],
+  bg:() => EQ.sofa(152, 224, 124)
+});
 X("egogpres", {ad:"Bantlı göğüs presi (kapı aparatıyla)", tur:"vucut", grup:"itme", ev:true, mak:"kapi", bant:true, bb:10, ek:"Kapı sabitleme aparatı + bant (göğüs hizasına)", kas:["chest"], kas2:["tri","delt"], yuk:{omuz:1,dirsek:1}, f:1, ana:true,
   adim:["Aparatı kapının menteşe tarafına, göğüs hizasında tak; kapı senden uzağa açılmalı, kapat ve kilitle.","Kapıya sırtını dön, bandın uçlarını iki elinle tut; bir ayak önde, bant gerilene kadar öne yürü.","Eller göğsünün yanında, dirsekler biraz geride: bandı dümdüz öne it, kollar uzasın.","1 sn tut, kontrollü geri bırak. Gövden öne düşmesin, karın sıkı."],
   hata:["Belden öne eğilerek itmek.","Omuzları kulaklara kaldırmak."], dur:[ST.omuz, DOOR_DUR], alt:["eegimsinav","edizsinav"]},{
@@ -9363,7 +9612,15 @@ X("eyuzucu", {ad:"Yüzüstü yüzücü", tur:"vucut", grup:"cekme", ev:true, mak
   hata:["Başı geriye kırmak.","Hızlı ve sert vurmak."], dur:[ST.bel], alt:["esuperman","ebirddog"]},{hk:"yuzme"});
 X("ekarmel", {ad:"Yüzüstü kar meleği", tur:"vucut", grup:"cekme", ev:true, mak:null, ek:"Mat", kas:["trap"], kas2:["delt","low"], yuk:{omuz:1}, f:.6,
   adim:["Yüzüstü yat, kolların kalçanın yanında, avuçlar yere baksın.","Kollarını yerden hafifçe kaldır.","Kolları yerden kaldırılmış hâlde yanlardan başının önüne doğru yay çizerek getir.","Aynı yoldan geri götür. Yavaş ve kontrollü."],
-  hata:["Başı kaldırmak.","Kolları yere sürtmek."], dur:[ST.omuz], alt:["eyuzytw"]},{hk:"karmelegi"});
+  hata:["Başı kaldırmak.","Kolları yere sürtmek."], dur:[ST.omuz], alt:["eyuzytw"]},{
+  /* v2.84 · üstten görünüş: kolların kar meleği gibi yanlardan baş üstüne yay çizdiği net görünür */
+  v:"f", rot:-90, rc:[120,80], vb:[6,-14,228,184], noShadow:true,
+  base:{v:"f", h:[120,92], hd:0, lL:[112,174], lR:[128,174]},
+  kf:[[{aL:[96,94], aR:[144,94], eL:[98,68], eR:[142,68], c:.3}, 1.1, .2, "Kolları yanlardan yukarı yay çiz"],
+      [{aL:[62,46], aR:[178,46], eL:[86,44], eR:[154,44], c:.75}, 1.0, .1, "Başının önüne getir, kürekleri sık"],
+      [{aL:[104,-6], aR:[136,-6], eL:[98,18], eR:[142,18], c:1}, 1.2, .6, "Aynı yoldan kalçaya geri götür"]],
+  bg:SOG_MAT
+});
 X("etersac", {ad:"Eğilerek bantlı ters kol açma", tur:"vucut", grup:"cekme", ev:true, mak:"bant", bant:true, bb:10, ek:"10'luk bant (ayakların altından)", kas:["delt","trap"], kas2:["lat"], yuk:{bel:1,omuz:1}, f:.7,
   adim:["Bandın ortasına iki ayakla bas, uçlarını çaprazlayarak tut.","Dizler hafif bükük, sırt düz öne eğil; kollar aşağı sarkık, dirsekler hafif bükük.","Kollarını yanlara omuz hizasına kadar aç; omzun arka kısmı ve kürek kemiklerinin arası çalışır.","Yavaşça indir. Belin düz kalsın."],
   hata:["Sırtı yuvarlamak.","Gövdeyi kaldırarak açmak."], dur:[ST.bel, ST.omuz], alt:["efacepull","ebantac"]},{hk:"tersucus"});
@@ -9461,9 +9718,9 @@ X("ekoltukac", {ad:"Koltuk kenarında sırt ve göğüs açma (postür)", tur:"v
   adim:["Koltuk ya da sedirin önünde ayakta dur (dizine yük binmez; istersen diz altına yastık koyarak da yapabilirsin).","İki elini ya da dirseklerini koltuğun oturma yerine/sırtlığına koy, bir adım geri çekil.","Kalçanı geriye iterek göğsünü yere doğru yumuşakça bırak; sırtın düzleşsin, koltuk altların ve göğsün açılsın.","Süre boyunca yavaş burun nefesi al, her nefes verişte sırtını biraz daha aç. Kamburluk ve öne düşük omuzları açar."],
   hata:["Beli aşırı çukurlaştırmak: karın hafif sıkı olsun.","Omuzları kulaklara sıkıştırmak."],
   dur:[ST.omuz, "Omuz önünde sıkışma olursa kolları biraz daha geniş tut ya da daha az eğil."], alt:["elatesne","gogusesne"]},{
-  vb:[18,22,218,158], base:{l:[62,163], l2:[66,163], fa:0, fa2:0},
-  kf:[[{h:[70,92], t:48, hd:-8, a:[158,124], a2:[156,124], c:.3}, 1.5, .4, "Dirsekler koltukta, kalçayı geri it"],[{h:[68,94], t:82, hd:-6, a:[164,126], a2:[162,126], c:1}, 2.0, 1.1, "Göğsü yumuşakça bırak, nefes ver"]],
-  bg:() => EQ.sofa(150, 224, 124)
+  vb:[18,22,218,158], base:{l:[72,163], l2:[76,163], fa:0, fa2:0},
+  kf:[[{h:[84,96], t:56, hd:-6, a:[152,123], a2:[150,123], c:.3}, 1.5, .4, "Dirsekler koltukta, kalçayı geri it"],[{h:[78,96], t:82, hd:-4, a:[158,124], a2:[156,124], c:1}, 2.0, 1.1, "Göğsü yumuşakça bırak, nefes ver"]],
+  bg:() => EQ.sofa(144, 224, 124)
 });
 X("esanddurus", {ad:"Sandalyede kürek sıkma ve çene geriye (duruş)", tur:"vucut", grup:"cekme", ev:true, mak:null, ek:"Sandalye ya da koltuk", kas:["trap","delt"], kas2:["low"], yuk:{}, f:.6,
   adim:["Sandalyeye yaslanmadan dik otur; ayaklar yere tam bassın, karın hafif sıkı.","Çeneni hafifçe geriye çek (başın tavana uzasın, öne eğilme).","Dirseklerini yanlara W harfi gibi büküp kürek kemiklerini arkada birbirine sık ve aşağı bastır.","3 saniye tut, omuzların kulaklarından uzak kalsın; yavaşça gevşe. Masa başı kamburluğu ve yamuk duruşu doğrudan düzeltir."],
@@ -9497,11 +9754,11 @@ X("eicecek", {ad:"Ayakta bantlı içe çekme (iç bacak)", tur:"vucut", grup:"ba
   adim:["Aparatı kapının alt kenarına tak; bandı kapıya yakın ayağının bileğine geçir, kapıya yan dur.","Bir adım uzaklaş, bant gerilsin; gerekirse duvara tutun.","Bantlı bacağı vücudunun önünden öbür ayağına doğru içe çek.","Yavaşça geri bırak. Gövde yana eğilmesin."],
   hata:["Gövdeyi yana yatırmak.","Hızlı bırakmak."], dur:["Kasıkta batma olursa daha az çek.", DOOR_DUR], alt:["eyanic","ekopruyas"]},{hk:"bantadd"});
 /* yan yatış iç bacak pozu (ön görünüş koordinatları, çizimde −90° döner): u 0 alttaki bacak yerde → 1 kalkık; üstteki bacak bükük, ayağı alttaki dizin önünde */
-const YIP = (u, c) => ({h:[120,70], t:8, hd:0, aL:[104,-20], aR:[94,45], kL:[106 + 6*u, 116], lL:[103 + 12*u, 160], kR:[136,98], lR:[100,113], u, c});
+const YIP = (u, c) => ({h:[120,70], t:6, hd:0, eL:[98,28], aL:[112,12], eR:[124,56], aR:[108,68], kL:[106 + 6*u, 114], lL:[103 + 12*u, 156], kR:[134,98], lR:[102,114], u, c});
 X("eyanic", {ad:"Yan yatarak iç bacak kaldırma", tur:"vucut", grup:"bacak", ev:true, mak:null, ek:"Mat", kas:["add"], kas2:["hipf"], yuk:{kalca:1,kasik:1}, f:.6, not:"Tekrar her bacak",
   adim:["Yan yat, başını alttaki koluna koy; omuzların ve kalçaların üst üste.","Üstteki bacağını bük, ayağını alttaki dizinin önüne yere bas.","Alttaki bacağını dizini bükmeden, ayak ucu öne bakarak yerden birkaç cm kaldır.","1 sn tut, yavaşça indir. Taraf bitince öbür yana dön."],
   hata:["Bacağı savurmak.","Gövdeyi geriye devirmek."], dur:["Kasıkta batma olursa daha az kaldır."], alt:["eicecek","ekopruyas"]},{
-  v:"f", rot:-90, rc:[120,70], vb:[12,4,214,114], noShadow:true, base:Object.assign({v:"f"}, YIP(0,.3)),
+  v:"f", rot:-90, rc:[120,70], vb:[12,-4,218,136], noShadow:true, base:Object.assign({v:"f"}, YIP(0,.3)),
   kf:[[YIP(0,.3), .9, .3, "Alttaki bacağı düz kaldır"],[YIP(1,1), 1.2, .9, "1 sn tut, yavaşça indir"]],
   bg:() => RC(80,-36,30,206,4,"var(--sl-mat)")
 });
@@ -9518,7 +9775,16 @@ XL("egenisbaldir", "ebaldir", {ad:"Geniş duruşta baldır kaldırma", kas:["cal
   hata:["Bileğin dışa yatması.","Hızlı inmek."], dur:[ST.ayak, "Aşilde batma olursa dur."], alt:["ebaldir"]});
 X("ehavlutop", {ad:"Havluyla ayak parmağı toplama", tur:"vucut", grup:"bacak", ev:true, mak:null, ek:"Sandalye + havlu (çıplak ayak)", kas:["ayak"], kas2:[], yuk:{}, f:.4, not:"Tekrar her ayak",
   adim:["Sandalyeye otur, havluyu önüne yere ser, çıplak ayağını üstüne koy.","Topuk yerde kalsın; ayak parmaklarınla havluyu kendine doğru büzerek topla.","Havlu bitince düzelt, öbür ayak.","Ayak kemerini taşıyan küçük kasları çalıştırır."],
-  hata:["Topuğu kaldırmak.","Bileği çevirmek."], dur:["Ayak tabanında kramp olursa bırak, ovala."], alt:["ekisaayak"]},{hk:"havlutopla"});
+  hata:["Topuğu kaldırmak.","Bileği çevirmek."], dur:["Ayak tabanında kramp olursa bırak, ovala."], alt:["ekisaayak"]},{
+  /* v2.84 · havlu ve kıvrılan ayak parmakları açıkça görünür */
+  vb:[40,24,174,156], base:{h:[90,122], t:-4, hd:2, a:[130,118], a2:[128,118], l2:[126,163], fa2:0},
+  kf:[[{l:[138,163], fa:0, tw:0, c:.3}, .8, .2, "Topuk yerde, parmaklarla havluyu kavra"],
+      [{l:[136,162], fa:-14, tw:1, c:1}, 1.0, .4, "Havluyu kendine doğru büzerek topla"]],
+  bg:(R, P) => { const u = P.tw || 0, x1 = 192 - 14 * u;
+    return EQ.chair(62,104,128)
+      + `<path d="M132 167Q${(152 - 5*u).toFixed(1)} ${(167 - 7*u).toFixed(1)} ${(164 - 8*u).toFixed(1)} 167Q${(176 - 10*u).toFixed(1)} ${(167 - 6*u).toFixed(1)} ${x1.toFixed(1)} 167L${x1.toFixed(1)} 171L132 171Z" fill="#F3D27A" stroke="#B8902E" stroke-width="1.2"/>`; },
+  fg:(R, P) => iLine([184, 155], [156, 155])
+});
 X("eayaksaat", {ad:"Tek ayakta saat (yön dokunuşu)", tur:"vucut", grup:"bacak", ev:true, mak:null, ek:"Alet yok (gerekirse duvara dokun)", kas:["abd","calf"], kas2:["glute"], yuk:{ayakbilek:1,diz:1,kalca:1}, f:.8, not:"Tekrar her ayak",
   adim:["Tek ayak üstünde dur, duran dizin hafif bükük.","Öbür ayağının ucuyla öne, yana ve arkaya hafifçe yere dokun: saatin 12, 3 ve 6'sı gibi.","Duran dizin içe kaçmasın, kalçan düz kalsın.","Üç dokunuş 1 tekrar. Dengen kaçarsa duvara dokun."],
   hata:["Duran dizin içe çökmesi.","Dokunan ayağa ağırlık vermek."], dur:[ST.ayak, ST.diz], alt:["denge","etahta"]},{hk:"ayaksaat"});
@@ -9549,7 +9815,8 @@ X("eyukyumruk", {ad:"Yukarı yumruk", tur:"vucut", grup:"kardiyo", ev:true, mak:
   adim:["Ayaklar omuz genişliğinde, dizler hafif bükük; yumruklar çenenin önünde.","Bir kolunu başının üstüne doğru yumruk atar gibi uzat, geri getir.","Öbür kolla devam et; sırayla, tempolu.","HIZLI'da tempolu, YAVAŞ'ta sakin. Dirseği sertçe kilitleme."],
   hata:["Dirseği kilitlemek.","Beli çukurlaştırmak."], dur:[ST.omuz, "Göğüste baskı, baş dönmesi olursa dur."], alt:["egolge"]},{
   v:"f", vb:[20,-34,200,206], base:{v:"f", hd:0, lL:[106,163], lR:[134,163]},
-  kf:[[{h:[120,81], aL:[106,-22], aR:[132,30], eR:[150,50], c:1}, .3, .05, "Sağ yumruk yukarı"],[{h:[120,82], aR:[134,-22], aL:[108,30], eL:[90,50], c:1}, .3, .05, "Sol yumruk yukarı"]]
+  kf:[[{h:[120,81], aL:[106,-22], eL:[102,4], aR:[132,32], eR:[148,56], c:1}, .32, .05, "Sağ yumruk yukarı"],
+      [{h:[120,82], aR:[134,-22], eR:[138,4], aL:[108,32], eL:[92,56], c:1}, .32, .05, "Sol yumruk yukarı"]]
 });
 X("eegimdagci", {ad:"Eğimli yavaş dağcı (eller sedirde)", tur:"vucut", grup:"kardiyo", ev:true, mak:"sedir", ek:"Sedir, kanepe ya da sağlam masa kenarı", kas:["abs","hipf"], kas2:["delt"], yuk:{elbilek:1,omuz:1,diz:1}, birim:"dk", f:3,
   adim:["Ellerini sedirin kenarına koy, ayakların geride: eğimli plank.","Bir dizini göğsüne doğru çek, geri götür; öbür dizle devam et.","Kalçan yukarı kalkmasın, sırt düz.","HIZLI'da tempolu, YAVAŞ'ta sakin; zıplama yok, ayak yere değer."],
@@ -11078,7 +11345,11 @@ function yemekHTML(open){
 /* ---------- sesli koç ---------- */
 let trVoice = null, spkSeq = 0, curUtt = null, spkUnl = false, sesDiagShow = false, sesTestWav = null, sesTestMode = "", sesTestErr = "", sesTestTimer = null;
 const spkBadV = new Set(), uttKeep = [];
-let spkDiag = { ok:null, err:"", voice:"", voices:0, at:0 };
+let spkDiag = { ok:null, err:"", voice:"", voices:0, at:0 }, spkWaitT = 0;
+function stopSpeak(){
+  clearTimeout(spkWaitT); spkWaitT = 0; spkSeq++;
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+}
 function voicePick(){
   try{
     if(!window.speechSynthesis) return;
@@ -11104,6 +11375,7 @@ function speak(t, cut, opts){
   try{
     SFX.setSession();
     if(!trVoice) voicePick();
+    clearTimeout(spkWaitT); spkWaitT = 0;
     const seq = ++spkSeq;
     const fire = (useVoice, retried) => {
       if(seq !== spkSeq) return;
@@ -11145,14 +11417,21 @@ function speak(t, cut, opts){
         if(o.onDiag) o.onDiag();
       }
     };
-    const speaking = !!speechSynthesis.speaking;
-    if(cut && speaking && !o.user && spkUnl){
-      speechSynthesis.cancel();
-      setTimeout(() => fire(true, false), 60);
-    } else {
-      if(cut && speaking && o.user) speechSynthesis.cancel();
+    const busySpk = !!(speechSynthesis.speaking || speechSynthesis.pending);
+    const sfxWait = o.delay != null ? o.delay : (o.afterSfx !== false ? Math.min(540, SFX.busyMs()) : 0);
+    /* İlk soğuk kullanıcı dokunuşunda (henüz kilit açılmamışsa ve konuşma yoksa) senkron konuş ki iOS izin versin;
+       diğer tüm durumlarda zil/bip bitişini ve cancel() sonrası 110ms soğuma süresini bekle ki ilk kelime kesilmesin */
+    if(o.user && !spkUnl && !busySpk && !o.delay){
       fire(true, false);
+      return;
     }
+    let waitMs = sfxWait;
+    if(cut && busySpk){
+      speechSynthesis.cancel();
+      waitMs = Math.max(waitMs, 115);
+    }
+    if(waitMs > 0) spkWaitT = setTimeout(() => { spkWaitT = 0; fire(true, false); }, waitMs);
+    else fire(true, false);
   }catch(e){}
 }
 function sesDiagHTML(){
@@ -11177,7 +11456,7 @@ function runSesTest(){
   aud("chime", (ok, md) => { sesTestWav = ok; sesTestMode = md || ""; sesTestErr = ok ? "" : String(md || ""); updateSesDiag(); });
   speak("Sesli koç hazır, bip ve konuşma çalışıyor.", true, {user:true, onDiag:updateSesDiag});
   clearTimeout(sesTestTimer);
-  sesTestTimer = setTimeout(() => { if(sesDiagShow && spkDiag.ok === null){ spkDiag.ok = false; spkDiag.err = "timeout"; updateSesDiag(); } }, 1800);
+  sesTestTimer = setTimeout(() => { if(sesDiagShow && spkDiag.ok === null){ spkDiag.ok = false; spkDiag.err = "timeout"; updateSesDiag(); } }, 2400);
   updateSesDiag();
   pill("saved", "Ses denendi 🔊");
 }
@@ -11417,10 +11696,10 @@ function evSetHTML(open){
     ${gSetHTML()}<button type="button" class="link slStyMore" data-sl="styall">${styAll ? "Diğer stilleri gizle" : `Saklı ${Object.keys(STYLES).length - 1} stili göster`}</button>
     <div class="label">Yazı boyutu (uzaktan okuma)</div><div class="slChips">${[[0,"Normal"],[1,"Büyük"],[2,"Çok büyük"]].map(([v, ad]) => `<button type="button" class="chip sm" data-sl="fz" data-v="${v}" aria-pressed="${fzGet() === v}">${ad}</button>`).join("")}</div>
     <p class="slMuted sm">Telefonu yere ya da uzağa koyup hareket yaparken yazıları büyütür; antrenman ekranındaki <b>A+</b> düğmesinden de değiştirebilirsin.</p>
-    <div class="label">Sesli koç (antrenmanda konuşur)</div><div class="slChips">${ses}<button type="button" class="chip sm" data-sl="sestest">🔊 Sesi dene</button></div>
+    <div class="label">Sesli koç (antrenmanda konuşur)</div><div class="slChips">${ses}<button type="button" class="chip sm" data-sl="sestest">🔊 Sesi dene</button>${BG_NOTIF.can() ? `<button type="button" class="chip sm" data-sl="bgnotif" aria-pressed="${BG_NOTIF.perm() === "granted"}">${BG_NOTIF.perm() === "granted" ? "🔔 Arka plan uyarısı açık ✓" : BG_NOTIF.perm() === "denied" ? "🔔 Bildirim engelli" : "🔔 Arka plan uyarısı aç"}</button>` : ""}</div>
     ${cfg.ses !== false && sevK() === "az" ? `<p class="slSesAz">Ses seviyesi şu an <b>Az</b>'da — iPhone hoparlöründe daha net duymak için Orta veya Çok seçebilirsin.</p>` : ""}
     <div class="slSesDiag${sesTestWav === false || spkDiag.ok === false ? " bad" : ""}" role="status" aria-live="polite"${sesDiagShow ? "" : " hidden"}>${sesDiagHTML()}</div>
-    <p class="slMuted sm">Müzik dinlerken koç konuşunca müzik kısa süre kısılır; kulaklıkta "Çok" iyi olur. Uygulama ekranda açık kalmalı.</p>
+    <p class="slMuted sm">Müzik dinlerken koç konuşunca müzik kısa süre kısılır; kulaklıkta "Çok" iyi olur. Sayaç çalışırken başka uygulamaya geçsen de son 3 saniyede bip/bildirim vermeye çalışır; iPhone ekran kilitliyken web sayfalarını uyutabildiği için en kesintisiz ses için ekranı kilitlemeden arka plana alabilirsin.</p>
     ${ydHTML()}
     <div class="label">Program başlangıcı: ${fmtShort(E.basla)}${td < E.basla ? " (henüz başlamadı)" : ` (${weekNo(td) + 1}. hafta)`}</div>
     <button type="button" class="btn ghost" data-sl="reset">Programı bu haftadan yeniden başlat</button></details>`;
@@ -11632,7 +11911,7 @@ function tstHTML(){
     <p class="slMuted sm">🎯 Baldır kaldırma ve yan plank hedefleri dizi destekleyen kapasite hedefleri (fizyoterapist önerisi). Diz–duvar testi ayak bileğinin esnekliğini ölçer; kısıtlıysa diz içe kaçmaya ve zorlanmaya daha yatkın olur. Testler hareket değil: plana girmez, puan vermez. Süreli testlerde telefonu önüne koy; “Başla”ya dokununca ${TST_HAZ} saniyede pozisyona geç, bip sesiyle süre başlar. Sayılı testlerde yaptığın sayıyı yaz.</p></section>`;
 }
 function tstTick(){
-  if(!TST){ clearInterval(tstInt); tstInt = null; return; }
+  if(!TST){ BG_TICK.del("tst"); SFX.bg(false); return; }
   const d = TDEF[TST.k] || TDEF.sinav, now = Date.now(), T = $("evTstT"), lv = $("evTstLv");
   if(TST.st === "prep"){ const left = Math.ceil((TST.go - now) / 1000);
     if(left <= 0){ TST.st = "run"; beep(2); speak(d.say || "Başla!", true); render(); return; }
@@ -11646,20 +11925,21 @@ function tstTick(){
 }
 function tstStart(k){
   k = TDEF[k] && TDEF[k].b === "sn" ? k : "sinav"; const d = TDEF[k];
-  aud(cfg.ses !== false ? "beep1" : null); awakeOn("tst"); tOpen = null;
+  aud(null); awakeOn("tst"); tOpen = null;
   TST = {k, st:"prep", go:Date.now() + TST_HAZ * 1000, th:{}, diz:!!(tstDiz && d.diz), cd:null, side:1, v1:null};
-  clearInterval(tstInt); tstInt = setInterval(tstTick, 100); render(); speak(d.yan ? "Sağ " + d.yan + ". Pozisyona geç." : "Pozisyona geç.", true, {user:true});
+  SFX.bg(cfg.ses !== false, "Test sayacı");
+  BG_TICK.add("tst", tstTick); render(); speak(d.yan ? "Sağ " + d.yan + ". Pozisyona geç." : "Pozisyona geç.", true, {user:true});
   setTimeout(() => { const c = $("evTst"); if(c && c.scrollIntoView) c.scrollIntoView({block:"start", behavior:"smooth"}); }, 40);
 }
 function tstEnd(save){
   const T0 = TST, d = T0 ? (TDEF[T0.k] || TDEF.sinav) : null;
   if(save && T0 && T0.st === "run"){ const sn = Math.min(d.max || 600, Math.floor((Date.now() - T0.go) / 1000));
     if(d.yan && T0.side === 1){ T0.v1 = sn; T0.side = 2; T0.st = "prep"; T0.go = Date.now() + TST_HAZ * 1000; T0.th = {}; T0.cd = null; beep(3); speak("Sol " + d.yan + ". Pozisyona geç.", true); render(); return; }
-    TST = null; clearInterval(tstInt); tstInt = null; awakeOff("tst");
+    TST = null; BG_TICK.del("tst"); SFX.bg(false); awakeOff("tst");
     if(d.yan){ beep(3); tSave(T0.k, {sag:T0.v1 || 0, sol:sn}); return; }
     if(sn >= 1){ beep(3); tSave(T0.k, {sn}, T0.diz); return; }
     render(); return; }
-  TST = null; clearInterval(tstInt); tstInt = null; awakeOff("tst"); render();
+  TST = null; BG_TICK.del("tst"); SFX.bg(false); awakeOff("tst"); render();
 }
 async function tSave(k, v, diz){
   const td = todayStr(), d = TDEF[k] || TDEF.sinav, cl = x => Math.max(0, Math.min(600, Math.round(+x || 0))), t = {id:td + "-" + k, date:td, tip:k, t:Date.now()};
@@ -11733,16 +12013,19 @@ function onClick(ev){
   if(a === "stex"){ stPrev = b.dataset.v; render(); return; }
   if(a === "styall"){ styAll = !styAll; openSet = true; render(); return; }
   if(a === "workr"){ workR = b.dataset.v; render(); return; }
-  if(a === "ses"){ const v = b.dataset.v; if(v === "0"){ cfg.ses = false; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} sesDiagShow = false; } else { cfg.ses = true; if(SEV[v]) cfg.sesSev = v; }
+  if(a === "ses"){ const v = b.dataset.v; if(v === "0"){ cfg.ses = false; stopSpeak(); SFX.bg(false); sesDiagShow = false; } else { cfg.ses = true; if(SEV[v]) cfg.sesSev = v; }
     openSet = !!b.closest(".slSet");
     if(cfg.ses){
       if(sesDiagShow){ sesTestWav = null; spkDiag.ok = window.speechSynthesis ? null : false; spkDiag.err = ""; }
       aud("chime", (ok, md) => { if(sesDiagShow){ sesTestWav = ok; sesTestMode = md || ""; sesTestErr = ok ? "" : String(md || ""); updateSesDiag(); } });
       speak("Sesli koç açık. Ses " + SEV[sevK()].ad.toLocaleLowerCase("tr-TR") + ".", true, {user:true, onDiag:sesDiagShow ? updateSesDiag : null});
-      if(sesDiagShow){ clearTimeout(sesTestTimer); sesTestTimer = setTimeout(() => { if(sesDiagShow && spkDiag.ok === null){ spkDiag.ok = false; spkDiag.err = "timeout"; updateSesDiag(); } }, 1800); }
+      if(sesDiagShow){ clearTimeout(sesTestTimer); sesTestTimer = setTimeout(() => { if(sesDiagShow && spkDiag.ok === null){ spkDiag.ok = false; spkDiag.err = "timeout"; updateSesDiag(); } }, 2400); }
     }
     saveCfg(); render(); return; }
   if(a === "sestest"){ if(cfg.ses === false){ cfg.ses = true; saveCfg(); } openSet = !!b.closest(".slSet"); runSesTest(); render(); return; }
+  if(a === "bgnotif"){ openSet = !!b.closest(".slSet");
+    if(BG_NOTIF.perm() === "denied"){ pill("saved", "Tarayıcı ayarlarından bildirimlere izin vermen gerekir"); return; }
+    BG_NOTIF.ask(p => { pill("saved", p === "granted" ? "Arka plan uyarısı açıldı 🔔" : "Bildirim izni verilmedi"); render(); }); return; }
   if(a === "fz"){ openSet = !!b.closest(".slSet"); fzSet(+b.dataset.v, false); render(); return; }
 }
 function onChange(ev){
@@ -12538,10 +12821,17 @@ function aud(playKind, onDone){ return SFX.unlock(playKind || null, BV(), onDone
 function beep(n){ const k = n >= 3 ? "beep3" : n === 2 ? "beep2" : "beep1"; SFX.play(k, BV()); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
 function chime(){ SFX.play("chime", BV()); try{ navigator.vibrate && navigator.vibrate([160, 80, 260]); }catch(e){} }
 function flashRun(){ const R = $("slRun"); if(!R) return; R.classList.remove("flash"); void R.offsetWidth; R.classList.add("flash"); setTimeout(() => R.classList.remove("flash"), 1000); }
-/* tek taraflı süreli hareketler: önce sağ, bip, 3 sn hazırlık, sonra sol */
-function yanSwitch(T){ T.side = 2; T.start = Date.now() + 3000; T.cd = null; chime();
-  speak(T.yan === "ayak" ? "Ayak değiştir. Şimdi sol ayak." : "Değiştir. Şimdi sol " + T.yan + ".", true);
+/* tek taraflı süreli hareketler: önce sağ, zil, 5 sn hazırlık, sonra sol */
+function yanSwitch(T){ T.side = 2; T.start = Date.now() + 5000; T.cd = null; T.endCd = null; T.side2Go = false; chime();
+  BG_NOTIF.fire("Taraf değiştir!", T.yan === "ayak" ? "5 sn sonra sol ayak" : "5 sn sonra sol " + T.yan);
+  speak(T.yan === "ayak" ? "Ayak değiştir. 5 saniye sonra sol ayak." : "Taraf değiştir. 5 saniye sonra sol " + T.yan + ".", true);
   const bt = document.querySelector('#slRun [data-r="tstop"]'); if(bt) bt.textContent = "Bitir ✓"; }
+function runBgSync(){
+  if(!RUN || RUN.pz || cfg.ses === false){ SFX.bg(false); return; }
+  const active = !!(RUN.rest || (RUN.timer && RUN.timer.on));
+  const it = curIt(), ex = it ? exOf(it.k) : null;
+  SFX.bg(active, RUN.rest ? "Dinlenme sayacı" : (ex ? ex.ad : "Süre sayacı"));
+}
 function howHTML(ex, it){ if(!ex) return ""; const a = (ex.adim || []).filter(Boolean).slice(0, 6), w = it && it.sn && !it.int && !it.dk ? yanOf(ex) : null, x = [];
   if(w && !a.some(t => /[Bb]ip çal/.test(t))) x.push(`Süre bitince bip çalar: ${w === "ayak" ? "ayak" : w === "kol" ? "kol" : "taraf"} değiştir, aynısını sol ${w} için yap.`);
   if(["sinav","edizsinav"].includes(ex.k) && MODE === "ev" && evc().ekip.includes("sinavbar")) x.push("Şınav barlarını tut: bilekler düz kalır, biraz daha derine inersin.");
@@ -12562,13 +12852,13 @@ function startRun(ds, mk){
     RUN = {ds, mk:mk||null}; saveSess(ds, true); }
   if(!RUN) RUN = {ds, mk:mk||null};
   if(!RS()){ RUN = null; throw new Error("kayıt bulunamadı (" + (mk || "ana") + ")"); }
-  aud(cfg.ses !== false ? "beep1" : null); awakeOn("run");
+  aud(null); awakeOn("run");
   RUN = {ds, mk:mk||null, si:0, mode:"ex", rest:null, timer:null, kg:{}, r:{}, b:{}, said:null, lastK:null, pre:"", userSpk:true};
   RUN.steps = buildSteps(RS().plan); RUN.si = firstOpen();
   RUN.pre = RUN.si ? "Devam ediyoruz. " : "Başlıyoruz. ";
   $("slRun").hidden = false; document.body.style.overflow = "hidden";
   try{ const hb = $("uygulamalarim-home-host"); if(hb) hb.style.display = "none"; }catch(e){}
-  runRender(); RUN.userSpk = false; clearInterval(runTick); runTick = setInterval(runClock, 250);
+  runRender(); RUN.userSpk = false; BG_TICK.add("run", runClock); runBgSync();
 }
 function firstOpen(){ const s = RS(); for(let i = 0; i < RUN.steps.length; i++){ const st = RUN.steps[i], it = s.plan[st.ii], e = s.ex[it.k]; const v = e && e.sets && e.sets[st.set]; if(!v) return i; } return RUN.steps.length; }
 function curIt(i){ const st = RUN.steps[i == null ? RUN.si : i]; return st ? Object.assign({}, RS().plan[st.ii], {st}) : null; }
@@ -12590,7 +12880,7 @@ function closeRun(){
       }
     }
   }catch(e){}
-  clearInterval(runTick); runTick = null; RUN = null; $("slRun").hidden = true; document.body.style.overflow = "";
+  BG_TICK.del("run"); clearInterval(runTick); runTick = null; RUN = null; SFX.bg(false); $("slRun").hidden = true; document.body.style.overflow = "";
   try{ const hb = $("uygulamalarim-home-host"); if(hb) hb.style.display = ""; }catch(e){}
   clearStages(s => /^slR/.test(s.el.id)); awakeOff("run"); render(); try{ renderKoc(); }catch(e){}
 }
@@ -12601,45 +12891,115 @@ const nowR = () => RUN && RUN.pz ? RUN.pz.t : Date.now();
 function pzPaint(){ const P = RUN.pz.t, T = RUN.timer, el = $("slTimT"), ph = $("slTimPh");
   if(RUN.rest){ const left = (RUN.rest.end - P)/1000, r = $("slRestT"); if(r) r.textContent = mmss(left); const ring = $("slRestRing"); if(ring) ring.style.strokeDashoffset = String(283 * (1 - Math.max(0, left) / RUN.rest.len)); }
   if(T && T.on && T.si === RUN.si){ const tt = (P - T.start)/1000;
-    if(T.int){ const per = T.int[0] + T.int[1], a = Math.max(0, tt), rnd = Math.floor(a / per), inn = a - rnd*per, work = inn < T.int[0]; if(el) el.textContent = mmss(work ? T.int[0] - inn : per - inn); }
-    else if(el) el.textContent = tt < 0 ? String(Math.ceil(-tt)) : mmss(T.len - tt);
+    if(tt < 0){ if(el) el.textContent = String(Math.ceil(-tt)); }
+    else if(T.int){ const per = T.int[0] + T.int[1], a = Math.max(0, tt), rnd = Math.floor(a / per), inn = a - rnd*per, work = inn < T.int[0]; if(el) el.textContent = mmss(work ? T.int[0] - inn : per - inn); }
+    else if(el) el.textContent = mmss(T.len - tt);
     if(ph && ph.textContent !== "DURAKLATILDI"){ ph.textContent = "DURAKLATILDI"; ph.className = "slTimPh r"; } } }
 function pzEnd(quiet){ if(!RUN || !RUN.pz) return; const t0 = RUN.pz.t, d = Math.max(0, Date.now() - t0); RUN.pz = null;
   if(RUN.rest) RUN.rest.end += d; if(RUN.timer && RUN.timer.start) RUN.timer.start += d;
   const s = RS(); if(s && d > 1500){ s.pz = (Array.isArray(s.pz) ? s.pz : []).concat([[t0, t0 + d]]).slice(-40); saveSess(RUN.ds); }
-  if(!quiet) speak("Devam.", true); }
-function pzToggle(){ if(!RUN) return; if(RUN.pz) pzEnd(); else { RUN.pz = {t:Date.now()}; speak("Duraklatıldı.", true, {user:true}); } runRender(); }
+  runBgSync();
+  if(!quiet) speak("Devam.", true, {user:true}); }
+function pzToggle(){ if(!RUN) return; if(RUN.pz) pzEnd(); else { RUN.pz = {t:Date.now()}; runBgSync(); speak("Duraklatıldı.", true, {user:true}); } runRender(); }
 function runClock(){
-  if(!RUN) return; const s = RS(); if(!s) return;
+  if(!RUN){ BG_TICK.del("run"); SFX.bg(false); return; }
+  const s = RS(); if(!s) return;
   const c = $("slRunClock"); if(c) c.textContent = mmss(actMs(s, !!RUN.mk, nowR())/1000);
   if(RUN.pz){ pzPaint(); return; }
+  runBgSync();
   if(RUN.rest){ const left = (RUN.rest.end - Date.now())/1000, el = $("slRestT"); if(el) el.textContent = mmss(left);
     const ring = $("slRestRing"); if(ring) ring.style.strokeDashoffset = String(283 * (1 - Math.max(0, left) / RUN.rest.len));
-    const cd = Math.ceil(left), au = RUN.rest.au != null ? RUN.rest.au : (RUN.rest.au = autoOK()), lim = au ? 5 : 3; if(left > 0 && cd <= lim && RUN.rest.tick !== cd){ RUN.rest.tick = cd; beep(1); if(cd === lim) speak(au ? "5 saniye sonra süre kendiliğinden başlıyor." : "Hazırlan."); }
-    if(left <= 0){ RUN.rest = null; chime(); flashRun(); RUN.pre = "Başla! ";
+    const cd = Math.ceil(left);
+    if(left > 0 && cd <= 3 && RUN.rest.tick !== cd){
+      RUN.rest.tick = cd; beep(1);
+      if(cd === 3){ speak("Hazırlan.", false); BG_NOTIF.fire("Son 3 saniye!", "Dinlenme bitiyor"); }
+    }
+    if(left <= 0){ RUN.rest = null; chime(); flashRun();
       const nx = curIt(), nex = nx && exOf(nx.k);
-      if(nx && nex && nex.izo && nx.sn && !nx.int && RUN.lastK === nx.k){ RUN.timer = {si:RUN.si, on:true, start:Date.now(), len:nx.sn, izo:true, go:true}; RUN.said = RUN.si; RUN.pre = ""; speak("Başla! Tam güç.", true); }
-      else autoT(true);
-      runRender(); } }
-  if(RUN.timer && RUN.timer.on){ const T = RUN.timer, el = $("slTimT"), now = Date.now();
-    if(T.int){ const per = T.int[0] + T.int[1], tt = (now - T.start)/1000, rnd = Math.floor(tt / per), inn = tt - rnd*per, work = inn < T.int[0];
-      if(rnd >= T.int[2]){ T.on = false; beep(3); finishTimed(); return; }
+      BG_NOTIF.fire("Dinlenme bitti!", nex ? "Sıradaki: " + nex.ad : "Sıradaki sete geç");
+      if(nx && nex && nex.izo && nx.sn && !nx.int && nx.st && nx.st.set > 0 && RUN.lastK === nx.k){
+        RUN.timer = {si:RUN.si, on:true, start:Date.now() + 5000, len:nx.sn, izo:true, prep:true, go:false, cd:null, endCd:null};
+        RUN.said = RUN.si; RUN.pre = "";
+        speak("Dinlenme bitti. Hazırlan, 5 saniye.", true);
+      } else if(!autoT(true)){
+        RUN.pre = "Dinlenme bitti. ";
+      }
+      runBgSync(); runRender(); return; } }
+  if(RUN.timer && RUN.timer.on){ const T = RUN.timer, el = $("slTimT"), ph = $("slTimPh"), now = Date.now(), tt = (now - T.start)/1000;
+    /* Ortak 5 sn hazırlık geri sayımı: süreli, aralıklı (Hızlı/Yavaş, Kegel), dakikalı, izometrik ve tek taraflı tüm hareketlerde */
+    if(T.prep && !T.go){
+      if(tt < 0){
+        const k = Math.ceil(-tt);
+        if(el) el.textContent = String(k);
+        const lb = T.yan ? "HAZIRLAN · ÖNCE " + yanTxt(T.yan, 1) : "HAZIRLAN";
+        if(ph && ph.textContent !== lb){ ph.textContent = lb; ph.className = "slTimPh r"; }
+        if(k <= 3 && T.cd !== k){ T.cd = k; beep(1); }
+        return;
+      }
+      T.go = true; T.cd = null;
+      if(T.int) T.lastWork = true;
+      beep(2);
+      const startMsg = T.int ? (T.keg ? "Başla! Sık, yukarı çek." : "Başla! Hızlı!")
+        : T.izo ? "Başla! Tam güç, nefes ver."
+        : T.yan ? "Başla! Sağ " + T.yan + "."
+        : "Başla!";
+      speak(startMsg, true);
+      runRender();
+      return;
+    }
+    if(T.int){ const per = T.int[0] + T.int[1], rnd = Math.floor(tt / per), inn = tt - rnd*per, work = inn < T.int[0];
+      if(rnd >= T.int[2]){ T.on = false; chime(); BG_NOTIF.fire("Bitti!", "Aralık hareketi tamamlandı"); finishTimed(); return; }
       const kgl = T.keg, phT = kgl ? (work ? "SIK · YUKARI ÇEK" : "GEVŞET") : (work ? "HIZLI" : "YAVAŞ");
-      if(T.lastWork !== work){ T.lastWork = work; if(kgl){ if(work) beep(1); if(Math.min(T.int[0], T.int[1]) >= 3) speak(work ? "Sık, yukarı çek." : "Gevşet.", true); } else { beep(work ? 2 : 1); speak(work ? "Hızlı!" : "Yavaş.", true); } }
-      if(el) el.textContent = mmss(work ? T.int[0] - inn : per - inn); const ph = $("slTimPh"); if(ph){ ph.textContent = phT; ph.className = "slTimPh " + (work ? "w" : "r"); }
-      const rd = $("slTimR"); if(rd) rd.textContent = `Tur ${rnd+1}/${T.int[2]}`; }
-    else { const tt = (now - T.start)/1000;
-      if(T.prep && !T.go){ const ph = $("slTimPh");
-        if(tt < 0){ const c = Math.ceil(-tt); if(el) el.textContent = String(c); const lb = T.yan ? "HAZIRLAN · ÖNCE " + yanTxt(T.yan, 1) : "HAZIRLAN"; if(ph && ph.textContent !== lb){ ph.textContent = lb; ph.className = "slTimPh r"; } if(T.cd !== c){ T.cd = c; beep(1); } return; }
-        T.go = true; T.cd = null; beep(2); speak(T.yan ? "Başla! Sağ " + T.yan + "." : "Başla!", true); runRender(); return; }
-      if(T.izo){ const ph = $("slTimPh");
-        if(tt < 0){ const c = Math.ceil(-tt); if(el) el.textContent = String(c); if(ph && ph.textContent !== "HAZIRLAN"){ ph.textContent = "HAZIRLAN"; ph.className = "slTimPh r"; } if(T.cd !== c){ T.cd = c; beep(1); } return; }
-        if(!T.go){ T.go = true; beep(2); speak("Başla! Tam güç, nefes ver.", true); }
-        if(ph && ph.textContent !== "TUT · TAM GÜÇ"){ ph.textContent = "TUT · TAM GÜÇ"; ph.className = "slTimPh w"; } }
-      if(T.yan){ const ph = $("slTimPh");
-        if(tt < 0){ const c = Math.ceil(-tt); if(el) el.textContent = String(c); if(ph && ph.textContent !== yanTxt(T.yan, 0)){ ph.textContent = yanTxt(T.yan, 0); ph.className = "slTimPh r"; } if(T.cd !== c){ T.cd = c; beep(1); } return; }
-        const lb = yanTxt(T.yan, T.side); if(ph && ph.textContent !== lb){ ph.textContent = lb; ph.className = "slTimPh w"; } }
-      const left = T.len - tt; if(el) el.textContent = mmss(left); if(left <= 0){ if(T.yan && T.side === 1){ yanSwitch(T); return; } T.on = false; T.tam = true; if(T.izo) beep(3); else chime(); finishTimed(); } } }
+      if(T.lastWork !== work){
+        T.lastWork = work; T.intCd = null;
+        if(kgl){ if(work) beep(1); if(Math.min(T.int[0], T.int[1]) >= 3) speak(work ? "Sık, yukarı çek." : "Gevşet.", true); }
+        else { beep(work ? 2 : 1); speak(work ? "Hızlı!" : "Yavaş.", true); }
+      }
+      const rem = work ? T.int[0] - inn : per - inn, phLen = work ? T.int[0] : T.int[1], cd = Math.ceil(rem);
+      if(phLen >= 6 && rem > 0 && cd <= 3){
+        const tag = rnd + ":" + (work ? 1 : 0) + ":" + cd;
+        if(T.intCd !== tag){
+          T.intCd = tag; beep(1);
+          if(cd === 3 && rnd === T.int[2] - 1 && !work) BG_NOTIF.fire("Son 3 saniye!", "Hareket bitmek üzere");
+        }
+      }
+      if(el) el.textContent = mmss(rem);
+      if(ph){ ph.textContent = phT; ph.className = "slTimPh " + (work ? "w" : "r"); }
+      const rd = $("slTimR"); if(rd) rd.textContent = `Tur ${rnd+1}/${T.int[2]}`;
+      return;
+    }
+    if(T.izo){
+      if(ph && ph.textContent !== "TUT · TAM GÜÇ"){ ph.textContent = "TUT · TAM GÜÇ"; ph.className = "slTimPh w"; }
+    }
+    if(T.yan){
+      if(tt < 0){
+        const k = Math.ceil(-tt);
+        if(el) el.textContent = String(k);
+        if(ph && ph.textContent !== yanTxt(T.yan, 0)){ ph.textContent = yanTxt(T.yan, 0); ph.className = "slTimPh r"; }
+        if(k <= 3 && T.cd !== k){ T.cd = k; beep(1); }
+        return;
+      }
+      if(T.side === 2 && !T.side2Go){
+        T.side2Go = true; T.cd = null; beep(2);
+        speak("Başla! Sol " + T.yan + ".", true);
+      }
+      const lb = yanTxt(T.yan, T.side);
+      if(ph && ph.textContent !== lb){ ph.textContent = lb; ph.className = "slTimPh w"; }
+    }
+    const left = T.len - tt, cd = Math.ceil(left);
+    if(el) el.textContent = mmss(left);
+    if(T.len >= 5 && left > 0 && cd <= 3 && T.endCd !== cd){
+      T.endCd = cd; beep(1);
+      if(cd === 3) BG_NOTIF.fire("Son 3 saniye!", T.yan && T.side === 1 ? "Taraf değişimine 3 sn" : "Süre bitmek üzere");
+    }
+    if(left <= 0){
+      if(T.yan && T.side === 1){ yanSwitch(T); return; }
+      T.on = false; T.tam = true;
+      if(T.izo) beep(3); else chime();
+      BG_NOTIF.fire("Süre doldu!", "Hareket tamamlandı");
+      finishTimed();
+    }
+  }
 }
 function runRender(){
   if(!RUN) return; const s = RS(), R = $("slRun"), tot = RUN.steps.length;
@@ -12672,12 +13032,20 @@ function stepHTML(){
   if(it.int || it.dk || it.sn){
     const T = RUN.timer && RUN.timer.si === RUN.si ? RUN.timer : null;
     const len = it.dk ? it.dk*60 : it.int ? (it.int[0]+it.int[1])*it.int[2] : it.sn;
-    const pln = it.sn && !it.int && !it.dk && !ex.izo, prp = !!(T && T.on && T.prep && !T.go);
-    inp = `<div class="slTimer">${ex.izo && !it.int ? `<div id="slTimPh" class="slTimPh ${T && T.on && T.go ? "w" : "r"}">${T && T.on ? (T.go ? "TUT · TAM GÜÇ" : "HAZIRLAN") : "HAZIR"}</div>` : ""}${yw ? `<div id="slTimPh" class="slTimPh ${T && T.on && !prp ? "w" : "r"}">${prp ? "HAZIRLAN · ÖNCE " + yanTxt(yw, 1) : T && T.on ? yanTxt(yw, T.side || 1) : "HAZIR · ÖNCE " + yanTxt(yw, 1)}</div>` : ""}${pln && !yw ? `<div id="slTimPh" class="slTimPh ${T && T.on && !prp ? "w" : "r"}">${prp ? "HAZIRLAN" : T && T.on ? "BAŞLADI" : "HAZIR"}</div>` : ""}${it.int ? `<div id="slTimPh" class="slTimPh w">HAZIR</div>${T && T.on ? `<div id="slTimR" class="slMuted">${it.int[2]} tur</div>` : `<div class="slTur"><button type="button" class="btn ghost" data-r="tur-" aria-label="Bir tur az">−</button><span id="slTimR"><b>${it.int[2]}</b> tur</span><button type="button" class="btn ghost" data-r="tur+" aria-label="Bir tur fazla">+</button></div>`}` : ""}<div class="slTimT" id="slTimT">${prp ? String(Math.max(1, Math.ceil((T.start - nowR()) / 1000))) : mmss(T && T.on ? 0 : it.int ? it.int[0] : len)}</div>
+    const prp = !!(T && T.on && T.prep && !T.go);
+    const runActive = !!(T && T.on && !prp);
+    const phBadge = ex.izo && !it.int
+      ? `<div id="slTimPh" class="slTimPh ${runActive ? "w" : "r"}">${prp ? "HAZIRLAN" : runActive ? "TUT · TAM GÜÇ" : "HAZIR"}</div>`
+      : yw
+      ? `<div id="slTimPh" class="slTimPh ${runActive ? "w" : "r"}">${prp ? "HAZIRLAN · ÖNCE " + yanTxt(yw, 1) : runActive ? yanTxt(yw, T.side || 1) : "HAZIR · ÖNCE " + yanTxt(yw, 1)}</div>`
+      : it.int
+      ? `<div id="slTimPh" class="slTimPh ${runActive ? "w" : "r"}">${prp ? "HAZIRLAN" : runActive ? (ex.keg ? "SIK · YUKARI ÇEK" : "HIZLI") : "HAZIR"}</div>${T && T.on ? `<div id="slTimR" class="slMuted">${it.int[2]} tur</div>` : `<div class="slTur"><button type="button" class="btn ghost" data-r="tur-" aria-label="Bir tur az">−</button><span id="slTimR"><b>${it.int[2]}</b> tur</span><button type="button" class="btn ghost" data-r="tur+" aria-label="Bir tur fazla">+</button></div>`}`
+      : `<div id="slTimPh" class="slTimPh ${runActive ? "w" : "r"}">${prp ? "HAZIRLAN" : runActive ? "BAŞLADI" : "HAZIR"}</div>`;
+    inp = `<div class="slTimer">${phBadge}<div class="slTimT" id="slTimT">${prp ? String(Math.max(1, Math.ceil((T.start - nowR()) / 1000))) : mmss(T && T.on ? Math.max(0, it.int ? it.int[0] : (T.len - Math.max(0, (nowR() - T.start)/1000))) : it.int ? it.int[0] : len)}</div>
       ${ex.kgsn ? kgInput(it, ex) : ""}
       ${prp ? `<button type="button" class="btn slBig" data-r="tnow">▶ Hemen başla</button><button type="button" class="btn ghost slNow" data-r="tcancel">Vazgeç</button>`
-        : pln && !(T && T.on) ? `<button type="button" class="btn slBig" data-r="tgo">▶ Başlat · 5 sn hazırlık</button><button type="button" class="btn ghost slNow" data-r="tgo0">Hemen başla</button>`
-        : `<button type="button" class="btn slBig" data-r="${T && T.on ? "tstop" : "tgo"}">${T && T.on ? (T.yan && T.side === 1 ? (T.yan === "ayak" ? "Ayak değiştir ›" : "Diğer tarafa geç ›") : "Bitir ✓") : ex.izo ? "▶ Başlat (3 sn hazırlık)" : "▶ Süreyi başlat"}</button>`}</div>`;
+        : !(T && T.on) ? `<button type="button" class="btn slBig" data-r="tgo">▶ Başlat · 5 sn hazırlık</button><button type="button" class="btn ghost slNow" data-r="tgo0">Hemen başla</button>`
+        : `<button type="button" class="btn slBig" data-r="tstop">${T.yan && T.side === 1 ? (T.yan === "ayak" ? "Ayak değiştir ›" : "Diğer tarafa geç ›") : "Bitir ✓"}</button>`}</div>`;
   } else if(it.blk === "isinma" || it.blk === "soguma" || ex.grup === "esneme"){
     inp = `<button type="button" class="btn slBig" data-r="ok">✓ Tamam</button>`;
   } else {
@@ -12712,7 +13080,7 @@ function restHTML(){
   const it = curIt(), ex = it ? exOf(it.k) : null;
   return `<div class="slRest"><div class="label">Dinlen</div><svg viewBox="0 0 100 100" class="slRing"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="slRestRing" cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg>
     <div class="slRestT" id="slRestT">${mmss((RUN.rest.end - nowR())/1000)}</div>
-    ${autoOK() ? `<div class="slAuto">Dinlenme bitince süre kendiliğinden başlar</div>` : ""}<div class="slBtns c"><button type="button" class="chip sm" data-r="r15">+15 sn</button><button type="button" class="btn" data-r="rskip">Dinlenmeyi bitir</button>${RSev() ? `<button type="button" class="link warnL" data-r="yorgun">🥵 Yoruldum / Bitir</button>` : ""}</div>
+    ${autoOK() ? `<div class="slAuto">Dinlenme bitince 5 sn hazırlık başlar</div>` : ""}<div class="slBtns c"><button type="button" class="chip sm" data-r="r15">+15 sn</button><button type="button" class="btn" data-r="rskip">Dinlenmeyi bitir</button>${RSev() ? `<button type="button" class="link warnL" data-r="yorgun">🥵 Yoruldum / Bitir</button>` : ""}</div>
     ${RUN.toast ? `<div class="slToast">${RUN.toast}</div>` : ""}
     ${ex ? `<div class="slNext"><div class="label">Sıradaki</div><b>${esc(ex.ad)}</b><small>${it.st && !(it.int||it.dk) ? "Set " + (it.st.set+1) + "/" + it.sets + " · " : ""}${esc(repTxt(it, ex))}</small><div class="slStage sm" id="slRStage"></div>${tutHTML(ex)}${howHTML(ex, it)}</div>` : ""}</div>`;
 }
@@ -12805,6 +13173,7 @@ function advance(pts, skipped){
   }
   if(RUN.rest){ speak(head + RUN.rest.len + " saniye dinlen.", true); RUN.said = null; }
   else { RUN.pre = head; autoT(false); }
+  runBgSync();
   runRender();
 }
 function sayGo(){
@@ -12829,15 +13198,14 @@ function sayGo(){
   RUN.said0 = `${v.r} tekrar${kgS} kaydedildi. `; RUN.sayOk = `${v.r} tekrar${v.kg ? " · " + kgTxt(v.kg, ex) : ""} kaydedildi`;
   recordSet(v);
 }
-/* v2.52 · süreli setler kendiliğinden başlar: aynı süreli hareketin sonraki seti. Dinlenme bitince hemen (dinlenmenin son 5 sn'si geri sayar);
-   dinlenme erken bitirilirse ya da hiç yoksa 5 sn hazırlıkla. Hazırlıkta "Hemen başla" (tnow) ve "Vazgeç" (tcancel). */
-/* v2.64 · süreli bir adım bitip sıradaki de düz süreliyse (başka hareket olsa da) kendiliğinden başlar: aynı hareketin seti 5 sn,
-   yeni hareket 8 sn hazırlıkla (adı söylenir). Dinlenme varsa dinlenme bitince hemen. */
-function autoOK(){ const nx = curIt(), nex = nx && exOf(nx.k); return !!(nx && nex && nx.sn && !nx.int && !nx.dk && !nex.izo && (RUN.lastK === nx.k || RUN.prevT)); }
-function autoT(go){ if(!autoOK()) return false; const nx = curIt(), nex = exOf(nx.k), yan = yanOf(nex) || null, yeni = RUN.lastK !== nx.k, pre = go ? 0 : (yeni ? 8 : 5);
-  RUN.timer = {si:RUN.si, on:true, start:Date.now() + pre*1000, len:nx.sn, prep:!go, go:!!go, yan, side:1, auto:true};
+/* v2.84 · ilk set (set === 0) ya da yeni hareket HİÇBİR ZAMAN başlama tuşuna basmadan başlamaz.
+   Yalnızca aynı süreli hareketin 2. ve sonraki setleri (set > 0, lastK === k) 5 sn hazırlık geri sayımıyla başlar. */
+function autoOK(){ const nx = curIt(), nex = nx && exOf(nx.k); return !!(nx && nex && nx.sn && !nx.int && !nx.dk && !nex.izo && nx.st && nx.st.set > 0 && RUN.lastK === nx.k); }
+function autoT(afterRest){ if(!autoOK()) return false; const nx = curIt(), nex = exOf(nx.k), yan = yanOf(nex) || null, pre = 5;
+  RUN.timer = {si:RUN.si, on:true, start:Date.now() + pre*1000, len:nx.sn, prep:true, go:false, yan, side:1, auto:true, cd:null, endCd:null};
+  const head = afterRest ? "Dinlenme bitti. " : (RUN.pre || "");
   RUN.said = RUN.si; RUN.pre = ""; RUN.lastK = nx.k;
-  speak(go ? (yeni ? nex.ad + ". " : "") + (yan ? "Başla! Sağ " + yan + "." : "Başla!") : yeni ? "Sıradaki: " + nex.ad + ". " + pre + " saniye sonra kendiliğinden başlıyor." : "Sonraki set 5 saniye sonra kendiliğinden başlıyor.", true); return true; }
+  speak(head + "Sonraki set. Hazırlan, 5 saniye.", true); return true; }
 function finishTimed(){
   const it = curIt(); if(!it) return; const T = RUN.timer || {};
   if(it.dk) recordSet({dk:Math.max(1, Math.round((Date.now() - (T.start||Date.now())) / 60000)) || it.dk});
@@ -12848,13 +13216,13 @@ function finishTimed(){
 function runClick(ev){
   const b = ev.target.closest("[data-r]"); if(!b || !RUN) return;
   const a = b.dataset.r, it = curIt(), ex = it ? exOf(it.k) : null;
-  if(a === "close"){ pzEnd(true); try{ speechSynthesis.cancel(); }catch(e){} closeRun(); return; }
+  if(a === "close"){ pzEnd(true); stopSpeak(); closeRun(); return; }
   if(a === "pz"){ pzToggle(); return; }
   if(RUN.pz && !["list","pclose","ses","info","fz"].includes(a)) pzEnd(true);
   if(a === "fz"){ RUN.keepScroll = true; fzCycle(); runRender(); return; }
   if(a === "ses"){ const ord = ["0","az","orta","cok"], cur = cfg.ses === false ? "0" : sevK(), nx = ord[(ord.indexOf(cur) + 1) % ord.length];
-    if(nx === "0"){ cfg.ses = false; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} } else { cfg.ses = true; cfg.sesSev = nx; }
-    RUN.keepScroll = true; saveCfg(); if(cfg.ses){ aud("beep1"); speak("Ses " + SEV[nx].ad.toLocaleLowerCase("tr-TR") + ".", true, {user:true}); } runRender(); return; }
+    if(nx === "0"){ cfg.ses = false; stopSpeak(); SFX.bg(false); } else { cfg.ses = true; cfg.sesSev = nx; }
+    RUN.keepScroll = true; saveCfg(); runBgSync(); if(cfg.ses){ aud("beep1"); speak("Ses " + SEV[nx].ad.toLocaleLowerCase("tr-TR") + ".", true, {user:true}); } runRender(); return; }
   if(a === "say"){ sayGo(); return; }
   if(a === "list"){ if(RUN.panel === "list"){ RUN.panel = null; RUN.restoreScroll = true; } else { RUN.scrollY = $("slRun").scrollTop; RUN.panel = "list"; } runRender(); return; }
   if(a === "pclose"){ RUN.panel = null; RUN.yPending = null; RUN.restoreScroll = true; runRender(); return; }
@@ -12900,26 +13268,33 @@ function runClick(ev){
     if(isTime) RUN.yPending = null; else commitYorgun();
     const hasDone = s && s.ex && Object.values(s.ex).some(e => e && Array.isArray(e.sets) && e.sets.some(z => z && !z.skip));
     RUN.rest = null; RUN.timer = null; RUN.panel = null;
-    if(!hasDone){ pzEnd(true); try{ speechSynthesis.cancel(); }catch(e){} closeRun(); pill("saved", isTime ? "Zaman yok — antrenman kapatıldı" : "Antrenman bitirildi"); return; }
+    if(!hasDone){ pzEnd(true); stopSpeak(); closeRun(); pill("saved", isTime ? "Zaman yok — antrenman kapatıldı" : "Antrenman bitirildi"); return; }
     s.plan.forEach(p => { const e = s.ex[p.k] = s.ex[p.k] || {sets:[]}, n = p.int || p.dk ? 1 : p.sets; for(let i = 0; i < n; i++) if(!e.sets[i]) e.sets[i] = isTime ? {skip:true, zaman:true} : {skip:true, yorgun:true}; });
     if(isTime){ s.zamanYok = true; RUN.rpe = RUN.rpe || 6; RUN.his = RUN.his || "iyi"; }
     else { RUN.rpe = RUN.rpe || 8; RUN.his = RUN.his || "zor"; }
     saveSess(RUN.ds, true); finishRun(); pill("saved", isTime ? "⏱ Zaman yok — yaptıkların kaydedildi" : "🏁 Antrenman bitirildi ve kaydedildi"); return;
   }
   if(a === "ok"){ recordSet({ok:1, r:it.lo || 0}); return; }
-  if(a === "tgo" || a === "tgo0"){ const iz = !!(ex && ex.izo && it.sn && !it.int), pr = a === "tgo" && !iz && !!it.sn && !it.int && !it.dk;
-    RUN.timer = {si:RUN.si, on:true, start:Date.now() + (iz ? 3000 : pr ? 5000 : 0), len:it.dk ? it.dk*60 : it.sn, int:it.int || null, lastWork:it.int ? true : undefined, keg:!!(ex && ex.keg && it.int), izo:iz, prep:pr, go:pr ? false : undefined, yan:(!iz && it.sn && !it.int && !it.dk && yanOf(ex)) || null, side:1};
-    if(iz) speak("Hazırlan.", true, {user:true}); else if(pr) speak("Hazırlan, 5 saniye.", true, {user:true}); else { aud("beep1"); speak(it.int ? (ex && ex.keg ? "Başla! Sık, yukarı çek." : "Başla! Hızlı!") : RUN.timer.yan ? "Başla! Sağ " + RUN.timer.yan + "." : "Başla!", true, {user:true}); } runRender(); return; }
-  if(a === "tstop"){ const T = RUN.timer; if(T && T.prep && !T.go){ RUN.timer = null; runRender(); return; } if(T && T.on && T.yan && T.side === 1){ yanSwitch(T); return; } if(T) T.on = false; finishTimed(); return; }
-  if(a === "tnow"){ const T = RUN.timer; if(T && T.on && !T.go){ T.start = Date.now(); T.cd = null; } return; }
-  if(a === "tcancel"){ RUN.timer = null; RUN.said = RUN.si; runRender(); return; }
+  if(a === "tgo" || a === "tgo0"){
+    const iz = !!(ex && ex.izo && it.sn && !it.int), pr = a === "tgo";
+    const yan = (!iz && it.sn && !it.int && !it.dk && yanOf(ex)) || null;
+    RUN.timer = {si:RUN.si, on:true, start:Date.now() + (pr ? 5000 : 0), len:it.dk ? it.dk*60 : it.sn, int:it.int || null, lastWork:it.int ? (pr ? undefined : true) : undefined, keg:!!(ex && ex.keg && it.int), izo:iz, prep:pr, go:!pr, yan, side:1, cd:null, endCd:null, intCd:null};
+    runBgSync();
+    if(pr){ aud(null); speak("Hazırlan, 5 saniye.", true, {user:true}); }
+    else { aud("beep2"); speak(it.int ? (ex && ex.keg ? "Başla! Sık, yukarı çek." : "Başla! Hızlı!") : iz ? "Başla! Tam güç, nefes ver." : yan ? "Başla! Sağ " + yan + "." : "Başla!", true, {user:true}); }
+    runRender(); return; }
+  if(a === "tstop"){ const T = RUN.timer; if(T && T.prep && !T.go){ RUN.timer = null; runBgSync(); runRender(); return; } if(T && T.on && T.yan && T.side === 1){ yanSwitch(T); return; } if(T) T.on = false; runBgSync(); finishTimed(); return; }
+  if(a === "tnow"){ const T = RUN.timer; if(T && T.on && !T.go){ T.start = Date.now(); T.cd = null; runClock(); } return; }
+  if(a === "tcancel"){ RUN.timer = null; RUN.said = RUN.si; runBgSync(); runRender(); return; }
   if(a === "tur-" || a === "tur+"){ const s = RS(), p = s.plan[it.st ? it.st.ii : RUN.steps[RUN.si].ii]; if(p && p.int){ const n = Math.max(1, Math.min(12, p.int[2] + (a === "tur+" ? 1 : -1))); p.int = [p.int[0], p.int[1], n]; RUN.steps = buildSteps(s.plan); saveSess(RUN.ds); } runRender(); return; }
   if(a === "r15"){ if(RUN.rest){ RUN.rest.end += 15000; RUN.rest.len += 15; } return; }
-  if(a === "rskip"){ RUN.rest = null; RUN.pre = "Başla! ";
+  if(a === "rskip"){ RUN.rest = null;
     const nx = curIt(), nex = nx && exOf(nx.k);
-    if(nx && nex && nex.izo && nx.sn && !nx.int && RUN.lastK === nx.k){ RUN.timer = {si:RUN.si, on:true, start:Date.now() + 3000, len:nx.sn, izo:true}; RUN.said = RUN.si; RUN.pre = ""; speak("Hazırlan.", true, {user:true}); }
-    else autoT(false);
-    runRender(); return; }
+    if(nx && nex && nex.izo && nx.sn && !nx.int && nx.st && nx.st.set > 0 && RUN.lastK === nx.k){
+      RUN.timer = {si:RUN.si, on:true, start:Date.now() + 5000, len:nx.sn, izo:true, prep:true, go:false, cd:null, endCd:null};
+      RUN.said = RUN.si; RUN.pre = ""; speak("Hazırlan, 5 saniye.", true, {user:true});
+    } else if(!autoT(false)){ RUN.pre = "Sıradaki set. "; }
+    runBgSync(); runRender(); return; }
   if(a === "rpe"){ RUN.rpe = +b.dataset.v; runRender(); return; }
   if(a === "his"){ RUN.his = b.dataset.v; runRender(); return; }
   if(a === "back"){ const i = RUN.steps.length - 1; RUN.si = Math.max(0, i); const st = RUN.steps[RUN.si], s = RS(), e = s.ex[s.plan[st.ii].k]; if(e && e.sets) e.sets[st.set] = undefined; runRender(); return; }
@@ -13030,16 +13405,16 @@ function weekEval(ws, we, pws, pwe){
       }
       kocPickOpen = false; render(); evChanged(); },
     evDay, evBugun, pts, actDays, dayMoves, dayInfo, mini:miniGo, tst:tstGo, koc:kocHTML, regLoad:(a, b) => regLoad(a, b), dizK:() => dizK(), work:() => workBug(), ayzGo:(t, d, src) => ayzGo(t, d, src), ayzPrev:t => ayzPrev(t), agr:() => openAgr(), gLib:q => gLib(q), hSay:() => hSay(), yedekAc:() => { openSet = true; render(); }, weekEval,
-    speak, cancelSpeak:() => { try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} },
+    speak, cancelSpeak:stopSpeak,
     sesState:() => ({ on: cfg.ses !== false, key: sevK(), ad: SEV[sevK()].ad, ic: SEV[sevK()].ic, bv: BV() }),
     sesCycle:() => { const ord = ["0","az","orta","cok"], cur = cfg.ses === false ? "0" : sevK(), nx = ord[(ord.indexOf(cur) + 1) % ord.length];
-      if(nx === "0"){ cfg.ses = false; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} sesDiagShow = false; } else { cfg.ses = true; cfg.sesSev = nx; }
+      if(nx === "0"){ cfg.ses = false; stopSpeak(); SFX.bg(false); sesDiagShow = false; } else { cfg.ses = true; cfg.sesSev = nx; }
       saveCfg(); if(cfg.ses){ aud("beep1"); speak("Ses " + SEV[nx].ad.toLocaleLowerCase("tr-TR") + ".", true, {user:true}); } updateSesDiag(); render(); },
-    setSes:v => { if(v === "0"){ cfg.ses = false; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} sesDiagShow = false; } else { cfg.ses = true; if(SEV[v]) cfg.sesSev = v; }
+    setSes:v => { if(v === "0"){ cfg.ses = false; stopSpeak(); SFX.bg(false); sesDiagShow = false; } else { cfg.ses = true; if(SEV[v]) cfg.sesSev = v; }
       if(cfg.ses){ if(sesDiagShow){ sesTestWav = null; spkDiag.ok = window.speechSynthesis ? null : false; spkDiag.err = ""; }
         aud("chime", (ok, md) => { if(sesDiagShow){ sesTestWav = ok; sesTestMode = md || ""; sesTestErr = ok ? "" : String(md || ""); updateSesDiag(); } });
         speak("Sesli koç açık. Ses " + SEV[sevK()].ad.toLocaleLowerCase("tr-TR") + ".", true, {user:true, onDiag:sesDiagShow ? updateSesDiag : null});
-        if(sesDiagShow){ clearTimeout(sesTestTimer); sesTestTimer = setTimeout(() => { if(sesDiagShow && spkDiag.ok === null){ spkDiag.ok = false; spkDiag.err = "timeout"; updateSesDiag(); } }, 1800); } }
+        if(sesDiagShow){ clearTimeout(sesTestTimer); sesTestTimer = setTimeout(() => { if(sesDiagShow && spkDiag.ok === null){ spkDiag.ok = false; spkDiag.err = "timeout"; updateSesDiag(); } }, 2400); } }
       saveCfg(); updateSesDiag(); render(); },
     sesTest:() => { if(cfg.ses === false){ cfg.ses = true; saveCfg(); } runSesTest(); render(); },
     sesDiagSync:updateSesDiag};
