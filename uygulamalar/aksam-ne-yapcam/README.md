@@ -10,7 +10,7 @@
 ## Nasıl çalışır
 - Yemek: evdeki malzemeleri seçersin (67 malzeme, Türkçe harfsiz arama destekli). 155 tarif arasından yapabileceklerin, eksik malzemeler, süre, favoriler (♥) ve adım adım yapılış çıkar. “Kararsızım, sen seç” ve “Son yaptıkların” da var.
 - Ölçüler bardak, kaşık ve adetten grama çevrilir; besin değerleri ve kişiye göre kalori hesaplanır.
-- Kahve: kahve gramına göre su miktarı, 7 öğütücü için ayar, çekirdek defteri (Çekirdeklerim), şampiyon tarifleri (Kasuya, Wang, Medina, Wölfl), gerçek zamanlı demleme sayacı, 3-2-1 döküş zili ve Türkçe sesli yönlendirme.
+- Kahve: **V60** ve **AeroPress** ekipman seçimi; kahve gramına göre su miktarı, 7 öğütücü için V60 ve AeroPress'e ayrı öğütme ayarları, çekirdek defteri (Çekirdeklerim), V60 şampiyon tarifleri (Kasuya, Wang, Medina, Wölfl), 4 AeroPress demleme şekli (James Hoffmann Standart, Ters Yöntem, Hızlı Klasik Alan Adler, Şampiyon Tarzı Bypass), her iki ekipman için hareketli demleme animasyonu, gerçek zamanlı demleme sayacı, 3-2-1 zili ve Türkçe sesli yönlendirme.
 - Profil: üst çubuktan tek dokunuşla açılan pencerede boy, kilo, yaş, hedef ve günlük kalori.
 
 ## Veriler nerede tutuluyor

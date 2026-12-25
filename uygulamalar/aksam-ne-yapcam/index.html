@@ -72,7 +72,7 @@ p{margin:0}
 .btn svg{width:18px;height:18px;flex:none}
 
 /* Layout */
-.layout{padding-block:24px 120px;display:flex;flex-direction:column;gap:28px}
+.layout{padding-block:24px 28px;display:flex;flex-direction:column;gap:28px}
 @media (min-width:920px){
   .layout{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:48px}
   .pantry{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
@@ -242,17 +242,26 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 .plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .plan li{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--sunken);font-size:14px}
 .plan li.p{box-shadow:inset 3px 0 0 var(--cobalt)}
+.plan li.a{box-shadow:inset 3px 0 0 var(--saffron)}
+.plan li.pr{box-shadow:inset 3px 0 0 var(--pepper)}
 .plan .pt{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:13px}
 .plan .pg{font-weight:800;font-variant-numeric:tabular-nums;color:var(--coffee)}
-.cf-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(64px,calc(56px + env(safe-area-inset-left,0px)));background:linear-gradient(to top,var(--bg) 70%,transparent);pointer-events:none}
-@media (min-width:640px){.cf-cta{padding-left:16px;padding-right:16px}}
+.cf-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 70%,transparent);pointer-events:none}
 .cf-cta .btn{pointer-events:auto;display:block;width:100%;max-width:440px;margin:0 auto;padding:15px 22px;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.coffee{padding-bottom:96px}
+.coffee{padding-bottom:24px}
+#uygulamalarim-home-host{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+@media (min-width:920px){#uygulamalarim-home-host{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}}
 .scene{display:block;width:100%;height:100%}
 .scene .wisp{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;opacity:.35}
 .scene .bub{fill:rgba(255,236,210,.85)}
 .kettle{transform-origin:230px 46px;transform:translate(20px,-18px) rotate(20deg);transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .kettle.pour{transform:none}
+.ap-stir-on{animation:apstir .75s ease-in-out infinite;transform-origin:150px 100px}
+.ap-swirl-on{animation:apswirl .7s ease-in-out infinite;transform-origin:150px 255px}
+.ap-parrow{animation:apdown .9s ease-in-out infinite}
+@keyframes apstir{0%,100%{transform:translateX(-11px) rotate(-6deg)}50%{transform:translateX(11px) rotate(6deg)}}
+@keyframes apswirl{0%,100%{transform:rotate(-3.5deg) translateX(-3px)}50%{transform:rotate(3.5deg) translateX(3px)}}
+@keyframes apdown{0%{opacity:.2;transform:translateY(-5px)}50%{opacity:1;transform:translateY(3px)}100%{opacity:.2;transform:translateY(8px)}}
 
 /* Demleme ekranı */
 .brew{position:relative;border:1px solid var(--line);border-radius:16px;scroll-margin-top:12px;background:var(--surface);display:flex;flex-direction:column;
@@ -270,12 +279,12 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 .stage-text{font-size:17px;font-weight:600;line-height:1.4;min-height:2.8em;text-wrap:pretty}
 .scale-read{display:flex;align-items:baseline;justify-content:center;gap:10px;background:var(--coffee-soft);border-radius:14px;padding:10px 14px;font-variant-numeric:tabular-nums}
 @media (min-width:760px){.scale-read{justify-content:flex-start}}
-.scale-read b{font-size:30px;font-weight:800;color:var(--coffee)}
+.scale-read b{font-size:30px;font-weight:800;color:var(--coffee);white-space:nowrap}
 .scale-read span{font-size:13px;font-weight:700;color:var(--muted)}
 .tl-wrap{position:relative;padding-block:4px}
 .timeline{display:flex;height:10px;border-radius:9px;overflow:hidden;gap:2px}
 .timeline i{display:block;height:100%}
-.timeline .seg-p{background:var(--cobalt)} .timeline .seg-w{background:var(--coffee-soft2)}
+.timeline .seg-p{background:var(--cobalt)} .timeline .seg-w{background:var(--coffee-soft2)} .timeline .seg-a{background:var(--saffron)} .timeline .seg-press{background:var(--pepper)}
 .tmark{position:absolute;top:0;width:5px;height:18px;border-radius:3px;background:var(--pepper);transform:translateX(-50%)}
 .drained{padding:14px 18px;font-size:16px;width:100%}
 .advice{margin:0;background:var(--coffee-soft);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.45}
@@ -305,7 +314,7 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 
 /* Mobile bottom bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
-  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(64px,calc(56px + env(safe-area-inset-left,0px)));
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 24px -18px var(--shade)}
 .bar-info{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
 .bar-info b{color:var(--ink);font-size:15px}
@@ -397,8 +406,6 @@ select{width:100%;border:1.5px solid var(--line);background:var(--sunken);color:
 .timer .tb button.sec{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
 .timer.done b{color:var(--leaf)}
 .cook-nav{display:flex;gap:10px;max-width:760px;width:100%;margin:0 auto}
-.cook .cook-nav{padding-left:52px}
-@media (min-width:640px){.cook .cook-nav{padding-left:0}}
 .cook-nav .btn{flex:1;padding:14px;font-size:16px}
 .finish h2{font-family:var(--f-display);font-weight:400;font-size:40px;color:var(--cobalt)}
 
@@ -575,8 +582,9 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
       <button class="btn" type="button" id="clearAll">Seçimi temizle</button>
     </div>
     <details class="ver" id="ver">
-      <summary><span>Akşam Ne Yapcam · <b>Sürüm 3.4</b></span></summary>
+      <summary><span>Akşam Ne Yapcam · <b>Sürüm 3.5</b></span></summary>
       <dl>
+        <div><dt>3.5 · 25 Aralık 2026</dt><dd>Kahve bölümüne AeroPress seçeneği eklendi: V60 ile AeroPress arasında tek dokunuşla geçiş yapılıyor. 4 farklı AeroPress demleme şekli var: James Hoffmann (Standart), Ters Yöntem (Inverted), Hızlı Klasik (Alan Adler) ve Dünya Şampiyonası Tarzı (Yoğun + Bypass). Değirmen öğütme ayarları AeroPress için ayrı hesaplanıp saklanıyor; hareketli AeroPress animasyonu döküş, karıştırma, çalkalama, ters çevirme, bastırma ve bypass adımlarını canlı gösteriyor.</dd></div>
         <div><dt>3.4 · 23 Aralık 2026</dt><dd>Ses ve sayaç güncellendi: daha net zil sesi, döküşten 3 sn önce geri sayım sesi, açılıp kapatılabilen Türkçe sesli yönlendirme ve "Sesi dene" düğmesi eklendi. V60 demleme sayacı artık gerçek saate bağlı: başka uygulamaya geçsen de saniye şaşmıyor. Yemek sayacının sayfa yenilenince sessiz bitme hatası giderildi. Malzeme araması artık Türkçe harfsiz de çalışıyor (sogan, kiyma…). Yemeklerde Favoriler (♥), kahvede Çekirdeklerim defteri ve üstte tek dokunuşla Profil penceresi eklendi. iPhone'da alt düğmelerin köşe düğmesiyle çakışması giderildi.</dd></div>
         <div><dt>3.3 · 12 Aralık 2026</dt><dd>Şampiyon kahve tarifleri kaynaklarından yeniden kontrol edildi. Wölfl: son döküş 100 g. Martin'in 2:25'i çok hızlı süzen Orea V4 demlik ve Sibarist kâğıtla; V60'ta bu su daha geç süzüldüğü için bitiş ≈ 3:00 oldu. Uygulama artık bu yüzden yanlışlıkla "daha kalın öğüt" demiyor. Kasuya: son iki döküş 2:10 ve 2:40'ta (Kasuya'nın Hario için yazdığı tarif). Medina: 30 saniyede bir döküş, 15,5 g. Wang: 92°C. Şampiyon tariflerinde bitiş süresi artık senin kahve miktarına göre ayarlanıyor.</dd></div>
         <div><dt>3.2 · 10 Aralık 2026</dt><dd>Yeni tarif: Tatlı Patatesli Pizza. Tabanı fırında pişmiş tatlı patates, yumurta, kaşar ve biraz undan; üstü salça sosu, kaşar, mantar ve istersen tavuk. Bir Instagram videosundan uyarlandı. Yeni malzeme: Tatlı patates.</dd></div>
@@ -629,7 +637,14 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
   <section class="cf-panel" aria-labelledby="cfTitle">
     <div>
       <h2 class="cf-h" id="cfTitle">V60 demleme</h2>
-      <p class="cf-sub">Kahveni ve değirmenini seç. Su, sıcaklık, öğütme ve döküş planını ben hesaplarım.</p>
+      <p class="cf-sub" id="cfSub">Kahveni ve değirmenini seç. Su, sıcaklık, öğütme ve döküş planını ben hesaplarım.</p>
+    </div>
+    <div class="field">
+      <span class="lbl">Ekipman</span>
+      <div class="seg" id="brewerSeg" role="group" aria-label="Demleme ekipmanı">
+        <button type="button" data-v="v60" aria-pressed="true">V60<small>filtre · döküş</small></button>
+        <button type="button" data-v="aeropress" aria-pressed="false">AeroPress<small>basınç · daldırma</small></button>
+      </div>
     </div>
     <div class="field">
       <span class="lbl" id="doseLbl">Kahve</span>
@@ -675,7 +690,7 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
       </div>
       <div class="gscale" aria-hidden="true">
         <div class="gbar"></div><i class="gmark" id="gmark"></i>
-        <div class="glabels"><span>Türk kahvesi</span><span>Espresso</span><span class="on">V60</span><span>Chemex</span><span>French press</span></div>
+        <div class="glabels" id="glabels"><span>Türk kahvesi</span><span>Espresso</span><span data-b="aeropress">AeroPress</span><span data-b="v60" class="on">V60</span><span>French press</span></div>
       </div>
       <p class="small" id="grindNote"></p>
     </div>
@@ -751,7 +766,7 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
     <div class="cf-stage">
       <div class="demo" id="demoScene" aria-hidden="true"></div>
     </div>
-    <div class="ref">
+    <div class="ref" id="v60ChampsBox">
       <h3 class="lbl">Dünya Brewers Cup şampiyonlarının tarifleri</h3>
       <ul class="champs" id="champs">
         <li><div><b>Tetsu Kasuya · 2016 · 4:6 yöntemi</b><span>20 g · 300 g su · 92°C · 5 döküş (50/70/60/60/60) · 3:30'da bitir</span></div><button class="btn" type="button" data-champ="kasuya" aria-pressed="false">Demle</button></li>
@@ -761,9 +776,19 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
       </ul>
       <p class="small">Kasuya'nın sırrı: suyun ilk %40'ı tatlılık-asidite dengesini, kalan %60'ı gövdeyi belirler. İlk döküşü küçük tutarsan daha tatlı, büyük tutarsan daha asidik olur. Kasuya ve Wang V60, Medina Origami kullandı. Wölfl ise çok hızlı süzen Orea V4 demlik ve Sibarist kâğıtla 2:25'te bitiriyor; V60'ta son 100 g daha geç süzüldüğü için bitişi 3:00 aldım. Bitiş süreleri senin kahve miktarına göre biraz uzar ya da kısalır.</p>
     </div>
-    <div class="ref notes">
-      <h3 class="lbl">Kahvede dikkat et</h3>
-      <ul>
+    <div class="ref" id="apMethodsBox" hidden>
+      <h3 class="lbl">AeroPress demleme şekilleri</h3>
+      <ul class="champs" id="apMethods">
+        <li><div><b>🏆 James Hoffmann · Günlük Klasik</b><span>Standart (düz) · vakumla sıfır damlama · çalkala + yavaş bas · ≈ 2:30</span></div><button class="btn" type="button" data-ap="hoffmann" aria-pressed="false">Demle</button></li>
+        <li><div><b>🔄 Ters Yöntem (Inverted)</b><span>Baş aşağı demleme · karıştır + bekle + ters çevir · gövdeli · ≈ 2:00</span></div><button class="btn" type="button" data-ap="ters" aria-pressed="false">Demle</button></li>
+        <li><div><b>⚡ Hızlı Klasik (Alan Adler)</b><span>Standart · 85°C · düşük asidite, yumuşak ve hızlı · ≈ 1:15</span></div><button class="btn" type="button" data-ap="klasik" aria-pressed="false">Demle</button></li>
+        <li><div><b>🏆 Dünya Şampiyonası Tarzı (Bypass)</b><span>Ters · 82–85°C · yoğun özüt + fincana sıcak su ilavesi · parlak · ≈ 1:50</span></div><button class="btn" type="button" data-ap="wac" aria-pressed="false">Demle</button></li>
+      </ul>
+      <p class="small">Standart yöntemde kâğıt filtreli kapak altta, AeroPress doğrudan fincanın üstünde durur. Ters yöntemde (Inverted) piston altta kalır, demleme bitince fincanı üstüne kapatıp çevirirsin — hiç damlatmaz. Bypass yönteminde haznede yoğun demleyip fincana sıcak su ekleyerek daha parlak, berrak bir tat alırsın.</p>
+    </div>
+    <div class="ref notes" id="coffeeNotes">
+      <h3 class="lbl" id="coffeeNotesTitle">Kahvede dikkat et</h3>
+      <ul id="v60NotesList">
         <li><b>Taze çekirdek.</b> Kavrumdan 3–14 gün sonrası en iyisi; açık kavrum 1 hafta dinlensin. Paketi açınca 1–2 haftada bitir.</li>
         <li><b>Demlemeden hemen önce öğüt.</b> Öğütülmüş kahve aromasını dakikalar içinde kaybetmeye başlar.</li>
         <li><b>Hava almayan kap, serin ve karanlık dolap.</b> Buzdolabına koyma; uzun saklayacaksan günlük porsiyonlarla dondurucuya.</li>
@@ -773,6 +798,15 @@ body:has(#tdock:not([hidden])) .stage{padding-bottom:150px}
         <li><b>Suyu kenarlara değil kahveye dök.</b> Kenardan akan su kahveye değmeden aşağı iner.</li>
         <li><b>Ekşi mi? Daha ince öğüt ya da 1–2°C sıcak su. Acı mı? Daha kalın ya da 1–2°C serin.</b> Her seferinde tek şeyi değiştir.</li>
         <li><b>Soğurken tekrar tat.</b> Ilıdıkça tatlılık öne çıkar; iyi demlenmiş kahve soğuyunca da güzeldir.</li>
+      </ul>
+      <ul id="apNotesList" hidden>
+        <li><b>Tıslama sesinde dur.</b> Son havayı zorlayıp basmak kahveye acılık ve tortu katar; ilk tıslama duyulunca bastırmayı bırak.</li>
+        <li><b>Yavaş ve sakin bas.</b> 20–30 saniyeye yayılan yumuşak bir baskı daha temiz ve tatlı bir fincan verir; çok sert basmak filtreyi zorlar.</li>
+        <li><b>Ters yöntemde güvenlik.</b> Piston lastiğini haznenin içine en az 2 cm oturt ki sıcak su varken kayıp açılmasın; çevirirken fincanı ve hazneyi iki elinle sıkı tut.</li>
+        <li><b>Kâğıt filtreyi sıcak suyla ıslat.</b> Kâğıt tadını alır ve filtrenin kapağa yapışmasını sağlar (çevirirken düşmez).</li>
+        <li><b>Öğütme V60'tan biraz ince.</b> AeroPress basınçla süzdüğü için V60'a göre 1–3 kademe daha ince öğütmek gövdeyi ve tatlılığı dengeler.</li>
+        <li><b>Ekşi mi? Daha ince öğüt ya da 15 sn uzun beklet. Acı mı? Daha kalın öğüt ya da su sıcaklığını 2–3°C düşür.</b></li>
+        <li><b>Temizliği 5 saniye.</b> Kapağı aç, pistonu sonuna kadar itince kahve diski çöpe pıt diye düşer; lastiği suyla durulayıp pistonu tamamen dışarıda sakla (conta uzun ömürlü olur).</li>
       </ul>
     </div>
   </section>
@@ -2964,16 +2998,16 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTi
 
 renderPantry(); renderResults(); initRecent(); initDock(); updateProfPill();
 
-/* ---------- Kahve: V60 ---------- */
-// Öğütme değerleri her değirmen için yaygın V60 başlangıç ayarlarıdır; kişiye göre ±1-2 kademe oynar.
+/* ---------- Kahve: V60 & AeroPress ---------- */
+// Öğütme değerleri her değirmen için yaygın V60 (v) ve AeroPress (ap) başlangıç ayarlarıdır; kişiye göre ±1-2 kademe oynar.
 const GRINDERS=[
-  {id:"tchibo",n:"Tchibo elektrikli (26 kademe)",unit:"kademe",step:1,v:{acik:11,orta:12,koyu:13},hint:"Tchibo kılavuzu filtre ve el demlemesi için 10–14 arasını öneriyor (1 en ince, 26 en kalın)."},
-  {id:"comandante",n:"Comandante C40",unit:"klik",step:1,v:{acik:23,orta:25,koyu:27}},
-  {id:"timemore",n:"Timemore C2 / C3",unit:"klik",step:1,v:{acik:15,orta:16,koyu:18}},
-  {id:"kultra",n:"1Zpresso K-Ultra",unit:"kadran",step:0.1,v:{acik:6.5,orta:7,koyu:7.5}},
-  {id:"encore",n:"Baratza Encore",unit:"ayar",step:1,v:{acik:14,orta:15,koyu:17}},
-  {id:"ode",n:"Fellow Ode Gen 2",unit:"ayar",step:1,v:{acik:4,orta:5,koyu:6}},
-  {id:"hazir",n:"Hazır öğütülmüş / dükkânda öğüttür",unit:"",step:0,v:null}
+  {id:"tchibo",n:"Tchibo elektrikli (26 kademe)",unit:"kademe",step:1,v:{acik:11,orta:12,koyu:13},ap:{acik:9,orta:10,koyu:11},hint:"Tchibo kılavuzu filtre ve el demlemesi için 10–14 arasını öneriyor (1 en ince, 26 en kalın)."},
+  {id:"comandante",n:"Comandante C40",unit:"klik",step:1,v:{acik:23,orta:25,koyu:27},ap:{acik:18,orta:20,koyu:22}},
+  {id:"timemore",n:"Timemore C2 / C3",unit:"klik",step:1,v:{acik:15,orta:16,koyu:18},ap:{acik:12,orta:13,koyu:15}},
+  {id:"kultra",n:"1Zpresso K-Ultra",unit:"kadran",step:0.1,v:{acik:6.5,orta:7,koyu:7.5},ap:{acik:5.5,orta:6.0,koyu:6.5}},
+  {id:"encore",n:"Baratza Encore",unit:"ayar",step:1,v:{acik:14,orta:15,koyu:17},ap:{acik:11,orta:12,koyu:14}},
+  {id:"ode",n:"Fellow Ode Gen 2",unit:"ayar",step:1,v:{acik:4,orta:5,koyu:6},ap:{acik:3,orta:4,koyu:5}},
+  {id:"hazir",n:"Hazır öğütülmüş / dükkânda öğüttür",unit:"",step:0,v:null,ap:null}
 ];
 // total: 15 g için hedef süre (sn). Her fazladan gram +2 sn, en fazla +45 sn (15 g ≈ 3:00, 22 g ≈ 3:15, 30 g ≈ 3:30)
 const ROAST={acik:{temp:95,total:195,shift:-0.25},orta:{temp:92,total:180,shift:0},koyu:{temp:88,total:165,shift:0.25}};
@@ -3000,12 +3034,29 @@ const METHODS={
   medina:{name:"🏆 Carlos Medina 5 döküş (2023 şampiyonu)",desc:"30 saniyede bir, 5 eşit döküş. Parlak, berrak tat."},
   wolfl:{name:"🏆 Martin Wölfl (2024 şampiyonu)",desc:"40 saniyede bir 3 küçük döküş, 2:00'de büyük son döküş. Martin hızlı süzen bir demlikle 2:25'te bitiriyor; V60'ta son döküş daha geç süzülür. Gövdeli."}
 };
-function pickMethod(){ const ks=Object.keys(METHODS).filter(k=>k!==cf.style); cf.style=ks[Math.floor(Math.random()*ks.length)]; }
+const AP_METHODS={
+  hoffmann:{name:"🏆 James Hoffmann (Standart)",short:"James Hoffmann",inverted:false,
+    desc:"Standart (düz) yöntem: tüm suyu dök, pistonla vakum yapıp damlamayı durdur, 2:00'de hafifçe çalkala ve yavaşça bas. Dengeli ve berrak."},
+  ters:{name:"🔄 Ters Yöntem (Inverted)",short:"Ters Yöntem",inverted:true,
+    desc:"Baş aşağı demleme: hiç damlatmadan tam daldırma, karıştırma sonrası fincanın üstüne ters çevirip bas. Gövdeli ve tatlı."},
+  klasik:{name:"⚡ Hızlı Klasik (Alan Adler)",short:"Hızlı Klasik",inverted:false,
+    desc:"AeroPress mucidinin 85°C ile hızlı tarifi: dök, 10 sn karıştır, kısa bekle ve bas. Düşük asiditeli, yumuşak ve pratik."},
+  wac:{name:"🏆 Şampiyon Tarzı (Yoğun + Bypass)",short:"Şampiyon Tarzı",inverted:true,
+    desc:"Ters yöntemde daha serin suyla (82–85°C) yoğun demleyip fincana sıcak su ekleme (bypass). Parlak, meyvemsi ve tertemiz."}
+};
+const isAp=()=>cf.brewer==="aeropress";
+function pickMethod(){
+  if(isAp()){ const ks=Object.keys(AP_METHODS).filter(k=>k!==cf.apStyle); cf.apStyle=ks[Math.floor(Math.random()*ks.length)]; }
+  else { const ks=Object.keys(METHODS).filter(k=>k!==cf.style); cf.style=ks[Math.floor(Math.random()*ks.length)]; }
+}
 const CKEY="aksam-ne-yapcam:kahve";
 const ROAST_LBL={acik:"Açık",orta:"Orta",koyu:"Koyu"};
-let cf={dose:15,ratio:16,roast:"orta",grinder:"tchibo",off:{},vessel:"surahi",tsize:500,sound:true,voice:true,beans:[],beanId:""};
+let cf={brewer:"v60",dose:15,ratio:16,roast:"orta",grinder:"tchibo",off:{},apOff:{},apStyle:"hoffmann",vessel:"surahi",tsize:500,sound:true,voice:true,beans:[],beanId:""};
 try{const s=JSON.parse(localStorage.getItem(CKEY)||"null"); if(s&&typeof s==="object") cf=Object.assign(cf,s);}catch(e){}
+if(cf.brewer!=="aeropress") cf.brewer="v60";
 if(!cf.off||typeof cf.off!=="object") cf.off={};
+if(!cf.apOff||typeof cf.apOff!=="object") cf.apOff={};
+if(!AP_METHODS[cf.apStyle]) cf.apStyle="hoffmann";
 if(!Array.isArray(cf.beans)) cf.beans=[];
 cf.beans=cf.beans.filter(b=>b&&typeof b.name==="string"&&b.name.trim()).slice(0,30);
 if(typeof cf.beanId!=="string") cf.beanId="";
@@ -3021,7 +3072,7 @@ if(!ROAST[cf.roast]) cf.roast="orta";
 if(![15,16,17].includes(cf.ratio)) cf.ratio=16;
 let cfDoc=null, cfTimer=0;
 function csave(){try{localStorage.setItem(CKEY,JSON.stringify(cf))}catch(e){}
-  if(cfDoc){ clearTimeout(cfTimer); cfTimer=setTimeout(()=>{ try{ const o={dose:cf.dose,ratio:cf.ratio,roast:cf.roast,grinder:cf.grinder,off:Object.assign({},cf.off),styleDay:cf.styleDay||"",styleSel:cf.styleSel||"",sound:cf.sound!==false,voice:cf.voice!==false,beans:cf.beans.slice(0,30),beanId:cf.beanId||""}; Promise.resolve(cfDoc.set(o)).catch(()=>{}); }catch(e){} },700); } }
+  if(cfDoc){ clearTimeout(cfTimer); cfTimer=setTimeout(()=>{ try{ const o={brewer:cf.brewer,dose:cf.dose,ratio:cf.ratio,roast:cf.roast,grinder:cf.grinder,off:Object.assign({},cf.off),apOff:Object.assign({},cf.apOff),styleDay:cf.styleDay||"",styleSel:cf.styleSel||"",apDay:cf.apDay||"",apSel:cf.apSel||"",sound:cf.sound!==false,voice:cf.voice!==false,beans:cf.beans.slice(0,30),beanId:cf.beanId||""}; Promise.resolve(cfDoc.set(o)).catch(()=>{}); }catch(e){} },700); } }
 /* 2.7: kahve ayarları yerel veritabanında saklanır */
 (async()=>{ try{
   if(!window.claude||!claude.use) return;
@@ -3029,25 +3080,85 @@ function csave(){try{localStorage.setItem(CKEY,JSON.stringify(cf))}catch(e){}
   const id=await u.id(); if(!id) return;
   const d=db.collection("data/users/"+id).doc("kahve"); const snap=await d.get();
   if(snap.exists){ const s=snap.data()||{};
+    if(s.brewer==="aeropress"||s.brewer==="v60") cf.brewer=s.brewer;
     if(s.dose>=10&&s.dose<=40) cf.dose=s.dose; if([15,16,17].includes(s.ratio)) cf.ratio=s.ratio;
     if(ROAST[s.roast]) cf.roast=s.roast; if(GRINDERS.some(g=>g.id===s.grinder)) cf.grinder=s.grinder;
     if(s.off&&typeof s.off==="object") cf.off=Object.assign({},s.off);
+    if(s.apOff&&typeof s.apOff==="object") cf.apOff=Object.assign({},s.apOff);
     if(typeof s.sound==="boolean") cf.sound=s.sound;
     if(typeof s.voice==="boolean") cf.voice=s.voice;
     if(Array.isArray(s.beans)) cf.beans=s.beans.filter(b=>b&&typeof b.name==="string"&&b.name.trim()).slice(0,30);
     if(typeof s.beanId==="string") cf.beanId=s.beanId;
     AUDIO.sound=cf.sound!==false; AUDIO.voice=cf.voice!==false; syncAudioUI();
     if(s.styleDay===todayKey()&&METHODS[s.styleSel]){ cf.styleDay=s.styleDay; cf.styleSel=s.styleSel; cf.style=s.styleSel; }
+    if(s.apDay===todayKey()&&AP_METHODS[s.apSel]){ cf.apDay=s.apDay; cf.apSel=s.apSel; cf.apStyle=s.apSel; }
     try{localStorage.setItem(CKEY,JSON.stringify(cf))}catch(e){}
     cfDoc=d; if(!$("#coffeeView").hidden) renderCoffee();
   } else { cfDoc=d; if(!(snap.metadata&&snap.metadata.fromCache)) csave(); }
 }catch(e){} })();
 const grinder=()=>GRINDERS.find(g=>g.id===cf.grinder)||GRINDERS[0];
+const curOffMap=()=>isAp()?cf.apOff:cf.off;
 const fmtGrind=(g,v)=>g.step<1? v.toFixed(1).replace(".",",") : String(Math.round(v));
-// Büyük demlemede (24 g ve üstü) öğütme 1 kademe kalınlaşır
-const bigBump=g=>cf.dose>=24? (g.step<1?0.2:1) : 0;
-function grindNow(){const g=grinder(); return g.v? g.v[cf.roast]+(cf.off[g.id]||0)+bigBump(g) : null;}
+// Büyük demlemede (V60'ta 24 g ve üstü) öğütme 1 kademe kalınlaşır
+const bigBump=g=>(!isAp()&&cf.dose>=24)? (g.step<1?0.2:1) : 0;
+function grindNow(){const g=grinder(), tbl=isAp()?g.ap:g.v; return tbl? tbl[cf.roast]+(curOffMap()[g.id]||0)+bigBump(g) : null;}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+
+function apPlan(){
+  const C=cf.dose, W=Math.round(C*cf.ratio), stKey=AP_METHODS[cf.apStyle]?cf.apStyle:"hoffmann";
+  const M=AP_METHODS[stKey], maxCh=250;
+  let temp, chW, bypass=0, st;
+  if(stKey==="hoffmann"){
+    temp=cf.roast==="acik"?96:cf.roast==="koyu"?85:92;
+    chW=Math.min(maxCh,W); bypass=Math.max(0,W-chW);
+    st=[
+      {name:"Su dök",act:"pour",pour:true,start:0,end:15,from:0,target:chW,text:`${chW} g suyu kahvenin tamamını ıslatacak şekilde dök.`},
+      {name:"Pistonu tak",act:"cap",pour:false,start:15,end:25,target:chW,text:"Pistonu hazneye sadece 1 cm geçirip bırak; vakum oluşsun, aşağı damlamasın."},
+      {name:"Demlensin",act:"steep",pour:false,start:25,end:120,target:chW,text:"2:00'ye kadar bekle, kahve sıcak suda aromasını salsın."},
+      {name:"Çalkala",act:"swirl",pour:false,start:120,end:125,target:chW,text:"AeroPress'i fincanla birlikte dairesel çevir; üstteki kabuk dibe çöksün."},
+      {name:"Yavaşça bastır",act:"press",pour:false,start:125,end:150,target:chW,text:"25–30 saniyede sakin ve sabit baskıyla sonuna kadar bas. Tıslama gelince dur."}
+    ];
+    if(bypass>0) st.push({name:"Sıcak su ekle",act:"bypass",pour:true,bypass,start:150,end:160,from:chW,target:W,text:`Hazne 250 ml aldığı için kalan ${bypass} g sıcak suyu fincana ekleyip karıştır.`});
+  } else if(stKey==="ters"){
+    temp=cf.roast==="acik"?93:cf.roast==="koyu"?85:90;
+    chW=Math.min(maxCh,W); bypass=Math.max(0,W-chW);
+    const bloom=Math.min(chW,Math.max(40,Math.round(C*3/5)*5));
+    st=[
+      {name:"Islatma",act:"pour",pour:true,start:0,end:15,from:0,target:bloom,text:`Ters duran hazneye ${bloom} g su dök, bütün kahve ıslansın.`},
+      {name:"Karıştır",act:"stir",pour:false,start:15,end:25,target:bloom,text:"Kaşıkla 5–6 kez nazikçe karıştır, kuru topak kalmasın."},
+      {name:"Suyu tamamla",act:"pour",pour:true,start:25,end:40,from:bloom,target:chW,text:`${chW} g olana kadar kalan suyu dök.`},
+      {name:"Demlensin",act:"steep",pour:false,start:40,end:85,target:chW,text:"Islatılmış kâğıt filtreli kapağı sıkıca vidala ve bekle."},
+      {name:"Ters çevir",act:"flip",pour:false,start:85,end:95,target:chW,text:"Fincanı üstüne kapat, iki elinle sıkı tutup dikkatlice ters çevir!"},
+      {name:"Yavaşça bastır",act:"press",pour:false,start:95,end:120,target:chW,text:"25 saniyede sakin bir baskıyla fincana bas; tıslama gelince dur."}
+    ];
+    if(bypass>0) st.push({name:"Sıcak su ekle",act:"bypass",pour:true,bypass,start:120,end:130,from:chW,target:W,text:`Fincana kalan ${bypass} g sıcak suyu ekleyip karıştır.`});
+  } else if(stKey==="klasik"){
+    temp=85;
+    chW=Math.min(maxCh,W); bypass=Math.max(0,W-chW);
+    st=[
+      {name:"Su dök",act:"pour",pour:true,start:0,end:15,from:0,target:chW,text:`85°C ${chW} g suyu kahvenin üstüne hızlıca dök.`},
+      {name:"Karıştır",act:"stir",pour:false,start:15,end:25,target:chW,text:"10 saniye boyunca kaşıkla nazikçe karıştır."},
+      {name:"Kısa bekle",act:"steep",pour:false,start:25,end:45,target:chW,text:"Pistonu 1 cm yerleştirip 20 saniye bekle."},
+      {name:"Yavaşça bastır",act:"press",pour:false,start:45,end:75,target:chW,text:"30 saniyede sakin ve dengeli bir baskıyla bas; tıslayınca dur."}
+    ];
+    if(bypass>0) st.push({name:"Sıcak su ekle",act:"bypass",pour:true,bypass,start:75,end:85,from:chW,target:W,text:`Fincana kalan ${bypass} g sıcak suyu ekleyip karıştır.`});
+  } else {
+    // wac: Dünya Şampiyonası tarzı (ters + yoğun + bypass)
+    temp=cf.roast==="acik"?85:cf.roast==="koyu"?80:82;
+    chW=W>160? Math.min(200,Math.max(120,Math.round(W*0.68/5)*5)) : W;
+    bypass=Math.max(0,W-chW);
+    st=[
+      {name:"Su dök",act:"pour",pour:true,start:0,end:15,from:0,target:chW,text:`Ters hazneye ${chW} g su dök (${temp}°C).`},
+      {name:"Karıştır",act:"stir",pour:false,start:15,end:30,target:chW,text:"Kaşıkla ileri-geri 10 kez nazikçe karıştır."},
+      {name:"Demlensin",act:"steep",pour:false,start:30,end:65,target:chW,text:"Islatılmış filtreli kapağı sıkıca kapat ve bekle."},
+      {name:"Ters çevir",act:"flip",pour:false,start:65,end:75,target:chW,text:"Fincanı üstüne kapatıp iki elinle dikkatlice ters çevir!"},
+      {name:"Yavaşça bastır",act:"press",pour:false,start:75,end:100,target:chW,text:"25 saniyede yumuşak bir baskıyla fincana bas; tıslayınca dur."}
+    ];
+    if(bypass>0) st.push({name:"Sıcak su ekle (Bypass)",act:"bypass",pour:true,bypass,start:100,end:110,from:chW,target:W,text:`Fincandaki yoğun kahveye ${bypass} g sıcak su ekle (toplam ${W} g) ve karıştır.`});
+  }
+  const T=st[st.length-1].end;
+  return {brewer:"aeropress",inverted:M.inverted,C,W,chW,bypass,T,temp,cup:Math.max(40,W-Math.round(1.6*C)),vessel:"surahi",cap:500,stages:st,apName:M.short};
+}
 
 function champPlan(ch){
   const C=cf.dose, W=Math.round(C*cf.ratio), T=ch.T+Math.round(Math.min(45,Math.max(-15,(C-ch.dose)*2))/5)*5, st=[]; let prev=0;
@@ -3058,9 +3169,10 @@ function champPlan(ch){
     prev=tg;
   });
   st.push({name:"Süzülme",pour:false,start:st[st.length-1].end,end:T,target:W,text:`Kahve süzülüyor, ${mmss(T)} civarında bitmeli. ${ch.drain||""}Çok önce biterse daha ince, çok geç biterse daha kalın öğüt.`});
-  return {C,W,T,temp:ch.temp,cup:W-2*C,vessel:cf.vessel,cap:cf.tsize,stages:st,champ:ch.name};
+  return {brewer:"v60",C,W,T,temp:ch.temp,cup:W-2*C,vessel:cf.vessel,cap:cf.tsize,stages:st,champ:ch.name};
 }
 function brewPlan(){
+  if(isAp()) return apPlan();
   if(cf.style!=="auto"&&CHAMPS[cf.style]) return champPlan(CHAMPS[cf.style]);
   const C=cf.dose, W=Math.round(C*cf.ratio), R=ROAST[cf.roast];
   const T=Math.round(R.total+Math.min(45,Math.max(0,(C-15)*2)));
@@ -3100,56 +3212,84 @@ function brewPlan(){
       {...drain,start:e3,end:T}
     ];
   }
-  return {C,W,T,temp:R.temp,cup:W-2*C,vessel:cf.vessel,cap:cf.tsize,stages:st};
+  return {brewer:"v60",C,W,T,temp:R.temp,cup:W-2*C,vessel:cf.vessel,cap:cf.tsize,stages:st};
 }
 
 function renderCoffee(){
-  const P=brewPlan(), g=grinder(), R=ROAST[cf.roast];
-  const th=cf.vessel==="termos";
+  const P=brewPlan(), g=grinder(), R=ROAST[cf.roast], ap=isAp();
+  const th=!ap && cf.vessel==="termos";
+  $("#cfTitle").textContent=ap?"AeroPress demleme":"V60 demleme";
+  $("#cfSub").textContent=ap?"Kahveni, değirmenini ve AeroPress şeklini seç. Su, sıcaklık, öğütme ve bastırma adımlarını ben hesaplarım."
+    :"Kahveni ve değirmenini seç. Su, sıcaklık, öğütme ve döküş planını ben hesaplarım.";
+  if(!$("#coffeeView").hidden) $("#when").textContent=ap?"Kahve molası · AeroPress":"Kahve molası · V60 demleme";
+  document.querySelectorAll("#brewerSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===cf.brewer));
+  $("#v60ChampsBox").hidden=ap; $("#apMethodsBox").hidden=!ap;
+  $("#v60NotesList").hidden=ap; $("#apNotesList").hidden=!ap;
+  $("#coffeeNotesTitle").textContent=ap?"AeroPress'te dikkat et":"Kahvede dikkat et";
   $("#doseOut").textContent=cf.dose+" g";
-  $("#doseMl").innerHTML=`${P.W} ml su<small>≈ ${P.cup} ml kahve ${th?"termosa":"fincana"}</small>`;
+  $("#doseMl").innerHTML=`${P.W} ml su<small>${ap&&P.bypass?`${P.chW} ml hazne + ${P.bypass} ml bypass`:`≈ ${P.cup} ml kahve ${th?"termosa":"fincana"}`}</small>`;
   document.querySelectorAll("#tsizeSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===cf.tsize));
-  const big=cf.dose>30, need=thermosNeed();
+  const big=!ap && cf.dose>30, need=thermosNeed();
   let dn="";
-  if(th) dn+= need>30
-    ? `${cf.tsize} ml termosu ağzına kadar doldurmak için ${need} g gerekir; bu büyük boy V60 (03) ister. V60 02 ile en fazla 30 g kullan, ≈ ${30*(cf.ratio-2)} ml çıkar. `
-    : `${need} g ile ${cf.tsize} ml termos ağzına kadar dolar. `;
-  if(big) dn+="V60 02 en fazla 30 g alır; bu miktar için büyük boy V60 (03) kullan.";
+  if(ap){
+    if(P.W>250 && cf.apStyle!=="wac") dn=`AeroPress haznesi yaklaşık 250 ml su alır; ${P.chW} ml'si haznede demlenecek, kalan ${P.bypass} ml sıcak su son adımda fincana eklenecek (bypass).`;
+    else if(cf.apStyle==="wac" && P.bypass>0) dn=`Şampiyon tarzı: ${P.chW} ml suyla haznede yoğun demleyip fincana ${P.bypass} ml sıcak su (bypass) ekliyoruz.`;
+  } else {
+    if(th) dn+= need>30
+      ? `${cf.tsize} ml termosu ağzına kadar doldurmak için ${need} g gerekir; bu büyük boy V60 (03) ister. V60 02 ile en fazla 30 g kullan, ≈ ${30*(cf.ratio-2)} ml çıkar. `
+      : `${need} g ile ${cf.tsize} ml termos ağzına kadar dolar. `;
+    if(big) dn+="V60 02 en fazla 30 g alır; bu miktar için büyük boy V60 (03) kullan.";
+  }
   $("#doseNote").hidden=!dn; $("#doseNote").textContent=dn;
   document.querySelectorAll("#presets [data-p]").forEach(b=>{const p=PRESETS[b.dataset.p];
-    b.setAttribute("aria-pressed", cf.style==="auto"&&p.vessel===cf.vessel&&p.dose===cf.dose&&p.ratio===cf.ratio&&(!p.tsize||p.tsize===cf.tsize));});
+    b.setAttribute("aria-pressed", !ap&&cf.style==="auto"&&p.vessel===cf.vessel&&p.dose===cf.dose&&p.ratio===cf.ratio&&(!p.tsize||p.tsize===cf.tsize));});
   document.querySelectorAll("#champs [data-champ]").forEach(b=>{const on=cf.style===b.dataset.champ; b.setAttribute("aria-pressed",on); b.textContent=on?"Seçili":"Demle";});
-  const M=METHODS[cf.style]||METHODS.auto;
+  document.querySelectorAll("#apMethods [data-ap]").forEach(b=>{const on=cf.apStyle===b.dataset.ap; b.setAttribute("aria-pressed",on); b.textContent=on?"Seçili":"Demle";});
+  const M=ap?(AP_METHODS[cf.apStyle]||AP_METHODS.hoffmann):(METHODS[cf.style]||METHODS.auto);
   $("#methodName").textContent=M.name; $("#methodDesc").textContent=`${M.desc} ${P.C} g kahve, ${P.W} ml su, ${P.temp}°C, ≈ ${mmss(P.T)}.`;
-  $("#planTitle").textContent= `Döküş planı · ${M.name}`;
+  $("#planTitle").textContent= `${ap?"Demleme adımları":"Döküş planı"} · ${M.name}`;
   $("#stCupLbl").textContent=th?"Termosa":"Fincan";
-  const kettleTip=` Kettle'ı ${P.temp}°C'ye ayarla, sıcak tutma modunu aç ve gerekenden 100 ml fazla su koy. Her döküşten sonra tabanına geri koy, kapatma.`;
-  $("#brewTip").textContent=(th?"Termosu kaynar suyla doldurup birkaç dakika ısıt, demlemeden hemen önce boşalt. Kahve biter bitmez kapağı kapat; termos ağzına kadar dolu olursa aroma daha iyi korunur. En lezzetli hali ilk yarım saatte."
-    :"Kâğıt filtreyi sıcak suyla ıslatıp o suyu dök. Kahveyi koy, yatağı düzle, teraziyi sıfırla.")+kettleTip;
+  if(ap){
+    const apPrep=P.inverted
+      ? `AeroPress'i ters kur (piston haznenin içinde en az 2 cm otursun). Kahveyi koy, teraziyi sıfırla. Kâğıt filtreyi kapağa koyup sıcak suyla ıslat ve yanında hazır tut. Suyu ${P.temp}°C'ye getir.`
+      : `Kâğıt filtreyi kapağa takıp sıcak suyla ıslat, kapağı sıkıca vidala ve AeroPress'i fincanın üstüne oturt. Kahveyi koy, teraziyi sıfırla. Suyu ${P.temp}°C'ye getir.`;
+    $("#brewTip").textContent=apPrep;
+  } else {
+    const kettleTip=` Kettle'ı ${P.temp}°C'ye ayarla, sıcak tutma modunu aç ve gerekenden 100 ml fazla su koy. Her döküşten sonra tabanına geri koy, kapatma.`;
+    $("#brewTip").textContent=(th?"Termosu kaynar suyla doldurup birkaç dakika ısıt, demlemeden hemen önce boşalt. Kahve biter bitmez kapağı kapat; termos ağzına kadar dolu olursa aroma daha iyi korunur. En lezzetli hali ilk yarım saatte."
+      :"Kâğıt filtreyi sıcak suyla ıslatıp o suyu dök. Kahveyi koy, yatağı düzle, teraziyi sıfırla.")+kettleTip;
+  }
   document.querySelectorAll("#ratioSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===cf.ratio));
   document.querySelectorAll("#roastSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===cf.roast));
   const gs=$("#grinder"); if(!gs.options.length) gs.innerHTML=GRINDERS.map(x=>`<option value="${x.id}">${x.n}</option>`).join(""); gs.value=g.id;
-  const v=grindNow(), gv=$("#grindVal");
+  document.querySelectorAll("#glabels [data-b]").forEach(s=>s.classList.toggle("on",s.dataset.b===cf.brewer));
+  const v=grindNow(), gv=$("#grindVal"), offMap=curOffMap();
   if(v===null){
-    gv.textContent="Orta-ince"; gv.classList.add("txt"); $("#grindUnit").textContent="iri deniz tuzu kıvamı";
+    gv.textContent=ap?"İnce-orta":"Orta-ince"; gv.classList.add("txt"); $("#grindUnit").textContent=ap?"sofra tuzu – deniz tuzu arası":"iri deniz tuzu kıvamı";
     $("#gMinus").hidden=$("#gPlus").hidden=true;
-    $("#grindNote").textContent="Paketinde “filtre kahve” yazanı al ya da dükkânda “V60 için orta-ince öğütün” de.";
+    $("#grindNote").textContent=ap?"Dükkânda “AeroPress için ince-orta öğütün” de (V60'tan bir tık daha ince)."
+      :"Paketinde “filtre kahve” yazanı al ya da dükkânda “V60 için orta-ince öğütün” de.";
   } else {
     gv.textContent=fmtGrind(g,v); gv.classList.remove("txt"); $("#grindUnit").textContent=g.unit;
     $("#gMinus").hidden=$("#gPlus").hidden=false;
-    const off=cf.off[g.id]||0;
-    $("#grindNote").textContent=(g.hint?g.hint+" ":"")+(bigBump(g)?"Büyük demleme olduğu için 1 kademe kalın ayarlandı. ":"")+(off?`Kendi ayarın: başlangıca göre ${off>0?"+":""}${fmtGrind(g,off)}. `:"")+"Ekşi ve sulu geldiyse 1 kademe ince, acı ve buruk geldiyse 1 kademe kalın aç. Her değirmen biraz farklıdır; bu bir başlangıç noktası.";
+    const off=offMap[g.id]||0;
+    $("#grindNote").textContent=(ap?"AeroPress ayarı V60'tan birkaç kademe daha ince ve ayrı saklanır. ":(g.hint?g.hint+" ":""))+(bigBump(g)?"Büyük demleme olduğu için 1 kademe kalın ayarlandı. ":"")+(off?`Kendi ayarın: başlangıca göre ${off>0?"+":""}${fmtGrind(g,off)}. `:"")+"Ekşi ve sulu geldiyse 1 kademe ince, acı ve buruk geldiyse 1 kademe kalın aç. Her değirmen biraz farklıdır; bu bir başlangıç noktası.";
   }
-  const offN=v===null?0:(cf.off[g.id]||0)/(g.step||1);
-  $("#gmark").style.left=Math.max(32,Math.min(68,50+R.shift*24+offN*3))+"%";
+  const offN=v===null?0:(offMap[g.id]||0)/(g.step||1);
+  const basePos=ap?42:58;
+  $("#gmark").style.left=Math.max(24,Math.min(72,basePos+R.shift*18+offN*2.6))+"%";
   $("#stWater").textContent=P.W; $("#stTemp").textContent=P.temp; $("#stCup").textContent=P.cup; $("#stTime").textContent=mmss(P.T);
-  $("#plan").innerHTML=P.stages.map(s=>`<li class="${s.pour?"p":""}"><span class="pt">${mmss(s.start)}–${mmss(s.end)}</span><span><b>${s.name}</b></span><span class="pg">${s.pour?s.target+" g":""}</span></li>`).join("");
+  $("#plan").innerHTML=P.stages.map(s=>{
+    const cls=s.act==="press"?"pr":s.pour?"p":(s.act==="stir"||s.act==="swirl"||s.act==="flip"||s.act==="cap")?"a":"";
+    const right=s.act==="bypass"?`+${s.bypass} g`:s.pour?`${s.target} g`:s.act==="press"?"bas":"";
+    return `<li class="${cls}"><span class="pt">${mmss(s.start)}–${mmss(s.end)}</span><span><b>${s.name}</b></span><span class="pg">${right}</span></li>`;
+  }).join("");
   renderBeans();
   demo.reset();
 }
 function beanSettingText(){
   const g=grinder(), v=grindNow();
-  return `${ROAST_LBL[cf.roast]||"Orta"} kavrum · ${g.n}${v!==null?` · ${fmtGrind(g,v)} ${g.unit}`:""}`;
+  return `${isAp()?"AeroPress":"V60"} · ${ROAST_LBL[cf.roast]||"Orta"} kavrum · ${g.n}${v!==null?` · ${fmtGrind(g,v)} ${g.unit}`:""}`;
 }
 function renderBeans(){
   const list=$("#beanList"), prev=$("#beanPreview");
@@ -3159,16 +3299,17 @@ function renderBeans(){
     list.innerHTML=`<p class="small">Kullandığın çekirdeği en iyi öğütme ayarıyla kaydet; bir dahaki pakette tek dokunuşla geri yükle.</p>`;
     return;
   }
-  const curG=grinder(), curOff=curG.v?(cf.off[curG.id]||0):0;
+  const curG=grinder(), curOff=curG.v?(curOffMap()[curG.id]||0):0;
   list.innerHTML=cf.beans.map(b=>{
-    const on=cf.beanId===b.id;
+    const on=cf.beanId===b.id, bBrewer=b.brewer==="aeropress"?"aeropress":"v60";
     const gObj=GRINDERS.find(x=>x.id===b.grinder)||GRINDERS[0];
-    const gTxt=b.grindTxt||(gObj.v?`${fmtGrind(gObj,gObj.v[b.roast]||gObj.v.orta)} ${gObj.unit}`:"Orta-ince");
-    const dirty=on && (b.roast!==cf.roast || b.grinder!==cf.grinder || (b.off||0)!==curOff);
+    const gTbl=bBrewer==="aeropress"?gObj.ap:gObj.v;
+    const gTxt=b.grindTxt||(gTbl?`${fmtGrind(gObj,gTbl[b.roast]||gTbl.orta)} ${gObj.unit}`:"Orta-ince");
+    const dirty=on && (bBrewer!==cf.brewer || b.roast!==cf.roast || b.grinder!==cf.grinder || (b.off||0)!==curOff);
     return `<div class="bean-item${on?" on":""}">
       <button type="button" class="bean-pick" data-bean="${escH(b.id)}">
         <b>${escH(b.name)}</b>
-        <small>${ROAST_LBL[b.roast]||"Orta"} · ${escH(gObj.n.split(" (")[0])} · ${escH(gTxt)}${b.note?` · ${escH(b.note)}`:""}</small>
+        <small>${bBrewer==="aeropress"?"AeroPress":"V60"} · ${ROAST_LBL[b.roast]||"Orta"} · ${escH(gObj.n.split(" (")[0])} · ${escH(gTxt)}${b.note?` · ${escH(b.note)}`:""}</small>
       </button>
       <div class="bean-acts">
         ${dirty?`<button type="button" class="bean-mini" data-bean-upd="${escH(b.id)}">Güncelle</button>`:""}
@@ -3186,8 +3327,8 @@ $("#beanSave").addEventListener("click",()=>{
   const name=$("#beanName").value.trim().slice(0,60);
   if(!name){ toast("Çekirdek adını yaz"); $("#beanName").focus(); return; }
   const note=$("#beanNote").value.trim().slice(0,120);
-  const g=grinder(), v=grindNow();
-  const item={id:"b_"+Date.now(),name,note,roast:cf.roast,grinder:g.id,off:g.v?(cf.off[g.id]||0):0,grindTxt:v===null?"Orta-ince":`${fmtGrind(g,v)} ${g.unit}`,t:dayKey()};
+  const g=grinder(), v=grindNow(), offMap=curOffMap();
+  const item={id:"b_"+Date.now(),name,note,brewer:cf.brewer,roast:cf.roast,grinder:g.id,off:g.v?(offMap[g.id]||0):0,grindTxt:v===null?(isAp()?"İnce-orta":"Orta-ince"):`${fmtGrind(g,v)} ${g.unit}`,t:dayKey()};
   cf.beans=[item].concat(cf.beans).slice(0,30); cf.beanId=item.id;
   $("#beanName").value=""; $("#beanNote").value=""; $("#beanForm").hidden=true;
   csave(); renderCoffee(); toast(`${name} ayarıyla kaydedildi`);
@@ -3202,23 +3343,41 @@ $("#beanList").addEventListener("click",e=>{
   const upd=e.target.closest("[data-bean-upd]");
   if(upd){
     const b=cf.beans.find(x=>x.id===upd.dataset.beanUpd); if(!b) return;
-    const g=grinder(), v=grindNow();
-    b.roast=cf.roast; b.grinder=g.id; b.off=g.v?(cf.off[g.id]||0):0; b.grindTxt=v===null?"Orta-ince":`${fmtGrind(g,v)} ${g.unit}`; b.t=dayKey();
+    const g=grinder(), v=grindNow(), offMap=curOffMap();
+    b.brewer=cf.brewer; b.roast=cf.roast; b.grinder=g.id; b.off=g.v?(offMap[g.id]||0):0; b.grindTxt=v===null?(isAp()?"İnce-orta":"Orta-ince"):`${fmtGrind(g,v)} ${g.unit}`; b.t=dayKey();
     csave(); renderBeans(); toast(`${b.name} yeni ayarıyla güncellendi`); return;
   }
   const pick=e.target.closest("[data-bean]");
   if(pick){
     const b=cf.beans.find(x=>x.id===pick.dataset.bean); if(!b) return;
     cf.beanId=b.id;
+    cf.brewer=b.brewer==="aeropress"?"aeropress":"v60";
     if(ROAST[b.roast]) cf.roast=b.roast;
-    if(GRINDERS.some(x=>x.id===b.grinder)){ cf.grinder=b.grinder; cf.off[b.grinder]=Number(b.off)||0; }
+    if(GRINDERS.some(x=>x.id===b.grinder)){ cf.grinder=b.grinder; curOffMap()[b.grinder]=Number(b.off)||0; }
+    if(!$("#brew").hidden) closeBrew();
     csave(); renderCoffee(); toast(`${b.name} ayarı yüklendi`);
   }
 });
-function adjustGrind(d){const g=grinder(); if(!g.v) return; cf.off[g.id]=Math.round(((cf.off[g.id]||0)+d*g.step)*10)/10; csave(); renderCoffee();}
+function adjustGrind(d){const g=grinder(); if(!g.v) return; const m=curOffMap(); m[g.id]=Math.round(((m[g.id]||0)+d*g.step)*10)/10; csave(); renderCoffee();}
+$("#brewerSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b || b.dataset.v===cf.brewer) return;
+  cf.brewer=b.dataset.v==="aeropress"?"aeropress":"v60";
+  if(!$("#brew").hidden) closeBrew();
+  csave(); renderCoffee();
+  toast(isAp()?"AeroPress seçildi":"V60 seçildi");
+});
+$("#apMethods").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ap]"); if(!b) return;
+  const key=b.dataset.ap; if(!AP_METHODS[key]) return;
+  cf.apStyle=key; cf.apDay=todayKey(); cf.apSel=key;
+  if(!$("#brew").hidden) closeBrew();
+  csave(); renderCoffee();
+  toast(`${AP_METHODS[key].short} tarifi yüklendi`);
+  $("#cfTitle").scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("#doseMinus").addEventListener("click",()=>{cf.dose=Math.max(10,cf.dose-1);csave();renderCoffee();});
 $("#dosePlus").addEventListener("click",()=>{cf.dose=Math.min(40,cf.dose+1);csave();renderCoffee();});
-$("#ratioSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cf.ratio=+b.dataset.v; if(cf.vessel==="termos") fitThermos(); csave(); renderCoffee();});
+$("#ratioSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cf.ratio=+b.dataset.v; if(!isAp()&&cf.vessel==="termos") fitThermos(); csave(); renderCoffee();});
 if($("#presets")) $("#presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]"); if(!b) return; const p=PRESETS[b.dataset.p];
   cf.style="auto"; cf.vessel=p.vessel; cf.dose=p.dose; cf.ratio=p.ratio; if(p.tsize) cf.tsize=p.tsize; csave(); renderCoffee(); toast(p.msg);});
 $("#champs").addEventListener("click",e=>{const b=e.target.closest("[data-champ]"); if(!b) return; const ch=CHAMPS[b.dataset.champ];
@@ -3227,8 +3386,14 @@ $("#champs").addEventListener("click",e=>{const b=e.target.closest("[data-champ]
 // Elle yapılan ayar değişikliği şampiyon tarifinden çıkar
 const todayKey=()=>{const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
 function dayMethod(){ const d=new Date(), n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5), ks=Object.keys(METHODS); return ks[((n*3)%ks.length+ks.length)%ks.length]; }
-$("#methodRand").addEventListener("click",()=>{ pickMethod(); cf.styleDay=todayKey(); cf.styleSel=cf.style; csave(); renderCoffee(); toast("Yeni demleme şekli: "+METHODS[cf.style].name); });
+function dayApMethod(){ const d=new Date(), n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5), ks=Object.keys(AP_METHODS); return ks[((n*3)%ks.length+ks.length)%ks.length]; }
+$("#methodRand").addEventListener("click",()=>{
+  pickMethod();
+  if(isAp()){ cf.apDay=todayKey(); cf.apSel=cf.apStyle; if(!$("#brew").hidden) closeBrew(); csave(); renderCoffee(); toast("Yeni AeroPress şekli: "+AP_METHODS[cf.apStyle].short); }
+  else { cf.styleDay=todayKey(); cf.styleSel=cf.style; csave(); renderCoffee(); toast("Yeni demleme şekli: "+METHODS[cf.style].name); }
+});
 cf.style = (cf.styleDay===todayKey() && METHODS[cf.styleSel]) ? cf.styleSel : dayMethod();
+cf.apStyle = (cf.apDay===todayKey() && AP_METHODS[cf.apSel]) ? cf.apSel : dayApMethod();
 if($("#vesselSeg")) $("#vesselSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cf.vessel=b.dataset.v; if(cf.vessel==="termos") fitThermos(); csave(); renderCoffee();});
 if($("#tsizeSeg")) $("#tsizeSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cf.tsize=+b.dataset.v; fitThermos(); csave(); renderCoffee();});
 $("#roastSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cf.roast=b.dataset.v; csave(); renderCoffee();});
@@ -3236,11 +3401,46 @@ $("#grinder").addEventListener("change",e=>{cf.grinder=e.target.value; csave(); 
 $("#gMinus").addEventListener("click",()=>adjustGrind(-1));
 $("#gPlus").addEventListener("click",()=>adjustGrind(1));
 
-/* Demleme benzetimi: dökülen su yatakta birikir, 2×kahve kadarı emilir, kalanı süzülür */
+/* Demleme benzetimi: V60 (süzülme) ve AeroPress (daldırma + piston basıncı + ters çevirme + bypass) */
 const K_DRAIN=0.045;
-const newSim=()=>({t:0,poured:0,absorbed:0,level:0,drained:0,outflow:0,pouring:false});
+const newSim=()=>({t:0,poured:0,absorbed:0,level:0,drained:0,outflow:0,pouring:false,act:"",actProg:0,capped:false,flipped:0,press:0,bypassing:false});
 function stepSim(s,P,dt){
   const st=P.stages.find(x=>s.t>=x.start&&s.t<x.end);
+  if(P.brewer==="aeropress"){
+    const act=st?st.act:"done";
+    const dur=st?Math.max(.001,st.end-st.start):1;
+    const prog=st?Math.min(1,Math.max(0,(s.t-st.start)/dur)):1;
+    s.act=act; s.actProg=prog; s.pouring=false; s.bypassing=false; s.outflow=0;
+    if(st&&st.pour){
+      const rate=(st.target-st.from)/dur;
+      const add=Math.min(rate*dt,Math.max(0,st.target-s.poured));
+      s.pouring=add>0; s.poured+=add;
+      if(act==="bypass"){ s.bypassing=true; s.drained+=add; }
+      else { const ab=Math.min(Math.max(0,1.6*P.C-s.absorbed),add*0.55); s.absorbed+=ab; s.level+=add-ab; }
+    }
+    if(!P.inverted && (act==="cap"||act==="steep"||act==="swirl"||act==="press"||act==="bypass"||act==="done")) s.capped=true;
+    if(P.inverted && (act==="steep"||act==="flip"||act==="press"||act==="bypass"||act==="done")) s.capped=true;
+    if(P.inverted){
+      if(act==="flip") s.flipped=prog;
+      else if(act==="press"||act==="bypass"||act==="done") s.flipped=1;
+    }
+    if(act==="press"){
+      const prevP=s.press; s.press=prog;
+      const dP=Math.max(0,s.press-prevP);
+      const totalOut=Math.max(0,(P.chW||P.W)-Math.round(1.6*P.C));
+      const pushed=totalOut*dP;
+      s.level=Math.max(0,s.level-pushed);
+      s.drained+=pushed;
+      s.outflow=dt>0?pushed/dt:0;
+    } else if(act==="bypass"||act==="done"){
+      s.press=1; s.level=0;
+    } else if(!P.inverted && !s.capped && s.level>0){
+      // Standart yöntemde piston takılana kadar çok hafif damlama
+      const drip=s.level*(1-Math.exp(-0.008*dt)); s.level-=drip; s.drained+=drip; s.outflow=dt>0?drip/dt:0;
+    }
+    s.t+=dt;
+    return;
+  }
   let add=0;
   if(st&&st.pour){ const rate=(st.target-st.from)/(st.end-st.start); add=Math.min(rate*dt,Math.max(0,st.target-s.poured)); }
   s.pouring=add>0; s.poured+=add;
@@ -3310,7 +3510,255 @@ function sceneMarkup(p){return `<svg class="scene" viewBox="0 0 300 420" preserv
 </g>
 </svg>`;}
 
-function makeScene(root,p){
+function apSceneMarkup(p){return `<svg class="scene" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="${p}-apch"><rect x="112" y="134" width="76" height="120" rx="4"/></clipPath>
+<clipPath id="${p}-apich"><rect x="112" y="150" width="76" height="118" rx="4"/></clipPath>
+<clipPath id="${p}-apjar"><path d="M94 274 H206 V384 Q206 404 186 404 H114 Q94 404 94 384 Z"/></clipPath>
+<linearGradient id="${p}-apcof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5530"/><stop offset="1" stop-color="#2E1A10"/></linearGradient>
+<linearGradient id="${p}-apbrew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3B1F"/><stop offset="1" stop-color="#24130A"/></linearGradient>
+<linearGradient id="${p}-apcyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(160,175,205,.32)"/><stop offset="0.22" stop-color="rgba(255,255,255,.16)"/><stop offset="0.78" stop-color="rgba(110,125,155,.14)"/><stop offset="1" stop-color="rgba(80,95,125,.30)"/></linearGradient>
+</defs>
+
+<!-- Buhar -->
+<g id="${p}-steam" style="opacity:0;transition:opacity .5s">
+  <path class="wisp" d="M124 124 q-6 -10 0 -20 q6 -10 0 -20"/><path class="wisp w2" d="M150 120 q-6 -10 0 -20 q6 -10 0 -20"/><path class="wisp w3" d="M174 124 q-6 -10 0 -20 q6 -10 0 -20"/>
+</g>
+
+<!-- DÜZ (STANDART) + BASTIRMA GÖRÜNÜMÜ -->
+<g id="${p}-upright">
+  <!-- Fincan -->
+  <g id="${p}-jarg">
+    <path d="M206 304 q28 2 26 32 q-2 26 -26 30" fill="none" style="stroke:var(--scene-glass)" stroke-width="6" stroke-linecap="round"/>
+    <g clip-path="url(#${p}-apjar)">
+      <rect x="90" y="270" width="120" height="140" style="fill:var(--scene-glassfill)"/>
+      <rect id="${p}-cup" x="90" y="404" width="120" height="0" fill="url(#${p}-apbrew)"/>
+      <rect id="${p}-crema" x="90" y="404" width="120" height="3.5" fill="#C48652" opacity="0"/>
+    </g>
+    <path d="M94 274 H206 V384 Q206 404 186 404 H114 Q94 404 94 384 Z" fill="none" style="stroke:var(--scene-glass)" stroke-width="3"/>
+    <line x1="92" y1="274" x2="208" y2="274" style="stroke:var(--scene-glass)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Fincana akan kahve akışı / damlası -->
+  <line id="${p}-drip" x1="150" y1="274" x2="150" y2="320" stroke="#5A2E14" stroke-width="4.5" stroke-linecap="round" opacity="0"/>
+  <circle id="${p}-drop" cx="150" cy="280" r="2.8" fill="#5A2E14" opacity="0"/>
+
+  <!-- AeroPress gövde (çalkalama ve bypass kaldırma için grup) -->
+  <g id="${p}-bodyWrap">
+    <!-- Karıştırma kaşığı (sadece stir adımında görünür) -->
+    <g id="${p}-paddle" opacity="0">
+      <g id="${p}-paddleAnim">
+        <rect x="136" y="76" width="28" height="7" rx="3.5" style="fill:var(--scene-kettle)"/>
+        <rect x="147.5" y="82" width="5" height="126" rx="2.5" style="fill:var(--scene-kettle)"/>
+        <path d="M139 204 H161 L157 238 H143 Z" style="fill:var(--scene-kettle)"/>
+        <circle cx="150" cy="216" r="2.2" style="fill:var(--surface)"/>
+        <circle cx="150" cy="227" r="2.2" style="fill:var(--surface)"/>
+      </g>
+    </g>
+
+    <!-- Hazne içi sıvı & kahve -->
+    <g clip-path="url(#${p}-apch)">
+      <rect id="${p}-water" x="110" y="254" width="80" height="0" fill="#8C5328" opacity="0"/>
+      <rect id="${p}-bed" x="110" y="232" width="80" height="24" fill="url(#${p}-apcof)"/>
+      <g id="${p}-bubbles" opacity="0"><circle class="bub" cx="132" cy="212" r="2.8"/><circle class="bub b2" cx="150" cy="204" r="2.4"/><circle class="bub b3" cx="168" cy="216" r="2.6"/><circle class="bub b4" cx="142" cy="222" r="2"/></g>
+      <ellipse id="${p}-ripple" class="ripple" cx="150" cy="210" rx="20" ry="3.5" fill="none" stroke="rgba(255,240,220,.78)" stroke-width="1.6" style="visibility:hidden"/>
+    </g>
+
+    <!-- Piston (aşağı doğru hareket eder) -->
+    <g id="${p}-plunger" opacity="0" style="transition:opacity .35s">
+      <!-- Bastır okları (sadece press sırasında) -->
+      <g id="${p}-parrows" opacity="0">
+        <path class="ap-parrow" d="M136 6 L142 13 L148 6 M152 6 L158 13 L164 6" fill="none" style="stroke:var(--pepper)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <!-- Üst başparmak eteği -->
+      <rect x="102" y="22" width="96" height="9" rx="4.5" fill="#2A3142" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+      <!-- İç silindir -->
+      <rect x="118" y="31" width="64" height="108" rx="3" fill="url(#${p}-apcyl)" style="stroke:var(--scene-glass)" stroke-width="2"/>
+      <line x1="125" y1="36" x2="125" y2="132" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Siyah kauçuk conta -->
+      <rect x="113" y="136" width="74" height="14" rx="5" fill="#1C2230" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+      <line x1="117" y1="143" x2="183" y2="143" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+    </g>
+
+    <!-- Dış hazne cam/plastik duvarları -->
+    <rect x="109" y="132" width="82" height="124" rx="4" fill="url(#${p}-apcyl)" style="stroke:var(--scene-glass)" stroke-width="2.4"/>
+    <line x1="116" y1="140" x2="116" y2="248" stroke="rgba(255,255,255,.28)" stroke-width="2.8" stroke-linecap="round"/>
+    <!-- 1-2-3-4 seviye işaretleri -->
+    <g font-size="9.5" font-weight="800" text-anchor="middle" style="fill:var(--muted);font-family:var(--f-body)">
+      <circle cx="177" cy="236" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="239.5">1</text>
+      <circle cx="177" cy="208" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="211.5">2</text>
+      <circle cx="177" cy="180" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="183.5">3</text>
+      <circle cx="177" cy="152" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="155.5">4</text>
+    </g>
+    <!-- Üst dudak & alt oturma eteği & siyah filtre kapağı -->
+    <rect x="104" y="128" width="92" height="7" rx="3.5" fill="url(#${p}-apcyl)" style="stroke:var(--scene-glass)" stroke-width="1.8"/>
+    <rect x="92" y="255" width="116" height="9" rx="4.5" fill="#2A3142" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+    <rect x="104" y="264" width="92" height="10" rx="4" fill="#1C2230" style="stroke:var(--scene-glass)" stroke-width="1.2"/>
+    <line x1="112" y1="265" x2="188" y2="265" stroke="#F6F4EF" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+  </g>
+</g>
+
+<!-- TERS (INVERTED) GÖRÜNÜM — Döküş, karıştırma, bekleme ve ters çevirme sırasında -->
+<g id="${p}-inverted" style="display:none">
+  <g id="${p}-invSpin">
+    <!-- Karıştırma kaşığı (ters modda) -->
+    <g id="${p}-ipaddle" opacity="0">
+      <g id="${p}-ipaddleAnim">
+        <rect x="136" y="88" width="28" height="7" rx="3.5" style="fill:var(--scene-kettle)"/>
+        <rect x="147.5" y="94" width="5" height="122" rx="2.5" style="fill:var(--scene-kettle)"/>
+        <path d="M139 212 H161 L157 244 H143 Z" style="fill:var(--scene-kettle)"/>
+      </g>
+    </g>
+
+    <!-- Alt piston (tezgâhta dik duruyor, conta yukarıda) -->
+    <rect x="102" y="382" width="96" height="9" rx="4.5" fill="#2A3142" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+    <rect x="118" y="274" width="64" height="108" rx="3" fill="url(#${p}-apcyl)" style="stroke:var(--scene-glass)" stroke-width="2"/>
+    <line x1="125" y1="282" x2="125" y2="376" stroke="rgba(255,255,255,.26)" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="113" y="262" width="74" height="14" rx="5" fill="#1C2230" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+
+    <!-- Ters hazne içi kahve & su (contanın üstünde birikir) -->
+    <g clip-path="url(#${p}-apich)">
+      <rect id="${p}-iwater" x="110" y="264" width="80" height="0" fill="#8C5328" opacity="0"/>
+      <rect id="${p}-ibed" x="110" y="242" width="80" height="24" fill="url(#${p}-apcof)"/>
+      <g id="${p}-ibubbles" opacity="0"><circle class="bub" cx="132" cy="226" r="2.8"/><circle class="bub b2" cx="150" cy="218" r="2.4"/><circle class="bub b3" cx="168" cy="230" r="2.6"/><circle class="bub b4" cx="142" cy="236" r="2"/></g>
+      <ellipse id="${p}-iripple" class="ripple" cx="150" cy="220" rx="20" ry="3.5" fill="none" stroke="rgba(255,240,220,.78)" stroke-width="1.6" style="visibility:hidden"/>
+    </g>
+
+    <!-- Ters hazne duvarları (oturma eteği yukarıda!) -->
+    <rect x="109" y="148" width="82" height="124" rx="4" fill="url(#${p}-apcyl)" style="stroke:var(--scene-glass)" stroke-width="2.4"/>
+    <line x1="116" y1="156" x2="116" y2="262" stroke="rgba(255,255,255,.28)" stroke-width="2.8" stroke-linecap="round"/>
+    <g font-size="9.5" font-weight="800" text-anchor="middle" style="fill:var(--muted);font-family:var(--f-body)">
+      <circle cx="177" cy="170" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="173.5">1</text>
+      <circle cx="177" cy="198" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="201.5">2</text>
+      <circle cx="177" cy="226" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="229.5">3</text>
+      <circle cx="177" cy="252" r="7" fill="none" style="stroke:var(--scene-glass)" stroke-width="1" opacity=".75"/><text x="177" y="255.5">4</text>
+    </g>
+    <rect x="92" y="145" width="116" height="9" rx="4.5" fill="#2A3142" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+    <rect x="104" y="269" width="92" height="7" rx="3.5" fill="url(#${p}-apcyl)" style="stroke:var(--scene-glass)" stroke-width="1.8"/>
+    <!-- Siyah filtre kapağı (bekleme ve ters çevirme adımında üstte kapanır) -->
+    <g id="${p}-icap" opacity="0" style="transition:opacity .35s">
+      <rect x="104" y="135" width="92" height="11" rx="4" fill="#1C2230" style="stroke:var(--scene-glass)" stroke-width="1.3"/>
+      <line x1="112" y1="144" x2="188" y2="144" stroke="#F6F4EF" stroke-width="2" stroke-dasharray="4 3" opacity=".85"/>
+    </g>
+  </g>
+  <!-- Ters çevir işareti (sadece flip adımında) -->
+  <g id="${p}-flipBadge" opacity="0">
+    <path d="M56 232 A 96 96 0 0 1 82 162" fill="none" style="stroke:var(--pepper)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M72 164 L84 159 L84 172" fill="none" style="stroke:var(--pepper)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M244 268 A 96 96 0 0 1 218 338" fill="none" style="stroke:var(--pepper)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M228 336 L216 341 L216 328" fill="none" style="stroke:var(--pepper)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</g>
+
+<!-- Kettle & Su akışı (ortak) -->
+<line id="${p}-stream" class="flow" x1="153" y1="66" x2="153" y2="210" stroke="#C99560" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+<g id="${p}-kettle" class="kettle">
+  <path d="M203 62 Q184 78 172 60 Q165 47 154 64" fill="none" style="stroke:var(--scene-kettle)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M206 28 H254 Q262 28 262 36 V62 Q262 70 254 70 H206 Q198 70 198 62 V36 Q198 28 206 28 Z" style="fill:var(--scene-kettle)"/>
+  <rect x="214" y="21" width="32" height="8" rx="3" style="fill:var(--scene-kettle)"/>
+  <circle cx="230" cy="17" r="3.5" style="fill:var(--scene-kettle)"/>
+  <path d="M262 36 Q284 40 262 62" fill="none" style="stroke:var(--scene-kettle)" stroke-width="6" stroke-linecap="round"/>
+  <text id="${p}-temp" x="230" y="54" text-anchor="middle" font-size="12" font-weight="800" style="fill:var(--scene-label);font-family:var(--f-body)">92°</text>
+</g>
+</svg>`;}
+
+function makeApScene(root,p){
+  root.innerHTML=apSceneMarkup(p);
+  const q=id=>root.querySelector("#"+p+"-"+id);
+  const el={
+    upright:q("upright"), inverted:q("inverted"), invSpin:q("invSpin"), flipBadge:q("flipBadge"),
+    bodyWrap:q("bodyWrap"), plunger:q("plunger"), parrows:q("parrows"),
+    paddle:q("paddle"), paddleAnim:q("paddleAnim"), ipaddle:q("ipaddle"), ipaddleAnim:q("ipaddleAnim"), icap:q("icap"),
+    water:q("water"), bed:q("bed"), bub:q("bubbles"), ripple:q("ripple"),
+    iwater:q("iwater"), ibed:q("ibed"), ibub:q("ibubbles"), iripple:q("iripple"),
+    cup:q("cup"), crema:q("crema"), drip:q("drip"), drop:q("drop"),
+    kettle:q("kettle"), stream:q("stream"), steam:q("steam"), temp:q("temp")
+  };
+  return {draw(s,P,now){
+    const chMax=Math.max(120,P.chW||P.W), frac=Math.min(1,s.level/chMax);
+    const invPhase=P.inverted && s.flipped<0.65;
+    const isFlipping=P.inverted && s.act==="flip";
+    const isBypass=s.bypassing || s.act==="bypass";
+    const isPress=s.act==="press";
+    const isStir=s.act==="stir";
+    const isSwirl=s.act==="swirl";
+
+    // Ters / Düz görünüm geçişi
+    el.inverted.style.display=invPhase?"":"none";
+    el.upright.style.display=invPhase?"none":"";
+
+    if(invPhase){
+      // Ters modda kahve + su yüksekliği (y: 264 yukarı 154'e kadar)
+      const bedH=18+Math.min(10,P.C*0.35), bedTop=264-bedH;
+      el.ibed.setAttribute("y",bedTop.toFixed(1)); el.ibed.setAttribute("height",(bedH+4).toFixed(1));
+      const wH=Math.min(104,frac*98+(s.poured>0?8:0)), wTop=264-wH;
+      el.iwater.setAttribute("y",wTop.toFixed(1)); el.iwater.setAttribute("height",(wH+4).toFixed(1)); el.iwater.setAttribute("opacity",s.poured>0?.86:0);
+      el.ibub.setAttribute("opacity",(s.poured>0&&!isFlipping)?1:0);
+      el.iripple.setAttribute("cy",wTop.toFixed(1)); el.iripple.style.visibility=s.pouring?"visible":"hidden";
+      el.ipaddle.setAttribute("opacity",isStir?1:0);
+      el.ipaddleAnim.classList.toggle("ap-stir-on",isStir);
+      el.icap.setAttribute("opacity",s.capped?1:0);
+      el.flipBadge.setAttribute("opacity",isFlipping?1:0);
+      const deg=isFlipping? Math.min(180,(s.flipped/0.65)*180) : 0;
+      el.invSpin.setAttribute("transform",deg?`rotate(${deg.toFixed(1)} 150 264)`:"");
+      el.stream.setAttribute("y2",(wTop+2).toFixed(1));
+      el.stream.setAttribute("opacity",s.pouring?1:0);
+      el.kettle.classList.toggle("pour",s.pouring);
+    } else {
+      // Düz mod / Ters çevirme sonrası bastırma / Bypass
+      const bedH=Math.max(12,(18+Math.min(10,P.C*0.35))*(1-s.press*0.35));
+      const bedTop=254-bedH;
+      el.bed.setAttribute("y",bedTop.toFixed(1)); el.bed.setAttribute("height",(bedH+4).toFixed(1));
+      const py=s.press*90; // 0 (üstte 1 cm içeride) -> 90 (kahve diskinin üstünde)
+      const sealBottom=150+py;
+      const rawWTop=254-Math.min(104,frac*98+(s.level>2?8:0));
+      const wTop=Math.max(sealBottom-2,rawWTop);
+      el.water.setAttribute("y",wTop.toFixed(1)); el.water.setAttribute("height",Math.max(0,256-wTop).toFixed(1)); el.water.setAttribute("opacity",s.level>2?.86:0);
+      el.bub.setAttribute("opacity",(s.level>2&&!isPress&&!isBypass)?1:0);
+      el.ripple.setAttribute("cy",wTop.toFixed(1)); el.ripple.style.visibility=(s.pouring&&!isBypass)?"visible":"hidden";
+
+      el.paddle.setAttribute("opacity",isStir?1:0);
+      el.paddleAnim.classList.toggle("ap-stir-on",isStir);
+
+      // Piston görünürlüğü ve pozisyonu
+      const showPlunger=s.capped || isPress || s.press>0;
+      el.plunger.setAttribute("opacity",showPlunger?1:0);
+      el.plunger.setAttribute("transform",`translate(0 ${py.toFixed(1)})`);
+      el.parrows.setAttribute("opacity",isPress?1:0);
+
+      // Çalkalama veya bypass için gövdeyi yukarı kaldırma
+      el.bodyWrap.classList.toggle("ap-swirl-on",isSwirl);
+      if(isBypass){
+        el.bodyWrap.setAttribute("transform","translate(0 -46)");
+        el.bodyWrap.setAttribute("opacity","0.16");
+      } else {
+        el.bodyWrap.removeAttribute("transform");
+        el.bodyWrap.setAttribute("opacity","1");
+      }
+
+      // Fincan dolumu
+      const h=Math.min(122,(s.drained/Math.max(80,P.cup))*112);
+      const cupTop=404-h;
+      el.cup.setAttribute("y",cupTop.toFixed(1)); el.cup.setAttribute("height",(h+2).toFixed(1));
+      el.crema.setAttribute("y",cupTop.toFixed(1)); el.crema.setAttribute("opacity",h>3?.92:0);
+
+      // Kahve akışı (bastırırken kalın sürekli akış, beklemeden önce çok hafif damla)
+      const f=s.outflow;
+      if(isPress && f>0.2){ el.drip.setAttribute("y2",cupTop.toFixed(1)); el.drip.setAttribute("opacity",1); el.drop.setAttribute("opacity",0); }
+      else if(f>0.03){ el.drip.setAttribute("opacity",0); const per=520, ph=(now%per)/per; el.drop.setAttribute("cy",(278+ph*Math.max(4,cupTop-280)).toFixed(1)); el.drop.setAttribute("opacity",1); }
+      else { el.drip.setAttribute("opacity",0); el.drop.setAttribute("opacity",0); }
+
+      // Kettle & su akışı (hazneye ya da bypass'ta doğrudan fincana!)
+      el.kettle.classList.toggle("pour",s.pouring);
+      el.stream.setAttribute("y2",(isBypass?cupTop+2:wTop+2).toFixed(1));
+      el.stream.setAttribute("opacity",s.pouring?1:0);
+    }
+
+    el.steam.style.opacity=(s.poured>0 && !isFlipping)?1:0;
+    el.temp.textContent=P.temp+"°";
+  }};
+}
+
+function makeV60Scene(root,p){
   root.innerHTML=sceneMarkup(p);
   const q=id=>root.querySelector("#"+p+"-"+id);
   const el={kettle:q("kettle"),stream:q("stream"),water:q("water"),bed:q("bed"),bub:q("bubbles"),ripple:q("ripple"),drip:q("drip"),drop:q("drop"),cup:q("cup"),crema:q("crema"),steam:q("steam"),temp:q("temp"),
@@ -3349,6 +3797,15 @@ function makeScene(root,p){
   }};
 }
 
+function makeScene(root,p){
+  let kind=null, ctrl=null;
+  return {draw(s,P,now){
+    const want=P.brewer==="aeropress"?"aeropress":"v60";
+    if(kind!==want){ kind=want; ctrl=want==="aeropress"?makeApScene(root,p):makeV60Scene(root,p); }
+    ctrl.draw(s,P,now);
+  }};
+}
+
 /* Kahve sayfasındaki hızlandırılmış önizleme */
 const reduceMotion=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 let demoScene=null;
@@ -3362,7 +3819,7 @@ const demo={s:null,P:null,raf:0,last:0,hold:0,
       if($("#coffeeView").hidden||!$("#brew").hidden){ this.raf=0; return; }
       const dt=Math.min(.1,(now-this.last)/1000); this.last=now;
       if(this.s.t>=this.P.T){ this.hold+=dt; if(this.hold>2.5){ this.s=newSim(); this.hold=0; } }
-      else advance(this.s,this.P,dt*6);
+      else advance(this.s,this.P,dt*(this.P.brewer==="aeropress"?5:6));
       demoScene.draw(this.s,this.P,now);
       this.raf=requestAnimationFrame(loop);
     };
@@ -3381,7 +3838,14 @@ function chime(kind){
 }
 function brewCue(st){
   if(!st) return "";
+  if(st.act==="bypass") return `Fincana ${st.bypass} gram sıcak su ekle.`;
   if(st.pour) return `${st.name}. ${st.target} grama kadar dök.`;
+  if(st.act==="cap") return "Pistonu hafifçe yerleştir, damlama dursun.";
+  if(st.act==="stir") return "Kaşıkla nazikçe karıştır.";
+  if(st.act==="steep") return "Şimdi bekle, kahve demlensin.";
+  if(st.act==="swirl") return "AeroPress'i hafifçe çalkala.";
+  if(st.act==="flip") return "Fincanı kapatıp dikkatlice ters çevir.";
+  if(st.act==="press") return "Şimdi yavaşça bastır. Tıslama gelince dur.";
   if(st.name==="Çiçeklenme") return "Çiçeklenme. Demliği hafifçe çalkala.";
   if(st.name==="Çalkala") return "Döküş bitti. Demliği hafifçe çevir.";
   if(st.name==="Süzülme") return "Süzülme başladı.";
@@ -3412,10 +3876,15 @@ $("#brewVoiceBtn").addEventListener("click",toggleVoicePref);
 $("#brewTestBtn").addEventListener("click",runSoundTest);
 function openBrew(){
   bw.P=brewPlan();
+  const ap=bw.P.brewer==="aeropress";
   if(!brewScene) brewScene=makeScene($("#brewScene"),"b");
-  $("#brewTitle").textContent=`V60 · ${bw.P.C} g kahve / ${bw.P.W} g su`+(bw.P.vessel==="termos"?` · ${bw.P.cap} ml termos`:"");
+  $("#brewTitle").textContent=`${ap?"AeroPress":"V60"} · ${bw.P.C} g kahve / ${bw.P.W} g su`+(!ap&&bw.P.vessel==="termos"?` · ${bw.P.cap} ml termos`:"");
   $("#brewTemp").textContent=bw.P.temp+"°C";
-  $("#timeline").innerHTML=bw.P.stages.map(s=>`<i class="${s.pour?"seg-p":"seg-w"}" style="flex:${s.end-s.start}"></i>`).join("");
+  $("#drainedBtn").textContent=ap?"Bastırma bitti, kahve hazır":"Süzüldü, son damla düştü";
+  $("#timeline").innerHTML=bw.P.stages.map(s=>{
+    const cls=s.act==="press"?"seg-press":s.pour?"seg-p":(s.act==="stir"||s.act==="swirl"||s.act==="flip"||s.act==="cap")?"seg-a":"seg-w";
+    return `<i class="${cls}" style="flex:${s.end-s.start}"></i>`;
+  }).join("");
   $("#brew").hidden=false; $("#planBox").hidden=false; $("#startBrew").hidden=true; keepAwake(true,"kahve"); syncAudioUI();
   try{ $("#brew").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
   resetBrew(); $("#brewGo").focus();
@@ -3463,59 +3932,76 @@ function paintBrew(now){
   $("#tmark").style.left=Math.min(100,s.t/P.T*100)+"%";
   $("#scaleNow").textContent=Math.round(s.poured)+" g";
   if(bw.done) return;
+  const ap=P.brewer==="aeropress";
   let i=P.stages.findIndex(x=>s.t>=x.start&&s.t<x.end); if(i<0) i=P.stages.length-1;
   $("#drainedBtn").hidden = i!==P.stages.length-1 || s.t===0;
   if(s.t>=P.T && !bw.over){
-    bw.over=true; chime("wait"); speak("Hedef süre doldu. Son damla düşünce süzüldü düğmesine dokun.");
-    $("#stageName").textContent="Son damlayı bekle";
-    $("#stageText").textContent="Hedef süre doldu. Kahve hâlâ damlıyorsa bekle; son damla düşünce aşağıdaki düğmeye dokun, öğütme ayarını ona göre düzelteyim.";
+    bw.over=true;
+    if(ap){
+      chime("done"); speak("Süre tamamlandı. Bastırma bittiyse kahve hazır düğmesine dokun.");
+      $("#stageName").textContent="Süre tamamlandı";
+      $("#stageText").textContent="Bastırma bittiyse aşağıdaki düğmeye dokun; hâlâ basıyorsan tıslama sesi gelince dur.";
+    } else {
+      chime("wait"); speak("Hedef süre doldu. Son damla düşünce süzüldü düğmesine dokun.");
+      $("#stageName").textContent="Son damlayı bekle";
+      $("#stageText").textContent="Hedef süre doldu. Kahve hâlâ damlıyorsa bekle; son damla düşünce aşağıdaki düğmeye dokun, öğütme ayarını ona göre düzelteyim.";
+    }
     $("#nextStage").textContent=""; return;
   }
   if(bw.over) return;
   if(i!==bw.idx){
     const first=bw.idx===-1; bw.idx=i; const st=P.stages[i];
     $("#stageName").textContent=`${i+1}. ${st.name}`; $("#stageText").textContent=st.text;
-    if(!first && bw.running){ chime(st.pour?"pour":"wait"); speak(brewCue(st)); const n=$("#stageName"); n.classList.remove("pulse"); void n.offsetWidth; n.classList.add("pulse"); }
+    if(!first && bw.running){ chime((st.pour||st.act==="press"||st.act==="flip")?"pour":"wait"); speak(brewCue(st)); const n=$("#stageName"); n.classList.remove("pulse"); void n.offsetWidth; n.classList.add("pulse"); }
     const nx=P.stages[i+1];
     $("#nextStage").textContent= nx? `Sıradaki: ${nx.name} · ${mmss(nx.start)}` : `Bitiş: ${mmss(P.T)}`;
   }
   const nx=P.stages[i+1];
-  if(bw.running && nx && nx.pour){
+  if(bw.running && nx && (nx.pour || nx.act==="press" || nx.act==="flip" || nx.act==="swirl")){
     const left=nx.start-s.t, rem=Math.ceil(left);
     if(rem>=1 && rem<=3 && left>0.15){
       const ck=(i+1)+":"+rem;
       if(bw.lastCount!==ck){ bw.lastCount=ck; chime("tick"); }
     }
   }
-  $("#scaleTarget").textContent="hedef "+P.stages[i].target+" g";
+  const stNow=P.stages[i];
+  $("#scaleTarget").textContent=stNow.act==="bypass"?`hedef ${stNow.target} g (+${stNow.bypass})`:`hedef ${stNow.target} g`;
 }
 // diff: süzülmenin hedef süreden kaç sn sonra (+) ya da önce (−) bittiği
 function finishBrew(diff=0,auto=false){
   bw.running=false; bw.done=true; cancelAnimationFrame(bw.raf); bw.raf=0; chime("done"); speak("Kahven hazır, afiyet olsun.");
   $("#drainedBtn").hidden=true;
-  const g=grinder(), late=diff>0, ad=Math.abs(Math.round(diff));
-  const steps= ad>=45?2 : ad>=15?1 : 0;
-  let msg= auto? `Süzüldü düğmesine basılmadı; süzülme en az <b>${mmss(ad)}</b> geç bitti. `
-    : steps? `Süzülme hedeften <b>${mmss(ad)}</b> ${late?"geç":"erken"} bitti. `
-    : `Süzülme neredeyse tam zamanında bitti (${late?"+":"−"}${ad} sn). `;
-  if(steps){
-    if(g.v){
-      cf.off[g.id]=Math.round(((cf.off[g.id]||0)+(late?1:-1)*steps*g.step)*10)/10; csave(); renderCoffee();
-      msg+=`Bir sonraki sefere <b>${g.n}: ${fmtGrind(g,grindNow())} ${g.unit}</b> (${steps} kademe ${late?"kalın":"ince"}). Ayarı kaydettim.`;
-    } else msg+= late? "Bir dahaki sefere biraz daha kalın öğüttür." : "Bir dahaki sefere biraz daha ince öğüttür.";
-  } else msg+= g.v? `Öğütme ayarın iyi, <b>${fmtGrind(g,grindNow())} ${g.unit}</b> ile devam et.` : "Öğütme kıvamın iyi.";
+  const g=grinder(), ap=bw.P&&bw.P.brewer==="aeropress";
+  let msg;
+  if(ap){
+    msg= g.v? `AeroPress demleme tamamlandı. Şu anki öğütme ayarın: <b>${fmtGrind(g,grindNow())} ${g.unit}</b>. Tadı ekşi ya da acı geldiyse aşağıdan söyle, ayarını güncelleyeyim.`
+      : "AeroPress demleme tamamlandı. Tadı nasıldı? Aşağıdan seçebilirsin.";
+  } else {
+    const late=diff>0, ad=Math.abs(Math.round(diff));
+    const steps= ad>=45?2 : ad>=15?1 : 0;
+    msg= auto? `Süzüldü düğmesine basılmadı; süzülme en az <b>${mmss(ad)}</b> geç bitti. `
+      : steps? `Süzülme hedeften <b>${mmss(ad)}</b> ${late?"geç":"erken"} bitti. `
+      : `Süzülme neredeyse tam zamanında bitti (${late?"+":"−"}${ad} sn). `;
+    if(steps){
+      if(g.v){
+        cf.off[g.id]=Math.round(((cf.off[g.id]||0)+(late?1:-1)*steps*g.step)*10)/10; csave(); renderCoffee();
+        msg+=`Bir sonraki sefere <b>${g.n}: ${fmtGrind(g,grindNow())} ${g.unit}</b> (${steps} kademe ${late?"kalın":"ince"}). Ayarı kaydettim.`;
+      } else msg+= late? "Bir dahaki sefere biraz daha kalın öğüttür." : "Bir dahaki sefere biraz daha ince öğüttür.";
+    } else msg+= g.v? `Öğütme ayarın iyi, <b>${fmtGrind(g,grindNow())} ${g.unit}</b> ile devam et.` : "Öğütme kıvamın iyi.";
+  }
   $("#grindAdvice").innerHTML=msg; $("#grindAdvice").hidden=false;
   $("#stageName").textContent="Kahven hazır";
-  $("#stageText").textContent="Afiyet olsun! Kettle'ı kapatmayı ve filtreyi atmayı unutma. Tadı nasıldı? Ekşi ya da acı geldiyse aşağıdan söyle.";
+  $("#stageText").textContent=ap?"Afiyet olsun! Kapağı açıp pistonu iterek kahve diskini kolayca atabilir, lastiği durulayabilirsin. Tadı nasıldı?"
+    :"Afiyet olsun! Kettle'ı kapatmayı ve filtreyi atmayı unutma. Tadı nasıldı? Ekşi ya da acı geldiyse aşağıdan söyle.";
   $("#nextStage").textContent=""; $("#scaleTarget").textContent="";
   $("#taste").hidden=false; $("#brewGo").textContent="Bitti, kapat"; $("#brewReset").textContent="Yeniden demle";
 }
 $("#taste").addEventListener("click",e=>{
   const b=e.target.closest("[data-taste]"); if(!b) return;
-  const g=grinder(), k=b.dataset.taste; let msg;
+  const g=grinder(), k=b.dataset.taste, m=curOffMap(); let msg;
   if(!g.v){ msg= k==="eksi"?"Bir dahaki sefere biraz daha ince öğüttür." : k==="aci"?"Bir dahaki sefere biraz daha kalın öğüttür." : "Harika, böyle devam."; }
   else{
-    if(k!=="denge"){ cf.off[g.id]=Math.round(((cf.off[g.id]||0)+(k==="eksi"?-1:1)*g.step)*10)/10; csave(); renderCoffee(); }
+    if(k!=="denge"){ m[g.id]=Math.round(((m[g.id]||0)+(k==="eksi"?-1:1)*g.step)*10)/10; csave(); renderCoffee(); }
     msg= k==="denge"? `Harika. Ayarın kayıtlı: ${fmtGrind(g,grindNow())} ${g.unit}.` : `Kaydettim. Bir dahaki sefere ${g.n}: ${fmtGrind(g,grindNow())} ${g.unit}.`;
   }
   $("#tasteMsg").textContent=msg;
@@ -3532,7 +4018,7 @@ function setView(v){
   const k=v==="kahve";
   $("#foodView").hidden=k; $("#coffeeView").hidden=!k; $("#bar").hidden=k; $("#surprise").hidden=k;
   $("#tabFood").setAttribute("aria-selected",!k); $("#tabCoffee").setAttribute("aria-selected",k);
-  $("#when").textContent=k?"Kahve molası · V60 demleme":DAYLINE;
+  $("#when").textContent=k?(isAp()?"Kahve molası · AeroPress":"Kahve molası · V60 demleme"):DAYLINE;
   if(k){ if(!demoScene) demoScene=makeScene($("#demoScene"),"d"); renderCoffee(); demo.start(); }
   try{ history.replaceState(null,"",k?"#kahve":"#yemek"); }catch(e){}
 }

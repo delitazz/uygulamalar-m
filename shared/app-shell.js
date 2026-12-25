@@ -243,7 +243,7 @@
       var DIRTY_KEY = "claudedb-dirty:" + appSlug;
       var LAST_KEY = "claudedb-sync:" + appSlug;
       var pushTimer = null;
-      var syncing = false;
+      var inFlightPull = null;
       var lastPullAt = 0;
       var syncBannerHost = null;
 
@@ -337,11 +337,11 @@
 
       function pullCloud(explicitPin, reloadOnFirst) {
         var pin = explicitPin != null ? String(explicitPin).trim() : getPin();
-        if (!pin || syncing) return Promise.resolve({ ok: false, reason: pin ? "busy" : "no_pin" });
-        syncing = true;
+        if (!pin) return Promise.resolve({ ok: false, reason: "no_pin" });
+        if (inFlightPull) return inFlightPull;
         var hadLocal = hasAnyLocalData();
         var pre = (!explicitPin && getDirty().length) ? pushDirty(false) : Promise.resolve({ ok: true });
-        return pre.then(function () {
+        inFlightPull = pre.then(function () {
           return fetch(syncUrl, {
             method: "GET",
             headers: { "x-sync-pin": pin },
@@ -385,8 +385,9 @@
         }).catch(function () {
           return { ok: false, offline: true };
         }).finally(function () {
-          syncing = false;
+          inFlightPull = null;
         });
+        return inFlightPull;
       }
 
       function removeBanner() {
@@ -583,9 +584,123 @@
     target.appendChild(makeHomeHost(false));
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountHomeButton);
-  } else {
+  // ---- 3. SAĞ ALTTA EN ÜSTE / EN AŞAĞI GİT DÜĞMELERİ (tüm kaydırılan uygulamalarda) ----
+  function mountScrollNav() {
+    if (!document.body || window.top !== window.self) return;
+    if (document.getElementById("uygulamalarim-scroll-host")) return;
+    // Tam ekran sabit oyunlarda ve kendi .scrollNav çubuğu olan Ev Sporu'nda ekleme
+    if (appSlug === "ev-sporu-defteri" || appSlug === "sis-kesen" || appSlug === "agri-tirmanisi" || appSlug === "son-alev") return;
+    if (document.getElementById("scrollNav") || document.querySelector(".scrollNav")) return;
+
+    var host = document.createElement("div");
+    host.id = "uygulamalarim-scroll-host";
+    host.hidden = true;
+    host.style.cssText =
+      "position:fixed;right:calc(10px + env(safe-area-inset-right,0px));" +
+      "bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:45;pointer-events:none;";
+
+    var sh = host.attachShadow({ mode: "open" });
+    sh.innerHTML =
+      '<style>' +
+      ':host{all:initial;font-family:-apple-system,BlinkMacSystemFont,sans-serif;}' +
+      '.wrap{display:flex;flex-direction:column;gap:8px;pointer-events:none;}' +
+      'button{pointer-events:auto;width:42px;height:42px;border-radius:50%;' +
+      'border:1px solid rgba(255,255,255,.18);background:rgba(16,22,34,.82);color:#E8ECF6;' +
+      'backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);' +
+      'box-shadow:0 4px 14px rgba(0,0,0,.28);display:grid;place-items:center;padding:0;' +
+      'cursor:pointer;opacity:.92;transition:transform .12s,opacity .15s,background .15s;' +
+      '-webkit-tap-highlight-color:transparent;}' +
+      'button:active{transform:scale(.92);opacity:1;background:rgba(16,22,34,.96);}' +
+      'button:focus-visible{outline:3px solid #4ADE80;outline-offset:2px;}' +
+      'button[hidden]{display:none;}' +
+      'svg{width:19px;height:19px;display:block;}' +
+      '</style>' +
+      '<div class="wrap">' +
+      '<button type="button" class="up" aria-label="En üste çık" title="En üste çık" hidden>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dn" aria-label="En aşağı in" title="En aşağı in" hidden>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>' +
+      '</button>' +
+      '</div>';
+
+    var btnUp = sh.querySelector(".up");
+    var btnDn = sh.querySelector(".dn");
+    document.body.appendChild(host);
+
+    function reduceMotion() {
+      try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+    }
+
+    function activeScroller() {
+      // Açık tam ekran kaydırılabilir pencere varsa (örn. Akşam Ne Yapcam tarif sayfası #sheet) onu kaydır
+      var sheet = document.getElementById("sheet");
+      if (sheet && !sheet.hidden && sheet.offsetHeight > 0 && sheet.scrollHeight > sheet.clientHeight + 80) {
+        return { el: sheet, isWin: false };
+      }
+      return { el: document.scrollingElement || document.documentElement, isWin: true };
+    }
+
+    function go(toBottom) {
+      var t = activeScroller();
+      var top = toBottom ? t.el.scrollHeight : 0;
+      var beh = reduceMotion() ? "auto" : "smooth";
+      try {
+        if (t.isWin) window.scrollTo({ top: top, behavior: beh });
+        else t.el.scrollTo({ top: top, behavior: beh });
+      } catch (e) {
+        if (t.isWin) window.scrollTo(0, top);
+        else t.el.scrollTop = top;
+      }
+    }
+
+    btnUp.addEventListener("click", function () { go(false); });
+    btnDn.addEventListener("click", function () { go(true); });
+
+    var raf = 0;
+    function update() {
+      raf = 0;
+      var t = activeScroller();
+      var h = t.el.scrollHeight;
+      var vh = t.isWin ? (window.innerHeight || t.el.clientHeight) : t.el.clientHeight;
+      var y = t.isWin ? (window.scrollY || t.el.scrollTop || 0) : t.el.scrollTop;
+
+      // Alt sabit çubuk olan uygulamalarda (örn. Akşam Ne Yapcam ana ekranı) düğmeleri çubuğun üstünde tut
+      var needLift = t.isWin && appSlug === "aksam-ne-yapcam";
+      host.style.bottom = needLift
+        ? "calc(84px + env(safe-area-inset-bottom,0px))"
+        : "calc(14px + env(safe-area-inset-bottom,0px))";
+
+      var show = h > vh * 1.25;
+      if (host.hidden === show) host.hidden = !show;
+      if (!show) return;
+
+      var hideUp = y < 180;
+      var hideDn = y + vh > h - 180;
+      if (btnUp.hidden !== hideUp) btnUp.hidden = hideUp;
+      if (btnDn.hidden !== hideDn) btnDn.hidden = hideDn;
+    }
+
+    function queue() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+
+    window.addEventListener("scroll", queue, { passive: true });
+    document.addEventListener("scroll", queue, { passive: true, capture: true });
+    window.addEventListener("resize", queue);
+    document.addEventListener("click", function () { setTimeout(queue, 120); }, { passive: true });
+    setInterval(queue, 1000);
+    queue();
+  }
+
+  function initShellUI() {
     mountHomeButton();
+    mountScrollNav();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initShellUI);
+  } else {
+    initShellUI();
   }
 })();
