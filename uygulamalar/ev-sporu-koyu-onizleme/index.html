@@ -62,14 +62,14 @@
 </head>
 <body>
 <main>
-  <h1>Koyu Kaslı · 9 MP4 Örnek</h1>
-  <p class="sub">Gerçek H.264 MP4 videoları. Üstten hareket seçebilir ya da aşağıdan hepsini aynı anda görebilirsin.</p>
+  <h1>Koyu Kaslı · 60 FPS Akıcı MP4 Örnekler</h1>
+  <p class="sub">Optik akış (optical flow) ile 60 FPS akıcı hale getirilen gerçek H.264 MP4 videoları. Üstten seçebilir ya da aşağıdan hepsini izleyebilirsin.</p>
 
   <div id="pills" class="pills"></div>
 
   <article class="card">
     <div class="stage">
-      <video id="mainVid" src="kediinek-koyu.mp4" autoplay loop muted playsinline controls></video>
+      <video id="mainVid" src="kediinek-koyu.mp4?v=2" autoplay loop muted playsinline controls></video>
     </div>
     <div class="info">
       <div class="row">
@@ -91,15 +91,15 @@
 
 <script>
 const CLIPS = [
-  { id: "kediinek", title: "Kedi-Deve", tag: "Mat", kb: 132, desc: "Omurga ve sırt esnetme", src: "kediinek-koyu.mp4" },
-  { id: "ebkopru", title: "Bantlı Köprü", tag: "Bantlı", kb: 134, desc: "Diz üstü bantla kalça köprüsü", src: "ebkopru-koyu.mp4" },
-  { id: "egogac", title: "Bantlı Göğüs Açma", tag: "Kapı+Bant", kb: 118, desc: "Kapı aparatıyla göğüs açma", src: "egogac-koyu.mp4" },
-  { id: "gogusesne", title: "Duvarda Göğüs Esneme", tag: "Duvar", kb: 118, desc: "Duvarda göğüs ve ön omuz esnetme", src: "gogusesne-koyu.mp4" },
-  { id: "ebarfiks", title: "Barda Asılma (Barfiks)", tag: "Bar+Bant", kb: 135, desc: "Bant destekli barfiks çekişi", src: "ebarfiks-koyu.mp4" },
-  { id: "vasquat", title: "Squat", tag: "Vücut", kb: 139, desc: "Ön bacak ve kalça çömelme", src: "vasquat-koyu.mp4" },
-  { id: "eoblik", title: "Yan Oblik", tag: "Mat", kb: 125, desc: "Yan yatarak karın sıkıştırma", src: "eoblik-koyu.mp4" },
-  { id: "ssandalyedon", title: "Sandalyede Dönüş", tag: "Sandalye", kb: 142, desc: "Oturarak gövde döndürme", src: "ssandalyedon-koyu.mp4" },
-  { id: "eaktriceps", title: "Arka Kol (Eski örnek)", tag: "Eski MP4", kb: 70, desc: "Önceki referans video", src: "eaktriceps-koyu.mp4" }
+  { id: "kediinek", title: "Kedi-Deve", tag: "Mat · 60fps", kb: 248, desc: "Omurga ve sırt esnetme", src: "kediinek-koyu.mp4?v=2" },
+  { id: "ebkopru", title: "Bantlı Köprü", tag: "Bantlı · 60fps", kb: 250, desc: "Diz üstü bantla kalça köprüsü", src: "ebkopru-koyu.mp4?v=2" },
+  { id: "egogac", title: "Bantlı Göğüs Açma", tag: "Kapı+Bant · 60fps", kb: 235, desc: "Kapı aparatıyla göğüs açma", src: "egogac-koyu.mp4?v=2" },
+  { id: "gogusesne", title: "Duvarda Göğüs Esneme", tag: "Duvar · 60fps", kb: 235, desc: "Duvarda göğüs ve ön omuz esnetme", src: "gogusesne-koyu.mp4?v=2" },
+  { id: "ebarfiks", title: "Barda Asılma (Barfiks)", tag: "Bar+Bant · 60fps", kb: 250, desc: "Bant destekli barfiks çekişi", src: "ebarfiks-koyu.mp4?v=2" },
+  { id: "vasquat", title: "Squat", tag: "Vücut · 60fps", kb: 245, desc: "Ön bacak ve kalça çömelme", src: "vasquat-koyu.mp4?v=2" },
+  { id: "eoblik", title: "Yan Oblik", tag: "Mat · 60fps", kb: 240, desc: "Yan yatarak karın sıkıştırma", src: "eoblik-koyu.mp4?v=2" },
+  { id: "ssandalyedon", title: "Sandalyede Dönüş", tag: "Sandalye · 60fps", kb: 250, desc: "Oturarak gövde döndürme", src: "ssandalyedon-koyu.mp4?v=2" },
+  { id: "eaktriceps", title: "Arka Kol (Eski örnek)", tag: "Eski MP4", kb: 70, desc: "Önceki referans video", src: "eaktriceps-koyu.mp4?v=2" }
 ];
 
 const pills = document.getElementById("pills");
