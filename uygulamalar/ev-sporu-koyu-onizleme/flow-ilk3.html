@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Google Flow · İlk 3 Koyu Kaslı MP4 Önizleme</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d111a;
+      color: #eef2f8;
+      padding: 16px 14px 44px;
+    }
+    main { max-width: 980px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .sub { color: #9aa7bd; font-size: 13.5px; margin: 0 0 14px; line-height: 1.45; }
+    .bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .btn {
+      min-height: 40px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid #2b374d; background: #1a2233; color: #eef2f8;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn.active { background: #ff5722; border-color: #ff5722; color: #fff; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #141822;
+      border: 1px solid #253044;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+    }
+    .stage {
+      background: #141822;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #141822;
+    }
+    .info {
+      padding: 12px 14px 14px;
+      border-top: 1px solid #222c3f;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title { font-size: 16px; font-weight: 700; margin: 0; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: #222c3f;
+      color: #ffb399;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .desc { color: #9aa7bd; font-size: 12.5px; margin: 6px 0 0; line-height: 1.4; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Google Flow (Veo 3.1) · İlk 3 Koyu Kaslı MP4</h1>
+  <p class="sub">480×480 kusursuz ileri-geri döngü, gerçek kas parlaması, ~92–97 KB. Beğenirsen hemen uygulamaya koyup kalan 5 hazır hareketi de üreteceğim.</p>
+
+  <div class="bar">
+    <button class="btn active" type="button" data-rate="1">Normal Hız (1×)</button>
+    <button class="btn" type="button" data-rate="0.7">Yavaş İzle (0.7×)</button>
+    <button class="btn" type="button" data-rate="1.25">Biraz Hızlı (1.25×)</button>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="stage">
+        <video src="flow-out/kediinek-koyu.mp4?v=1" autoplay loop muted playsinline controls></video>
+      </div>
+      <div class="info">
+        <div class="row">
+          <h2 class="title">1. Kedi-Deve</h2>
+          <span class="tag">97 KB · 4.8 sn</span>
+        </div>
+        <p class="desc">Yandan profil · sabit mat, eller ve dizler kilitli</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <video src="flow-out/ebarfiks-koyu.mp4?v=1" autoplay loop muted playsinline controls></video>
+      </div>
+      <div class="info">
+        <div class="row">
+          <h2 class="title">2. Bant Destekli Barfiks</h2>
+          <span class="tag">92 KB · 4.7 sn</span>
+        </div>
+        <p class="desc">Arka 3/4 açı · bar ve yeşil destek bandı sabit</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <video src="flow-out/ebkopru-koyu.mp4?v=1" autoplay loop muted playsinline controls></video>
+      </div>
+      <div class="info">
+        <div class="row">
+          <h2 class="title">3. Bantlı Kalça Köprüsü</h2>
+          <span class="tag">92 KB · 4.3 sn</span>
+        </div>
+        <p class="desc">Yan-çapraz açı · diz üstü bant, kalça ve arka bacak odaklı</p>
+      </div>
+    </article>
+  </div>
+</main>
+
+<script>
+const vids = [...document.querySelectorAll('video')];
+const btns = [...document.querySelectorAll('[data-rate]')];
+btns.forEach(b => {
+  b.addEventListener('click', () => {
+    const r = Number(b.dataset.rate);
+    vids.forEach(v => { v.playbackRate = r; v.play().catch(() => {}); });
+    btns.forEach(x => x.classList.toggle('active', x === b));
+  });
+});
+</script>
+</body>
+</html>
